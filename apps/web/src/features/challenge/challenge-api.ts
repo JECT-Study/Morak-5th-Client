@@ -1,6 +1,6 @@
 import { type ChallengeCreateForm } from "@/features/challenge/create-schema";
 import type { ChallengeView, MyParticipationPage } from "@/features/challenge/types";
-import { request } from "@/shared/api/client";
+import { ApiError, request } from "@/shared/api/client";
 
 import { getInviteCode } from "./invite-code";
 
@@ -42,11 +42,19 @@ export const toCreateChallengeRequest = (values: ChallengeCreateForm) => ({
 export const fetchChallengeByCode = (code: string) =>
   request<ChallengeView>(`/api/challenges/by-code/${encodeURIComponent(code)}`);
 
-/** 챌린지 상세. 초대 코드로 들어온 챌린지면 코드로 받는다(비공개는 참여 전 일반 조회가 403이다). */
-export const fetchChallenge = (id: string) => {
-  const code = getInviteCode(id);
-  if (code) return fetchChallengeByCode(code);
-  return request<ChallengeView>(`/api/challenges/${encodeURIComponent(id)}`);
+/**
+ * 챌린지 상세. 일반 조회를 먼저 하고, 비공개라 볼 수 없는데(403) 초대 코드로 들어온 챌린지면 코드로 받는다.
+ * 코드 조회는 종료·폐기된 챌린지에 410을 줘서, 코드를 먼저 쓰면 참여했던 사람도 종료 후 상세를 못 본다.
+ */
+export const fetchChallenge = async (id: string) => {
+  try {
+    return await request<ChallengeView>(`/api/challenges/${encodeURIComponent(id)}`);
+  } catch (error) {
+    const code = getInviteCode(id);
+    if (code && error instanceof ApiError && error.status === 403)
+      return fetchChallengeByCode(code);
+    throw error;
+  }
 };
 
 /**

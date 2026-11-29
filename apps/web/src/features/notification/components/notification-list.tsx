@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 
+import LoginPrompt from "@/features/auth/components/login-prompt";
+import { ApiError } from "@/shared/api/client";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -43,6 +45,10 @@ export default function NotificationList() {
         ))}
       </div>
     );
+  }
+
+  if (error instanceof ApiError && error.status === 401) {
+    return <LoginPrompt message="로그인하고 알림을 확인해 보세요." />;
   }
 
   if (error) {
