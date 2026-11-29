@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
+import LoginPrompt from "@/features/auth/components/login-prompt";
 import { ApiError } from "@/shared/api/client";
 import { cn } from "@/shared/lib/utils";
 import { Badge } from "@/shared/ui/badge";
@@ -45,10 +46,15 @@ export default function ChatList() {
     );
   }
 
-  // 비로그인(401)은 빈 목록과 같은 안내를 보여 준다.
-  const error = [ongoing.error, ended.error].find(
-    (cause) => cause && !(cause instanceof ApiError && cause.status === 401),
+  // 비로그인(401)이면 빈 목록처럼 보이지 않게 로그인 안내를 보인다.
+  const unauthenticated = [ongoing.error, ended.error].some(
+    (cause) => cause instanceof ApiError && cause.status === 401,
   );
+  if (unauthenticated) {
+    return <LoginPrompt message="로그인하고 팀 채팅을 확인해 보세요." />;
+  }
+
+  const error = ongoing.error ?? ended.error;
   if (error) {
     return (
       <div className="flex flex-col items-center gap-4 px-4 py-16">
