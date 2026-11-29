@@ -39,6 +39,11 @@ export default function App() {
   const [offline, setOffline] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
+  // iOS는 앱이 백그라운드에 있거나 메모리가 부족하면 WebView의 화면 프로세스만 꺼 버린다.
+  // 그대로 두면 돌아왔을 때 하얀 화면만 남아서(앱을 완전히 종료해야 다시 뜬다) WebView를 새로 만든다.
+  // Android의 렌더러 종료도 같다.
+  const remountWeb = useCallback(() => setReloadKey((key) => key + 1), []);
+
   // 웹이 READY를 보내기 전(앱이 알림으로 켜진 직후 등)에 들어온 이동 경로는 모아 뒀다가 보낸다.
   const webReady = useRef(false);
   const pendingPath = useRef<string | null>(null);
@@ -210,13 +215,14 @@ export default function App() {
           }}
           onLoadEnd={() => SplashScreen.hideAsync()}
           onError={() => setOffline(true)}
+          onContentProcessDidTerminate={remountWeb}
+          onRenderProcessGone={remountWeb}
           allowsBackForwardNavigationGestures
           setSupportMultipleWindows={false}
           sharedCookiesEnabled
           bounces={false}
-          // TODO: 출시 전 __DEV__로 되돌린다. TestFlight에서 채팅 후 화면이 멈추는 버그를
-          //  맥 Safari 인스펙터로 보려고 배포 빌드에서도 켜 둔다.
-          webviewDebuggingEnabled
+          // 개발 빌드에서만 맥 Safari 인스펙터로 WebView를 볼 수 있게 한다.
+          webviewDebuggingEnabled={__DEV__}
         />
       </SafeAreaView>
     </SafeAreaProvider>
