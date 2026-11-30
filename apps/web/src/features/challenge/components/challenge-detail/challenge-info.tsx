@@ -48,7 +48,7 @@ export default function ChallengeInfo({
   pointAmount,
 }: ChallengeInfoProps) {
   return (
-    <article className="bg-surface-primary rounded-12 flex flex-col overflow-hidden">
+    <article className="bg-surface-primary rounded-b-12 flex flex-col overflow-hidden">
       <div className="bg-photo relative flex h-[281px] items-end justify-between px-4 py-3">
         {coverImageUrl ? (
           // TODO: 이미지 저장소 도메인이 정해지면 next.config의 images.remotePatterns에 등록하고 최적화를 켠다.

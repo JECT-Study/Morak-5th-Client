@@ -1,10 +1,12 @@
 "use client";
 
+import { Check, X } from "lucide-react";
 import { useState } from "react";
 
+import { useLogout } from "@/features/settings/use-account";
+import { cn } from "@/shared/lib/utils";
 import BottomSheet from "@/shared/ui/bottom-sheet";
 import { Button } from "@/shared/ui/button";
-import { Checkbox } from "@/shared/ui/checkbox";
 
 import type { TermsAgreementsRequest } from "../types";
 import { useAgreeTerms } from "../use-agree-terms";
@@ -14,16 +16,17 @@ type TermKey = keyof TermsAgreementsRequest;
 const TERMS: { key: TermKey; label: string; required: boolean; viewable: boolean }[] = [
   { key: "age14OrOlder", label: "[필수] 만 14세 이상이에요", required: true, viewable: false },
   { key: "serviceTermsAgreed", label: "[필수] 이용약관", required: true, viewable: true },
-  { key: "privacyAgreed", label: "[필수] 개인정보 수집·이용", required: true, viewable: true },
+  { key: "privacyAgreed", label: "[필수] 개인정보 수집 및 이용", required: true, viewable: true },
   {
     key: "photoCollectionAgreed",
-    label: "[필수] 인증 사진 수집·이용",
+    label: "[필수] 인증 사진 수집 및 이용",
     required: true,
     viewable: true,
   },
+  // 시안에는 [필수]지만 광고성 알림 동의는 선택이어야 하고 설정에서도 바꿀 수 있어 선택으로 둔다.
   {
     key: "marketingAgreed",
-    label: "[선택] 이벤트·혜택 알림 받기",
+    label: "[선택] 이벤트 및 혜택 알림 받기",
     required: false,
     viewable: false,
   },
@@ -38,53 +41,86 @@ const NONE_AGREED: TermsAgreementsRequest = {
 };
 
 /**
- * 약관 동의 시트(Figma "Sheet / 약관 동의 시트"). 가입 후 처음 한 번, 온보딩 전에 띄운다.
- * 동의해야 다음으로 갈 수 있으므로 바깥을 누르거나 Esc를 눌러도 닫히지 않는다.
+ * 약관 동의 시트(Figma "Bottom sheet/Agree"). 가입 후 처음 한 번, 온보딩 전에 띄운다.
+ * 필수 항목을 모두 체크해야 "선택완료"가 켜진다.
+ * 바깥 누르기·Esc·끌어내리기로는 닫히지 않고, 닫기(X)는 가입을 그만두는 것이라 로그아웃한다.
  */
 export default function TermsSheet() {
   const [agreed, setAgreed] = useState<TermsAgreementsRequest>(NONE_AGREED);
   const { agree, isPending, errorMessage } = useAgreeTerms();
+  const { logout, isPending: isLeaving } = useLogout();
 
   const allAgreed = TERMS.every(({ key }) => agreed[key]);
-  const someAgreed = TERMS.some(({ key }) => agreed[key]);
   const requiredAgreed = TERMS.every(({ key, required }) => !required || agreed[key]);
 
-  const toggleAll = (checked: boolean) =>
-    setAgreed(Object.fromEntries(TERMS.map(({ key }) => [key, checked])) as TermsAgreementsRequest);
+  const toggle = (key: TermKey) => setAgreed((prev) => ({ ...prev, [key]: !prev[key] }));
+  const toggleAll = () =>
+    setAgreed(
+      Object.fromEntries(TERMS.map(({ key }) => [key, !allAgreed])) as TermsAgreementsRequest,
+    );
 
   return (
-    // 동의해야 넘어갈 수 있으므로 바깥 누르기·Esc·끌어내리기로 닫히지 않게 한다.
-    <BottomSheet open dismissible={false} title="시작하기 전에 동의해 주세요">
-      {/* Checkbox가 inline 요소라 flex로 감싸야 체크 여부에 따라 줄 높이가 1px씩 바뀌지 않는다. */}
-      <div className="border-line-subtle rounded-6 flex border px-3 py-2.5">
-        <Checkbox
-          label="전체동의"
-          checked={allAgreed ? true : someAgreed ? "indeterminate" : false}
-          onCheckedChange={(checked) => toggleAll(checked === true)}
-        />
-      </div>
-
-      <ul className="flex flex-col gap-4 px-3 py-1">
-        {TERMS.map(({ key, label, viewable }) => (
-          <li key={key} className="flex items-center gap-3">
-            <div className="flex min-w-0 flex-1">
-              <Checkbox
-                label={label}
-                checked={agreed[key]}
-                onCheckedChange={(checked) =>
-                  setAgreed((prev) => ({ ...prev, [key]: checked === true }))
-                }
-              />
-            </div>
-            {viewable && (
-              // TODO: 약관 본문이 확정되면 해당 약관 문서로 이동한다.
-              <button type="button" className="text-label-sm text-fg-tertiary shrink-0 underline">
-                보기
-              </button>
+    <BottomSheet
+      open
+      dismissible={false}
+      title="서비스 이용약관"
+      action={
+        <button
+          type="button"
+          aria-label="닫기"
+          disabled={isLeaving}
+          onClick={logout}
+          className="text-fg-neutral flex size-[34px] shrink-0 items-center justify-center"
+        >
+          <X aria-hidden className="size-6" strokeWidth={1.5} />
+        </button>
+      }
+    >
+      <div className="mt-2 flex flex-col gap-3">
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={allAgreed}
+          onClick={toggleAll}
+          className={cn(
+            "rounded-12 flex items-center gap-2.5 px-3 py-4 text-left transition-colors",
+            allAgreed ? "bg-surface-brand-subtle" : "bg-surface-secondary",
+          )}
+        >
+          <CheckMark checked={allAgreed} large />
+          <span
+            className={cn(
+              "text-title-1 font-title flex-1",
+              allAgreed ? "text-fg-brand" : "text-fg-neutral",
             )}
-          </li>
-        ))}
-      </ul>
+          >
+            약관 전체 동의
+          </span>
+        </button>
+
+        <ul className="flex flex-col px-3">
+          {TERMS.map(({ key, label, viewable }) => (
+            <li key={key} className="flex h-12 items-center justify-between gap-2">
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={agreed[key]}
+                onClick={() => toggle(key)}
+                className="flex h-full min-w-0 flex-1 items-center gap-2 text-left"
+              >
+                <CheckMark checked={agreed[key]} />
+                <span className="text-body-lg font-body-normal truncate text-black">{label}</span>
+              </button>
+              {viewable && (
+                // TODO: 약관 본문이 확정되면 해당 약관 문서로 이동한다.
+                <button type="button" className="text-body-md text-fg-tertiary shrink-0">
+                  보기
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
 
       {errorMessage && (
         <p role="alert" className="text-label-sm text-danger">
@@ -92,9 +128,27 @@ export default function TermsSheet() {
         </p>
       )}
 
-      <Button fullWidth disabled={!requiredAgreed || isPending} onClick={() => agree(agreed)}>
-        동의하고 계속하기
-      </Button>
+      <div className="py-2">
+        <Button fullWidth disabled={!requiredAgreed || isPending} onClick={() => agree(agreed)}>
+          선택완료
+        </Button>
+      </div>
     </BottomSheet>
+  );
+}
+
+/** Figma "Checkmark/Ghost": 상자 없이 체크 표시만, 꺼지면 회색·켜지면 브랜드색. */
+function CheckMark({ checked, large = false }: { checked: boolean; large?: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "rounded-4 flex shrink-0 items-center justify-center",
+        large ? "size-6" : "size-5",
+        checked ? "text-fg-brand" : "text-icon-sub",
+      )}
+    >
+      <Check className={large ? "size-[18px]" : "size-3.5"} strokeWidth={large ? 2.4 : 1.9} />
+    </span>
   );
 }
