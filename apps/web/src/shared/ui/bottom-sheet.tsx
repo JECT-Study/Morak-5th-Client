@@ -15,6 +15,8 @@ type BottomSheetProps = {
   dismissible?: boolean;
   /** 시트가 닫힐 때 포커스를 돌려줄 곳을 직접 정할 때 쓴다. 기본은 시트를 연 요소로 돌아간다. */
   onCloseAutoFocus?: ComponentProps<typeof Drawer.Content>["onCloseAutoFocus"];
+  /** 제목 오른쪽 버튼(닫기 등). 넣으면 Figma "bottom_sheet__atomic"처럼 제목이 20px로 커진다. */
+  action?: ReactNode;
   children: ReactNode;
 };
 
@@ -30,6 +32,7 @@ export default function BottomSheet({
   title,
   dismissible = true,
   onCloseAutoFocus,
+  action,
   children,
 }: BottomSheetProps) {
   return (
@@ -43,7 +46,16 @@ export default function BottomSheet({
         >
           {/* Figma 손잡이(80×4). vaul은 시트 전체를 끌 수 있어 손잡이는 모양만 둔다. */}
           <div aria-hidden className="mx-auto h-1 w-20 shrink-0 rounded-[2px] bg-[#bab9bf]" />
-          <Drawer.Title className="text-title-1 font-title text-fg-primary">{title}</Drawer.Title>
+          {action ? (
+            <div className="flex items-center gap-4 pt-4">
+              <Drawer.Title className="text-title-2 font-title text-fg-neutral min-w-0 flex-1">
+                {title}
+              </Drawer.Title>
+              {action}
+            </div>
+          ) : (
+            <Drawer.Title className="text-title-1 font-title text-fg-primary">{title}</Drawer.Title>
+          )}
           {children}
         </Drawer.Content>
       </Drawer.Portal>

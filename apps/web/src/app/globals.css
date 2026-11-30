@@ -141,6 +141,8 @@
   --color-line: #e0e0e0;
   --color-line-strong: #a3a3a5;
   --color-line-subtle: #ececec;
+  /* Figma Border-neutral-tertiary. 섹션 사이 8px 구분 띠, 회색 면 위 구분선 */
+  --color-line-tertiary: #f5f5f5;
   --color-line-brand: #ff633a;
   --color-line-focus: #1b1c21;
   --color-line-disabled: #ececec;
@@ -162,7 +164,7 @@
   --color-surface-danger-subtle: #fff4f4;
   --color-danger: #f93b3a;
 
-  /* 성공은 용도별 표가 없어 팔레트의 기준색(Green 500)을 쓴다. TODO: PD 확인 */
+  /* 성공(Figma Text·Icon-positive-primary). 글자와 아이콘이 같은 색이다. */
   --color-success: #09a176;
 
   /* shadcn 컴포넌트가 쓰는 기본 이름을 모락 색에 연결한다(shadcn add로 가져온 코드가 그대로 맞게). */
