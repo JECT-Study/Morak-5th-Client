@@ -1,49 +1,64 @@
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/shared/ui/button";
 
 import type { ReviewChallengeSummary } from "../types";
-
-const cellClass = "border-line-subtle border px-2 py-2 text-left align-middle";
+import {
+  tableClass,
+  tableWrapClass,
+  tbodyRowClass,
+  tdClass,
+  thClass,
+  theadRowClass,
+} from "./table-style";
 
 /** 챌린지별 검수 현황(위키 D-2). 미검수·마감 지난 건수를 한눈에 보고, 그 챌린지의 미검수만 바로 열 수 있다. */
 export default function ChallengeSummary({ summaries }: { summaries: ReviewChallengeSummary[] }) {
   if (summaries.length === 0) return null;
 
   return (
-    <details className="border-line-subtle rounded-8 border px-4 py-3">
-      <summary className="text-label-lg font-label-strong text-fg-primary cursor-pointer">
+    <details className="group border-line-subtle rounded-12 border">
+      <summary className="text-label-lg font-label-strong text-fg-primary hover:bg-surface-secondary rounded-12 flex cursor-pointer list-none items-center justify-between px-4 py-3 transition-colors [&::-webkit-details-marker]:hidden">
         챌린지별 검수 현황
+        <ChevronDown
+          aria-hidden
+          className="text-icon-sub size-5 transition-transform group-open:rotate-180"
+        />
       </summary>
-      <table className="text-body-md font-body-normal text-fg-primary mt-3 w-full border-collapse">
-        <thead>
-          <tr className="bg-surface-secondary">
-            {["챌린지", "미검수", "마감 지남", "승인", "거절", "바로가기"].map((title) => (
-              <th key={title} scope="col" className={`${cellClass} font-body-strong`}>
-                {title}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {summaries.map((item) => (
-            <tr key={item.challengeId}>
-              <td className={cellClass}>{item.title}</td>
-              <td className={cellClass}>{item.pendingCount}</td>
-              <td className={`${cellClass} ${item.overdueCount > 0 ? "text-danger" : ""}`}>
-                {item.overdueCount}
-              </td>
-              <td className={cellClass}>{item.approvedCount}</td>
-              <td className={cellClass}>{item.rejectedCount}</td>
-              <td className={cellClass}>
-                <Button asChild size="sm" variant="outline">
-                  <Link href={`/admin?challengeId=${item.challengeId}`}>미검수 보기</Link>
-                </Button>
-              </td>
+      <div className={`${tableWrapClass} mx-4 mb-4`}>
+        <table className={tableClass}>
+          <thead>
+            <tr className={theadRowClass}>
+              {["챌린지", "미검수", "마감 지남", "승인", "거절", "바로가기"].map((title) => (
+                <th key={title} scope="col" className={thClass}>
+                  {title}
+                </th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {summaries.map((item) => (
+              <tr key={item.challengeId} className={tbodyRowClass}>
+                <td className={`${tdClass} font-body-strong`}>{item.title}</td>
+                <td className={tdClass}>{item.pendingCount}</td>
+                <td
+                  className={`${tdClass} ${item.overdueCount > 0 ? "text-danger font-body-strong" : ""}`}
+                >
+                  {item.overdueCount}
+                </td>
+                <td className={tdClass}>{item.approvedCount}</td>
+                <td className={tdClass}>{item.rejectedCount}</td>
+                <td className={tdClass}>
+                  <Button asChild size="sm" variant="outline">
+                    <Link href={`/admin?challengeId=${item.challengeId}`}>미검수 보기</Link>
+                  </Button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </details>
   );
 }
