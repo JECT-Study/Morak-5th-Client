@@ -1,5 +1,6 @@
 "use client";
 
+import { ImageOff, Maximize2 } from "lucide-react";
 import { Dialog } from "radix-ui";
 
 /**
@@ -9,17 +10,18 @@ import { Dialog } from "radix-ui";
 export default function PhotoViewer({ urls }: { urls: string[] }) {
   if (urls.length === 0) {
     return (
-      <div className="border-line rounded-6 text-body-md text-fg-tertiary flex min-h-64 items-center justify-center border border-dashed p-6 text-center">
+      <div className="bg-photo text-body-md text-fg-tertiary rounded-12 flex min-h-64 flex-col items-center justify-center gap-2 p-6 text-center">
+        <ImageOff aria-hidden className="text-icon-sub size-8" />
         표시할 원본 사진이 없어요.
       </div>
     );
   }
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       {urls.map((url, index) => (
         <Dialog.Root key={url}>
           <Dialog.Trigger
-            className="block cursor-zoom-in"
+            className="group bg-photo rounded-12 focus-visible:ring-line-focus relative block w-full cursor-zoom-in overflow-hidden focus-visible:ring-2 focus-visible:outline-none"
             aria-label={`인증 사진 ${index + 1} 크게 보기`}
           >
             {/* 사진 저장소 주소가 설정에 따라 달라 next/image 대신 원본 img를 쓴다. */}
@@ -27,8 +29,15 @@ export default function PhotoViewer({ urls }: { urls: string[] }) {
             <img
               src={url}
               alt={`인증 사진 ${index + 1}`}
-              className="border-line-subtle rounded-6 max-h-[480px] w-full border object-contain"
+              className="max-h-[480px] w-full object-contain"
             />
+            <span
+              aria-hidden
+              className="text-label-sm font-label-strong text-fg-inverse absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-black/60 px-3 py-1.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+            >
+              <Maximize2 className="size-3.5" />
+              크게 보기
+            </span>
           </Dialog.Trigger>
           <Dialog.Portal>
             <Dialog.Overlay className="fixed inset-0 z-40 bg-black/80" />

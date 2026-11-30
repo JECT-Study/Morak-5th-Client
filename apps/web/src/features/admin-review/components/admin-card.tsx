@@ -9,11 +9,11 @@ export default function AdminCard({
   children: ReactNode;
 }) {
   return (
-    <section className="border-line-subtle bg-surface-primary rounded-8 border">
-      <header className="border-line-subtle flex items-center gap-3 border-b px-5 py-4">
+    <section className="border-line-subtle bg-surface-primary rounded-16 shadow-flat overflow-hidden border">
+      <header className="border-line-subtle flex min-h-16 items-center gap-3 border-b px-6 py-4">
         {header}
       </header>
-      <div className="flex flex-col gap-5 p-5">{children}</div>
+      <div className="flex flex-col gap-6 p-6">{children}</div>
     </section>
   );
 }

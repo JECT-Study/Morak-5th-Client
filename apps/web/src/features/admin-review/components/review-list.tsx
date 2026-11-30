@@ -1,11 +1,14 @@
 "use client";
 
+import { Inbox } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { ApiError } from "@/shared/api/client";
 import { Button } from "@/shared/ui/button";
+import { Chip } from "@/shared/ui/chip";
+import { Skeleton } from "@/shared/ui/skeleton";
 
 import { isAccessError, useReviewChallenges, useReviewList } from "../api";
 import type { ReviewStatusFilter } from "../types";
@@ -16,16 +19,23 @@ import {
   nicknameLabel,
   parseFilters,
   STATUS_FILTER_OPTIONS,
-  statusLabel,
 } from "../utils";
 import AccessDenied from "./access-denied";
 import AdminCard from "./admin-card";
 import ChallengeSummary from "./challenge-summary";
 import OverdueBadge from "./overdue-badge";
+import StatusBadge from "./status-badge";
+import {
+  tableClass,
+  tableWrapClass,
+  tbodyRowClass,
+  tdClass,
+  thClass,
+  theadRowClass,
+} from "./table-style";
 
 const controlClass =
-  "border-line bg-surface-primary text-body-md font-body-normal text-fg-primary rounded-6 h-10 border px-3";
-const cellClass = "border-line-subtle border px-2 py-3 text-left align-middle";
+  "border-line bg-surface-primary text-body-md font-body-normal text-fg-primary rounded-8 focus-visible:ring-line-focus h-10 border px-3 focus-visible:ring-2 focus-visible:outline-none";
 
 /** 검수 목록(Figma "검수 목록 → 검수할 인증 선택"). 필터는 URL 쿼리에 두어 상세에서 돌아와도 유지된다. */
 export default function ReviewList() {
@@ -47,15 +57,24 @@ export default function ReviewList() {
       header={
         <>
           <h1 className="text-title-2 font-title text-fg-primary">인증 검수</h1>
-          <span className="text-label-sm font-label-normal text-fg-tertiary ml-auto">
-            운영진 전용
-          </span>
         </>
       }
     >
-      <p className="text-body-md font-body-normal text-fg-primary">
+      <p className="text-body-md font-body-normal text-fg-secondary">
         포인트 공개 챌린지에 제출된 인증을 확인해 주세요.
       </p>
+
+      {list.data && (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <StatCard label="전체 미검수" value={list.data.pendingCount} />
+          <StatCard
+            label="마감 지난 미검수"
+            value={list.data.overdueCount}
+            tone={list.data.overdueCount > 0 ? "danger" : "default"}
+          />
+          <StatCard label="조회 결과" value={list.data.totalCount} />
+        </div>
+      )}
 
       <SummaryPanel />
 
@@ -63,7 +82,11 @@ export default function ReviewList() {
       <FilterForm key={query} initial={filters} />
 
       {list.isPending ? (
-        <p className="text-body-md text-fg-tertiary py-6 text-center">불러오는 중이에요.</p>
+        <div aria-busy="true" aria-label="목록을 불러오는 중" className="flex flex-col gap-2">
+          {[0, 1, 2, 3, 4].map((row) => (
+            <Skeleton key={row} className="rounded-8 h-12 w-full" />
+          ))}
+        </div>
       ) : list.isError ? (
         <div className="flex flex-col items-start gap-2">
           <p className="text-body-md text-danger">목록을 불러오지 못했어요.</p>
@@ -73,64 +96,74 @@ export default function ReviewList() {
         </div>
       ) : (
         <>
-          <table className="text-body-md font-body-normal text-fg-primary w-full border-collapse">
-            <thead>
-              <tr className="bg-surface-secondary">
-                {[
-                  "챌린지",
-                  "제출자",
-                  "인증 날짜",
-                  "제출 시각",
-                  "검수 마감",
-                  "검수 상태",
-                  "확인",
-                ].map((title) => (
-                  <th key={title} scope="col" className={`${cellClass} font-body-strong`}>
-                    {title}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {list.data.items.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className={`${cellClass} text-fg-tertiary text-center`}>
-                    조건에 맞는 인증이 없어요.
-                  </td>
+          <div className={tableWrapClass}>
+            <table className={tableClass}>
+              <thead>
+                <tr className={theadRowClass}>
+                  {[
+                    "챌린지",
+                    "제출자",
+                    "인증 날짜",
+                    "제출 시각",
+                    "검수 마감",
+                    "검수 상태",
+                    "확인",
+                  ].map((title) => (
+                    <th key={title} scope="col" className={thClass}>
+                      {title}
+                    </th>
+                  ))}
                 </tr>
-              ) : (
-                list.data.items.map((item) => (
-                  <tr key={item.certificationId}>
-                    <td className={cellClass}>{item.challengeTitle}</td>
-                    <td className={cellClass}>{nicknameLabel(item.submitterNickname)}</td>
-                    <td className={cellClass}>{formatCertDate(item.certDate)}</td>
-                    <td className={cellClass}>{formatDateTime(item.submittedAt)}</td>
-                    <td className={cellClass}>{formatDateTime(item.reviewDueAt)}</td>
-                    <td className={cellClass}>
-                      {statusLabel(item.status)}
-                      {isOverdue(item.status, item.reviewDueAt) && <OverdueBadge />}
-                    </td>
-                    <td className={cellClass}>
-                      <Button asChild size="sm" variant="outline">
-                        <Link href={`/admin/${item.certificationId}${detailQuery}`}>
-                          {item.status === "PENDING" ? "검수하기" : "결과 보기"}
-                        </Link>
-                      </Button>
+              </thead>
+              <tbody>
+                {list.data.items.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="text-fg-tertiary px-4 py-12 text-center">
+                      <Inbox aria-hidden className="text-icon-sub mx-auto mb-2 size-8" />
+                      조건에 맞는 인증이 없어요.
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                ) : (
+                  list.data.items.map((item) => (
+                    <tr key={item.certificationId} className={tbodyRowClass}>
+                      <td className={`${tdClass} font-body-strong`}>{item.challengeTitle}</td>
+                      <td className={tdClass}>{nicknameLabel(item.submitterNickname)}</td>
+                      <td className={`${tdClass} text-fg-secondary whitespace-nowrap`}>
+                        {formatCertDate(item.certDate)}
+                      </td>
+                      <td className={`${tdClass} text-fg-secondary whitespace-nowrap`}>
+                        {formatDateTime(item.submittedAt)}
+                      </td>
+                      <td className={`${tdClass} text-fg-secondary whitespace-nowrap`}>
+                        {formatDateTime(item.reviewDueAt)}
+                      </td>
+                      <td className={`${tdClass} whitespace-nowrap`}>
+                        <StatusBadge status={item.status} />
+                        {isOverdue(item.status, item.reviewDueAt) && <OverdueBadge />}
+                      </td>
+                      <td className={tdClass}>
+                        <Button
+                          asChild
+                          size="sm"
+                          variant={item.status === "PENDING" ? "primary" : "outline"}
+                        >
+                          <Link href={`/admin/${item.certificationId}${detailQuery}`}>
+                            {item.status === "PENDING" ? "검수하기" : "결과 보기"}
+                          </Link>
+                        </Button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
 
-          <p className="text-body-md font-body-normal text-fg-secondary">
-            조회 {list.data.totalCount}건 / 전체 미검수 {list.data.pendingCount}건
-            {list.data.overdueCount > 0 && (
-              <span className="text-danger"> (마감 지난 미검수 {list.data.overdueCount}건)</span>
-            )}
-            {list.data.totalCount > list.data.items.length &&
-              ` (앞의 ${list.data.items.length}건만 보여요)`}
-          </p>
+          {list.data.totalCount > list.data.items.length && (
+            <p className="text-body-md font-body-normal text-fg-secondary">
+              조회 {list.data.totalCount}건 중 앞의 {list.data.items.length}건만 보여요.
+            </p>
+          )}
         </>
       )}
 
@@ -138,6 +171,34 @@ export default function ReviewList() {
         운영진 검수 대상에는 해당 챌린지의 방장·부방장 인증도 포함돼요.
       </p>
     </AdminCard>
+  );
+}
+
+function StatCard({
+  label,
+  value,
+  tone = "default",
+}: {
+  label: string;
+  value: number;
+  tone?: "default" | "danger";
+}) {
+  return (
+    <div
+      className={`rounded-12 flex flex-col gap-1 p-4 ${
+        tone === "danger" ? "bg-surface-danger-subtle" : "bg-surface-secondary"
+      }`}
+    >
+      <span className="text-label-md font-label-normal text-fg-secondary">{label}</span>
+      <span
+        className={`text-title-3 font-title tabular-nums ${
+          tone === "danger" ? "text-danger" : "text-fg-primary"
+        }`}
+      >
+        {value.toLocaleString("ko-KR")}
+        <span className="text-body-md font-body-normal text-fg-secondary ml-1">건</span>
+      </span>
+    </div>
   );
 }
 
@@ -167,7 +228,10 @@ function FilterForm({ initial }: { initial: ReturnType<typeof parseFilters> }) {
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
+    <form
+      onSubmit={submit}
+      className="bg-surface-secondary rounded-12 flex flex-wrap items-end gap-4 p-4"
+    >
       <label className="text-label-md font-label-normal text-fg-secondary flex flex-col gap-1">
         인증 날짜
         <input
@@ -192,21 +256,22 @@ function FilterForm({ initial }: { initial: ReturnType<typeof parseFilters> }) {
           ))}
         </select>
       </label>
-      <label className="text-label-md font-label-normal text-fg-secondary flex flex-col gap-1">
-        검수 상태
-        <select
-          value={status}
-          onChange={(event) => setStatus(event.target.value as ReviewStatusFilter)}
-          className={`${controlClass} min-w-40`}
-        >
+      <div role="group" aria-label="검수 상태" className="flex flex-col gap-1">
+        <span className="text-label-md font-label-normal text-fg-secondary">검수 상태</span>
+        <div className="flex h-10 items-center gap-2">
           {STATUS_FILTER_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
+            <Chip
+              key={option.value}
+              selected={status === option.value}
+              onClick={() => setStatus(option.value)}
+              className="bg-surface-primary"
+            >
               {option.label}
-            </option>
+            </Chip>
           ))}
-        </select>
-      </label>
-      <Button type="submit" size="md" variant="outline">
+        </div>
+      </div>
+      <Button type="submit" size="md" className="ml-auto">
         조회
       </Button>
     </form>

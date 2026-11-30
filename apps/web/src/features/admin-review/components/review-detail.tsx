@@ -7,6 +7,7 @@ import { useState, type ReactNode } from "react";
 
 import { ApiError } from "@/shared/api/client";
 import { Button } from "@/shared/ui/button";
+import { Skeleton } from "@/shared/ui/skeleton";
 
 import {
   isAccessError,
@@ -15,17 +16,11 @@ import {
   useRejectReview,
   useReviewDetail,
 } from "../api";
-import {
-  formatCertDate,
-  formatDateTime,
-  isOverdue,
-  nicknameLabel,
-  roleLabel,
-  statusLabel,
-} from "../utils";
+import { formatCertDate, formatDateTime, isOverdue, nicknameLabel, roleLabel } from "../utils";
 import AccessDenied from "./access-denied";
 import OverdueBadge from "./overdue-badge";
 import PhotoViewer from "./photo-viewer";
+import StatusBadge from "./status-badge";
 import AdminCard from "./admin-card";
 import { JudgeDoneCard, JudgeHistory } from "./judge-result";
 import RejectDialog from "./reject-dialog";
@@ -68,13 +63,33 @@ export default function ReviewDetail({ certificationId }: { certificationId: num
         </Link>
       </Button>
       <h1 className="text-title-2 font-title text-fg-primary">인증 상세</h1>
+      {detail.data && (
+        <div className="ml-auto flex items-center">
+          <StatusBadge status={judged ?? detail.data.status} />
+          {isOverdue(detail.data.status, detail.data.reviewDueAt) && judged === null && (
+            <OverdueBadge />
+          )}
+        </div>
+      )}
     </>
   );
 
   if (detail.isPending) {
     return (
       <AdminCard header={header}>
-        <p className="text-body-md text-fg-tertiary py-6 text-center">불러오는 중이에요.</p>
+        <div
+          aria-busy="true"
+          aria-label="인증 정보를 불러오는 중"
+          className="grid gap-6 md:grid-cols-2"
+        >
+          <Skeleton className="rounded-12 h-72 w-full" />
+          <div className="flex flex-col gap-3">
+            <Skeleton className="h-6 w-1/2" />
+            <Skeleton className="h-6 w-2/3" />
+            <Skeleton className="h-6 w-1/3" />
+            <Skeleton className="rounded-12 h-32 w-full" />
+          </div>
+        </div>
       </AdminCard>
     );
   }
@@ -140,19 +155,16 @@ export default function ReviewDetail({ certificationId }: { certificationId: num
     if (latest.data) setSaveFailed(false);
   };
 
-  const field = (term: string, value: string, extra?: ReactNode) => (
-    <div key={term} className="flex flex-col">
+  const field = (term: string, value: ReactNode) => (
+    <div key={term} className="flex flex-col gap-0.5">
       <dt className="text-label-md font-label-normal text-fg-tertiary">{term}</dt>
-      <dd className="text-body-md font-body-normal text-fg-primary">
-        {value}
-        {extra}
-      </dd>
+      <dd className="text-body-md font-body-strong text-fg-primary">{value}</dd>
     </div>
   );
 
   return (
     <AdminCard header={header}>
-      <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid gap-6 md:grid-cols-2">
         <div className="flex flex-col gap-2">
           <PhotoViewer urls={data.imageUrls} />
           <p className="text-label-md font-label-normal text-fg-tertiary">
@@ -161,37 +173,37 @@ export default function ReviewDetail({ certificationId }: { certificationId: num
         </div>
 
         <div className="flex flex-col gap-4">
-          <dl className="flex flex-col gap-3">
-            {field("챌린지", data.challengeTitle)}
+          <dl className="bg-surface-secondary rounded-12 grid gap-4 p-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">{field("챌린지", data.challengeTitle)}</div>
             {field(
               "제출자 / 역할",
               `${nicknameLabel(data.submitterNickname)} / ${roleLabel(data.submitterRole)}`,
             )}
             {field("인증 날짜", formatCertDate(data.certDate))}
             {field("제출 시각", formatDateTime(data.submittedAt))}
-            {field("검수 상태", statusLabel(data.status))}
-            {field(
-              "검수 마감",
-              formatDateTime(data.reviewDueAt),
-              isOverdue(data.status, data.reviewDueAt) && <OverdueBadge />,
-            )}
+            {field("검수 마감", formatDateTime(data.reviewDueAt))}
           </dl>
-          <section className="border-line-subtle rounded-6 flex flex-col gap-1 border p-3">
-            <h2 className="text-label-lg font-label-strong text-fg-primary">공통 미션</h2>
-            <p className="text-body-md font-body-normal text-fg-primary">
-              {data.commonMission ?? "등록된 공통 미션이 없어요."}
-            </p>
-            <h2 className="text-label-lg font-label-strong text-fg-primary mt-2">
-              개설 시 정한 인증 방법·규칙
-            </h2>
-            <p className="text-body-md font-body-normal text-fg-primary">
-              {data.verificationRules ?? "등록된 인증 규칙이 없어요."}
-            </p>
+          <section className="border-line-subtle rounded-12 flex flex-col gap-3 border p-4">
+            <div className="flex flex-col gap-1">
+              <h2 className="text-label-md font-label-strong text-fg-brand-strong">공통 미션</h2>
+              <p className="text-body-md font-body-normal text-fg-primary">
+                {data.commonMission ?? "등록된 공통 미션이 없어요."}
+              </p>
+            </div>
+            <div className="bg-line-subtle h-px" />
+            <div className="flex flex-col gap-1">
+              <h2 className="text-label-md font-label-strong text-fg-brand-strong">
+                개설 시 정한 인증 방법·규칙
+              </h2>
+              <p className="text-body-md font-body-normal text-fg-primary">
+                {data.verificationRules ?? "등록된 인증 규칙이 없어요."}
+              </p>
+            </div>
           </section>
         </div>
       </div>
 
-      <div className="border-line-subtle flex flex-col gap-3 border-t pt-4">
+      <div className="border-line-subtle flex flex-col gap-3 border-t pt-6">
         {judged ? (
           <>
             <JudgeDoneCard approved={judged === "APPROVED"} />
@@ -227,6 +239,7 @@ export default function ReviewDetail({ certificationId }: { certificationId: num
               <Button
                 size="md"
                 variant="outline"
+                className="text-danger"
                 disabled={submitting}
                 onClick={() => setRejectOpen(true)}
               >
