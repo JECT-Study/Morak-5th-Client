@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+
+import { ApiError } from "../../../shared/api/client";
+
+import { toRewardErrorMessage, toRewardMessage } from "../messages";
+
+describe("광고 결과 문구", () => {
+  it("포인트가 들어왔으면 받은 포인트를 알려준다", () => {
+    expect(toRewardMessage({ status: "rewarded", credited: true, gained: 500 })).toBe(
+      "500P를 받았어요.",
+    );
+  });
+
+  it("보상은 인정됐지만 잔액에 아직 안 보이면 잠시 후 반영된다고 알려준다", () => {
+    expect(toRewardMessage({ status: "rewarded", credited: false, gained: 0 })).toBe(
+      "광고 시청을 확인했어요. 잠시 후 포인트가 반영돼요.",
+    );
+  });
+
+  it("끝까지 보지 않았거나 실패한 경우를 구분한다", () => {
+    expect(toRewardMessage({ status: "closed" })).toContain("끝까지");
+    expect(toRewardMessage({ status: "failed" })).toContain("불러오지 못했어요");
+    expect(toRewardMessage({ status: "unavailable" })).toContain("볼 수 없어요");
+  });
+
+  it("시작 API가 거절하면 서버 메시지를 그대로, 서버 오류면 일반 문구를 쓴다", () => {
+    const limit = new ApiError(
+      409,
+      "AD_DAILY_LIMIT_EXCEEDED",
+      "오늘은 광고 보상을 모두 받았습니다.",
+    );
+    expect(toRewardErrorMessage(limit)).toBe("오늘은 광고 보상을 모두 받았습니다.");
+    expect(toRewardErrorMessage(new ApiError(502, "BACKEND_UNAVAILABLE", "연결 불가"))).toBe(
+      "광고를 시작하지 못했어요. 잠시 후 다시 시도해 주세요.",
+    );
+    expect(toRewardErrorMessage(new Error("boom"))).toBe(
+      "광고를 시작하지 못했어요. 잠시 후 다시 시도해 주세요.",
+    );
+  });
+});

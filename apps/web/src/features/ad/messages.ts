@@ -1,0 +1,26 @@
+// 테스트(vitest)가 "@/" 별칭을 풀지 못해서 이 파일의 런타임 import는 상대 경로를 쓴다.
+import { ApiError } from "../../shared/api/client";
+import type { RewardedAdResult } from "../../shared/native/use-rewarded-ad";
+import { formatPoint } from "../point/format";
+
+/** 광고를 본 결과를 사용자에게 알리는 문구. */
+export const toRewardMessage = (result: RewardedAdResult) => {
+  switch (result.status) {
+    case "rewarded":
+      return result.credited
+        ? `${formatPoint(result.gained)}를 받았어요.`
+        : "광고 시청을 확인했어요. 잠시 후 포인트가 반영돼요.";
+    case "closed":
+      return "광고를 끝까지 봐야 포인트를 받을 수 있어요.";
+    case "failed":
+      return "광고를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.";
+    case "unavailable":
+      return "지금은 광고를 볼 수 없어요.";
+  }
+};
+
+/** 시청 시작 API가 거절됐을 때의 문구. 오늘 횟수를 다 쓴 경우처럼 서버가 준 메시지를 그대로 쓴다. */
+export const toRewardErrorMessage = (error: unknown) =>
+  error instanceof ApiError && error.status < 500
+    ? error.message
+    : "광고를 시작하지 못했어요. 잠시 후 다시 시도해 주세요.";
