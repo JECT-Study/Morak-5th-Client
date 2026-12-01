@@ -9,19 +9,36 @@ import { Button } from "@/shared/ui/button";
 /** 서버가 같은 clientMessageId로 확인한 뒤에만 채팅방으로 이동한다. */
 export default function StoryReplyComposer({
   challengeId,
-  certificationId,
-  allowSending,
-  onBusyChange,
-  onSent,
-}: {
-  challengeId: number;
+  ...props
+}: StoryReplyProps & { challengeId: number }) {
+  const router = useRouter();
+  const room = useChatRoom(challengeId);
+  return (
+    <StoryReplyForm
+      {...props}
+      room={room}
+      onSent={() => {
+        props.onSent();
+        router.push(`/challenges/${challengeId}/chat`);
+      }}
+    />
+  );
+}
+
+type StoryReplyProps = {
   certificationId: number;
   allowSending: boolean;
   onBusyChange: (busy: boolean) => void;
   onSent: () => void;
-}) {
-  const router = useRouter();
-  const room = useChatRoom(challengeId);
+};
+
+export function StoryReplyForm({
+  certificationId,
+  allowSending,
+  onBusyChange,
+  onSent,
+  room,
+}: StoryReplyProps & { room: ReturnType<typeof useChatRoom> }) {
   const [text, setText] = useState("");
   const [sentId, setSentId] = useState<string | null>(null);
   const sendingRef = useRef(false);
@@ -34,9 +51,8 @@ export default function StoryReplyComposer({
     if (acknowledged && !completedRef.current) {
       completedRef.current = true;
       onSent();
-      router.push(`/challenges/${challengeId}/chat`);
     }
-  }, [acknowledged, challengeId, onSent, router]);
+  }, [acknowledged, onSent]);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();

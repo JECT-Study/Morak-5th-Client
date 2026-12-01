@@ -7,10 +7,14 @@ import { Fragment, useEffect, useRef, useState } from "react";
 
 import LoginPrompt from "@/features/auth/components/login-prompt";
 import CertificationStory from "@/features/certification/components/certification-story";
+import { StoryReplyForm } from "@/features/certification/components/story-reply-composer";
+import type { CertificationFeedItem } from "@/features/certification/types";
 import { useCertificationFeed } from "@/features/certification/use-certification";
+import { useChallenge } from "@/features/challenge/use-challenge";
 import { ApiError } from "@/shared/api/client";
 import { todayKst } from "@/shared/lib/date";
 import { Button } from "@/shared/ui/button";
+
 import { Spinner } from "@/shared/ui/spinner";
 
 import { chatDateKey } from "../format";
@@ -259,6 +263,8 @@ function ChatRoom({
           challengeId={challengeId}
           reply={story}
           date={story.certDate}
+          room={room}
+          readOnly={Boolean(readOnly)}
           onClose={() => {
             storyOpenRef.current = false;
             setStory(null);
@@ -274,26 +280,63 @@ function ChatReplyStory({
   challengeId,
   reply,
   date,
+  room,
+  readOnly,
   onClose,
   restoreFocus,
 }: {
   challengeId: number;
   reply: ChatReply;
   date: string;
+  room: ReturnType<typeof useChatRoom>;
+  readOnly: boolean;
   onClose: () => void;
   restoreFocus: () => void;
 }) {
   const feed = useCertificationFeed(String(challengeId), date, true);
+  const challenge = useChallenge(String(challengeId));
   const [selectedId, setSelectedId] = useState(reply.certificationId);
+  const [busy, setBusy] = useState(false);
+  const [lockedItems, setLockedItems] = useState<CertificationFeedItem[] | null>(null);
+  const items = lockedItems ?? (feed.isError || feed.isFetching ? [] : (feed.data?.items ?? []));
+  const selected = items.find((item) => item.certificationId === selectedId);
+  const allowSending =
+    !readOnly &&
+    !challenge.isError &&
+    challenge.data?.myParticipationStatus === "ACTIVE" &&
+    challenge.data.status === "IN_PROGRESS" &&
+    todayKst() <= challenge.data.endDate;
   return (
     <CertificationStory
-      items={feed.isError || feed.isFetching ? [] : (feed.data?.items ?? [])}
+      items={items}
       selectedId={selectedId}
       onSelect={setSelectedId}
       onClose={onClose}
       onRetryImage={() => void feed.refetch()}
       loading={feed.isFetching}
       failed={feed.isError}
+      locked={busy}
+      footer={
+        (allowSending || busy) &&
+        selected &&
+        (selected.status === "APPROVED" || selected.status === "AUTO_APPROVED") ? (
+          <StoryReplyForm
+            key={selectedId}
+            room={room}
+            certificationId={selectedId}
+            allowSending={Boolean(allowSending)}
+            onBusyChange={(next) => {
+              setBusy(next);
+              setLockedItems(next ? items : null);
+            }}
+            onSent={() => {
+              setBusy(false);
+              setLockedItems(null);
+              onClose();
+            }}
+          />
+        ) : null
+      }
       onCloseAutoFocus={(event) => {
         event.preventDefault();
         restoreFocus();
