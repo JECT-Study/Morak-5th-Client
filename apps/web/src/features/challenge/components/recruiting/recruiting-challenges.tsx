@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown, Search, X } from "lucide-react";
+import { useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
@@ -16,7 +17,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { Spinner } from "@/shared/ui/spinner";
 
 import { CHALLENGE_CATEGORIES } from "../../create-schema";
-import type { RecruitingFilter } from "../../recruiting-types";
+import type { ChallengeListItem, ChallengePage, RecruitingFilter } from "../../recruiting-types";
 import { useRecruitingChallenges } from "../../use-recruiting-challenges";
 import { CATEGORY_META } from "../category-picker";
 import RecruitingCard from "./recruiting-card";
@@ -30,23 +31,69 @@ export default function RecruitingChallenges() {
   const [filter, setFilter] = useState<RecruitingFilter>({});
   const [keywordInput, setKeywordInput] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const queryClient = useQueryClient();
+  const { data: myInfo, error: myInfoError } = useMyInfo();
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [overlayTop, setOverlayTop] = useState(0);
+  const [searchBackground, setSearchBackground] = useState<{
+    userId: number;
+    items: ChallengeListItem[];
+  } | null>(null);
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [draftCategory, setDraftCategory] = useState<RecruitingFilter["category"]>();
+
+  useEffect(() => {
+    if (!searchFocused) return;
+    const update = () => setOverlayTop((formRef.current?.getBoundingClientRect().bottom ?? 0) + 8);
+    update();
+    window.addEventListener("resize", update);
+    window.addEventListener("scroll", update, true);
+    window.visualViewport?.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", update, true);
+      window.visualViewport?.removeEventListener("resize", update);
+    };
+  }, [searchFocused]);
 
   const submitKeyword = (event: FormEvent) => {
     event.preventDefault();
     const keyword = keywordInput.trim();
+    if (keyword && keyword !== filter.keyword && myInfo && !myInfoError) {
+      const previous = queryClient.getQueryData<InfiniteData<ChallengePage>>([
+        "challenges",
+        "recruiting",
+        filter,
+      ]);
+      setSearchBackground(
+        previous
+          ? { userId: myInfo.userId, items: previous.pages.flatMap((page) => page.items) }
+          : null,
+      );
+    }
+    searchRef.current?.blur();
+    setSearchFocused(false);
     setFilter((prev) => ({ ...prev, keyword: keyword || undefined }));
   };
 
   return (
     <main className="flex flex-1 flex-col gap-3 pb-6">
       <div className="flex flex-col gap-3 px-4 pt-2">
-        <form role="search" onSubmit={submitKeyword} className="relative flex">
+        <form ref={formRef} role="search" onSubmit={submitKeyword} className="relative z-30 flex">
           <input
             ref={searchRef}
             type="search"
             value={keywordInput}
+            onFocus={() => {
+              setOverlayTop((formRef.current?.getBoundingClientRect().bottom ?? 0) + 8);
+              setSearchFocused(true);
+            }}
+            onBlur={() => setSearchFocused(false)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") event.currentTarget.blur();
+              if (event.key === "Enter" && event.nativeEvent.isComposing) event.preventDefault();
+            }}
             onChange={(event) => setKeywordInput(event.target.value)}
             placeholder="챌린지 이름으로 검색"
             aria-label="챌린지 검색"
@@ -62,7 +109,7 @@ export default function RecruitingChallenges() {
           </button>
         </form>
 
-        <div className="flex gap-2" aria-label="필터">
+        <div className="flex gap-2" aria-label="필터" inert={searchFocused}>
           <Chip
             selected={Boolean(filter.category)}
             onClick={() => {
@@ -75,14 +122,34 @@ export default function RecruitingChallenges() {
         </div>
       </div>
 
-      <RecruitingList
-        filter={filter}
-        onSearchAgain={() => {
-          setKeywordInput("");
-          setFilter((prev) => ({ ...prev, keyword: undefined }));
-        }}
-        onRestoreSearchFocus={() => searchRef.current?.focus()}
-      />
+      {searchFocused && (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="검색 입력 닫기"
+          onPointerDown={(event) => event.preventDefault()}
+          onClick={() => searchRef.current?.blur()}
+          className="bg-surface-inverse/30 fixed inset-x-0 bottom-0 z-20"
+          style={{ top: overlayTop }}
+        />
+      )}
+
+      <div className="contents" inert={searchFocused}>
+        <RecruitingList
+          filter={filter}
+          background={
+            searchBackground && myInfo && !myInfoError && searchBackground.userId === myInfo.userId
+              ? searchBackground.items
+              : []
+          }
+          onSearchAgain={() => {
+            setKeywordInput("");
+            setSearchBackground(null);
+            setFilter((prev) => ({ ...prev, keyword: undefined }));
+          }}
+          onRestoreSearchFocus={() => searchRef.current?.focus()}
+        />
+      </div>
       <BottomSheet
         open={categoryOpen}
         onOpenChange={setCategoryOpen}
@@ -139,10 +206,12 @@ function RecruitingList({
   filter,
   onSearchAgain,
   onRestoreSearchFocus,
+  background,
 }: {
   filter: RecruitingFilter;
   onSearchAgain: () => void;
   onRestoreSearchFocus: () => void;
+  background: ChallengeListItem[];
 }) {
   const router = useRouter();
   const { error: myInfoError } = useMyInfo();
@@ -213,13 +282,23 @@ function RecruitingList({
     const filtered = Boolean(filter.category || filter.keyword);
     return (
       <>
-        <ListMessage
-          message={filtered ? "조건에 맞는 챌린지가 없어요." : "지금 모집 중인 챌린지가 없어요."}
-        >
-          <Button asChild size="md">
-            <LoginRequiredLink href="/challenges/new/daily">챌린지 만들기</LoginRequiredLink>
-          </Button>
-        </ListMessage>
+        {filter.keyword && background.length > 0 ? (
+          <ul aria-hidden inert className="flex flex-col gap-2 px-4">
+            {background.map((challenge) => (
+              <li key={challenge.id}>
+                <RecruitingCard challenge={challenge} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ListMessage
+            message={filtered ? "조건에 맞는 챌린지가 없어요." : "지금 모집 중인 챌린지가 없어요."}
+          >
+            <Button asChild size="md">
+              <LoginRequiredLink href="/challenges/new/daily">챌린지 만들기</LoginRequiredLink>
+            </Button>
+          </ListMessage>
+        )}
         {filter.keyword && (
           <ConfirmDialog
             open
