@@ -137,9 +137,11 @@ export function OutgoingMessage({ message }: { message: ChatMessage }) {
 export function PendingOutgoingMessage({
   item,
   onRetry,
+  retryDisabled = false,
 }: {
   item: PendingMessage;
   onRetry: () => void;
+  retryDisabled?: boolean;
 }) {
   const failed = item.status === "failed";
   return (
@@ -165,9 +167,10 @@ export function PendingOutgoingMessage({
         <button
           type="button"
           onClick={onRetry}
+          disabled={retryDisabled}
           // 실패 이유를 버튼 이름에 함께 넣어, 스크린리더가 무엇을 다시 보내는지 알 수 있게 한다.
           aria-label={`${item.errorMessage ?? "보내지 못했어요."} 다시 보내기`}
-          className="text-body-sm font-body-normal text-fg-secondary focus-visible:ring-line-focus rounded-4 flex items-center gap-1 focus-visible:ring-2 focus-visible:outline-none"
+          className="text-body-sm font-body-normal text-fg-secondary disabled:text-fg-disabled focus-visible:ring-line-focus rounded-4 flex items-center gap-1 focus-visible:ring-2 focus-visible:outline-none"
         >
           <Repeat aria-hidden className="size-[18px]" />재 전송
         </button>

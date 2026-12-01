@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Fragment, useEffect } from "react";
+import { Fragment, useEffect, useState } from "react";
 
 import { useMyInfo } from "@/features/auth/use-my-info";
+import { useChallenge } from "@/features/challenge/use-challenge";
+import { todayKst } from "@/shared/lib/date";
 import { Spinner } from "@/shared/ui/spinner";
 
 import { chatDateKey } from "../format";
+import { chatReadOnlyReason } from "../read-only";
 import type { ChatMessage } from "../type";
 import { CONNECTION_FAILED, useChatRoom } from "../use-chat-room";
 import { ChatInput, ChatReadOnlyNotice, type ReadOnlyReason } from "./chat-input";
@@ -49,9 +52,34 @@ const isContinued = (message: ChatMessage, prev: ChatMessage | undefined) =>
  * 채팅방(Figma "채팅" — 기본 채팅방). 날짜 구분선 · 받은/보낸 메시지 · 시스템 안내 · 입력창.
  * 메시지 목록은 role="log"라 새 메시지가 오면 스크린리더가 읽어 준다.
  */
-function ChatRoom({ challengeId, readOnly }: { challengeId: number; readOnly?: ReadOnlyReason }) {
+function ChatRoom({
+  challengeId,
+  readOnly: requestedReadOnly,
+}: {
+  challengeId: number;
+  readOnly?: ReadOnlyReason;
+}) {
   const room = useChatRoom(challengeId);
   const { data: me } = useMyInfo();
+  const challenge = useChallenge(String(challengeId));
+  const [today, setToday] = useState<string | null>(null);
+  useEffect(() => {
+    const update = () => setToday(todayKst());
+    update();
+    const timer = setInterval(update, 60_000);
+    return () => clearInterval(timer);
+  }, []);
+  const readOnly =
+    requestedReadOnly ??
+    (challenge.data && today
+      ? chatReadOnlyReason(challenge.data.myParticipationStatus, challenge.data.endDate, today)
+      : undefined);
+  const canSend =
+    room.status === "connected" &&
+    !!challenge.data &&
+    today !== null &&
+    !readOnly &&
+    challenge.data.myParticipationStatus === "ACTIVE";
 
   // 새 메시지가 아래에 붙을 때만 맨 아래로 내린다(이전 메시지를 불러올 때는 그대로).
   // 보내기에 실패하면 아래에 "재 전송" 버튼이 생겨 높이가 늘어나므로 그때도 내린다.
@@ -63,6 +91,12 @@ function ChatRoom({ challengeId, readOnly }: { challengeId: number; readOnly?: R
 
   // 내가 보내면 바로 맨 아래로 내린다. 그려진 다음에 내려야 새 말풍선까지 보인다.
   const send = (text: string) => {
+    if (
+      !canSend ||
+      !challenge.data ||
+      chatReadOnlyReason(challenge.data.myParticipationStatus, challenge.data.endDate, todayKst())
+    )
+      return false;
     const sent = room.send(text);
     if (sent) requestAnimationFrame(scrollToBottom);
     return sent;
@@ -76,6 +110,14 @@ function ChatRoom({ challengeId, readOnly }: { challengeId: number; readOnly?: R
   return (
     <div className="bg-background-primary flex flex-1 flex-col">
       <ConnectionNotice status={room.status} error={room.error} onReconnect={room.reconnect} />
+      {challenge.isError && room.status === "connected" && (
+        <p role="alert" className="text-body-sm text-fg-tertiary px-4 py-2">
+          채팅 상태를 확인하지 못했어요.{" "}
+          <button type="button" onClick={() => void challenge.refetch()} className="underline">
+            다시 시도
+          </button>
+        </p>
+      )}
 
       {connecting ? (
         <div className="flex flex-1 items-center justify-center">
@@ -122,7 +164,19 @@ function ChatRoom({ challengeId, readOnly }: { challengeId: number; readOnly?: R
             <PendingOutgoingMessage
               key={item.clientMessageId}
               item={item}
-              onRetry={() => room.retry(item.clientMessageId)}
+              onRetry={() => {
+                if (
+                  canSend &&
+                  challenge.data &&
+                  !chatReadOnlyReason(
+                    challenge.data.myParticipationStatus,
+                    challenge.data.endDate,
+                    todayKst(),
+                  )
+                )
+                  room.retry(item.clientMessageId);
+              }}
+              retryDisabled={!canSend}
             />
           ))}
         </ol>
@@ -131,7 +185,7 @@ function ChatRoom({ challengeId, readOnly }: { challengeId: number; readOnly?: R
       {readOnly ? (
         <ChatReadOnlyNotice reason={readOnly} />
       ) : (
-        <ChatInput onSend={send} disabled={room.status !== "connected"} />
+        <ChatInput onSend={send} disabled={!canSend} />
       )}
     </div>
   );
