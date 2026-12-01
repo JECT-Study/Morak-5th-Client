@@ -45,7 +45,10 @@ export default function BottomSheet({
           className="bg-surface-primary border-line-subtle rounded-t-16 max-w-app shadow-sheet fixed inset-x-0 bottom-0 z-50 mx-auto flex w-full flex-col gap-4 border-t px-4 pt-2 pb-[calc(env(safe-area-inset-bottom)+16px)] outline-none"
         >
           {/* Figma 손잡이(80×4). vaul은 시트 전체를 끌 수 있어 손잡이는 모양만 둔다. */}
-          <div aria-hidden className="mx-auto h-1 w-20 shrink-0 rounded-[2px] bg-[#bab9bf]" />
+          <div
+            aria-hidden
+            className="rounded-max bg-surface-secondary-pressed mx-auto h-1 w-20 shrink-0"
+          />
           {action ? (
             <div className="flex items-center gap-4 pt-4">
               <Drawer.Title className="text-title-2 font-title text-fg-neutral min-w-0 flex-1">

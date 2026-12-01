@@ -55,7 +55,7 @@ export default function AppHeader({
 
   if (nested || centered) {
     return (
-      <header className="sticky top-0 z-10 bg-inherit pt-[env(safe-area-inset-top)]">
+      <header className="border-line-subtle sticky top-0 z-10 border-b bg-inherit pt-[env(safe-area-inset-top)]">
         <div className="grid h-12 grid-cols-[3rem_minmax(0,1fr)_3rem] items-center">
           <div className="flex items-center">
             {nested && (
@@ -64,7 +64,7 @@ export default function AppHeader({
               </IconButton>
             )}
           </div>
-          <h1 className="text-title-1 font-title text-fg-primary truncate text-center">{title}</h1>
+          <h1 className="text-title-1 font-title text-fg-neutral truncate text-center">{title}</h1>
           <div className={`${ACTIONS_CLASS} justify-end`}>{suffixAction}</div>
         </div>
       </header>

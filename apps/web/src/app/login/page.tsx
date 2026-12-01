@@ -15,7 +15,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
     <main className="flex flex-1 flex-col items-center gap-6 px-4 pt-[calc(env(safe-area-inset-top)+48px)] pb-[calc(env(safe-area-inset-bottom)+24px)] text-center">
       <Image src="/images/morak-character.svg" alt="" width={128} height={123} priority />
       <h1 className="text-title-3 font-title text-fg-primary">함께하니까, 포기하지 않게</h1>
-      <p className="text-body-md font-body-normal text-fg-secondary break-keep">
+      <p className="text-body-md font-body-normal text-fg-secondary leading-[1.6] break-keep">
         목표를 함께하고, 참여 포인트로 실천 의지를 더해
         <br />
         끝까지 완주해 보세요.
@@ -30,7 +30,12 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
         <SocialLoginButton provider="kakao" />
         {/* TODO: 백엔드가 구글 로그인을 지원하면 <SocialLoginButton provider="google" />을 추가한다.
             동작하지 않는 버튼은 스토어 심사에서 문제가 될 수 있어 그전까지 보이지 않는다. */}
-        <Button asChild variant="outline" size="md">
+        <Button
+          asChild
+          variant="outline"
+          size="md"
+          className="rounded-12 font-label-strong text-fg-primary active:bg-surface-secondary-pressed"
+        >
           <Link href="/">
             로그인 없이 둘러보기
             <ChevronRight aria-hidden />

@@ -8,8 +8,9 @@ import { cn } from "@/shared/lib/utils";
  * 모락 버튼(Figma "Button").
  * - primary: 화면에서 가장 중요한 행동(예: 챌린지 참여하기)
  * - subtle: 덜 중요한 강조 행동(예: 포인트 받기)
+ * - neutral: 중립적인 보조 행동
  * - outline: 보조 행동(예: 인증 내역 보기)
- * 크기 lg 48 / md 40 / sm 32, 좌우 여백 20 / 16 / 12, 모서리 12 / 12 / 8.
+ * 크기 lg 48 / md 40 / sm 32, 좌우 여백 24 / 16 / 12, 모서리 8.
  * Figma 컴포넌트의 Brand(primary), Brand-weak(subtle), Outlined Neutral(outline)에 맞췄다.
  */
 export const buttonVariants = cva(
@@ -33,15 +34,19 @@ export const buttonVariants = cva(
           "active:bg-surface-brand-subtle-pressed active:text-fg-brand-pressed",
           "disabled:bg-surface-disabled disabled:text-fg-disabled",
         ],
+        neutral: [
+          "bg-surface-secondary text-fg-neutral hover:bg-surface-secondary-hover active:bg-surface-secondary-pressed",
+          "disabled:bg-surface-disabled disabled:text-fg-disabled",
+        ],
         outline: [
-          "border-line bg-surface-primary text-fg-primary border hover:bg-surface-secondary active:bg-surface-secondary-pressed",
+          "border-line bg-surface-primary text-fg-neutral border hover:bg-surface-secondary active:bg-surface-tertiary",
           "disabled:border-line-disabled disabled:text-fg-disabled",
         ],
       },
       size: {
-        lg: "text-label-lg font-label-strong rounded-12 h-12 gap-2 px-5 [&_svg]:size-5",
-        md: "text-label-md font-label-strong rounded-12 h-10 px-4 [&_svg]:size-5",
-        sm: "text-label-sm font-label-strong rounded-8 h-8 px-3 [&_svg]:size-4",
+        lg: "text-title-0 font-title rounded-8 h-12 gap-2 px-6 [&_svg]:size-5",
+        md: "text-label-md font-title rounded-8 h-10 px-4 [&_svg]:size-5",
+        sm: "text-label-sm font-title rounded-8 h-8 px-3 [&_svg]:size-4",
       },
       fullWidth: { true: "w-full" },
     },

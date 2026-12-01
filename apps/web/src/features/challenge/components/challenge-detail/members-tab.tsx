@@ -63,7 +63,7 @@ function MemberRow({ nickname, role, isMe }: ChallengeMember) {
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <span
           aria-hidden
-          className="text-label-lg font-label-normal flex size-8 shrink-0 items-center justify-center rounded-full bg-[#eae7fa] text-[#20252b]"
+          className="text-label-lg font-label-normal bg-surface-tertiary text-icon-sub flex size-8 shrink-0 items-center justify-center rounded-full"
         >
           {nickname.charAt(0)}
         </span>
