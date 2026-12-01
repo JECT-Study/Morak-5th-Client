@@ -52,7 +52,7 @@ export default function ChatList() {
     return <LoginPrompt message="로그인하고 팀 채팅을 확인해 보세요." />;
   }
 
-  const error = ongoing.error ?? ended.error;
+  const error = ongoing.error ?? (ended.isFetchNextPageError ? null : ended.error);
   if (error) {
     return (
       <div className="flex flex-col items-center gap-4 px-4 py-16">
@@ -69,7 +69,7 @@ export default function ChatList() {
   }
 
   const ongoingChats = ongoing.data ?? [];
-  const endedChats = ended.data?.items ?? [];
+  const endedChats = (ended.data?.pages ?? []).flatMap((page) => page.items);
 
   return (
     <main className="flex flex-col gap-4 px-4 pb-6">
@@ -86,7 +86,7 @@ export default function ChatList() {
             className="bg-surface-secondary text-label-md rounded-16 data-[state=active]:bg-surface-brand data-[state=active]:text-fg-inverse m-0 h-8 flex-none border-0 px-3"
           >
             종료 {endedChats.length}
-            {ended.data?.hasNext ? "+" : ""}
+            {ended.hasNextPage ? "+" : ""}
           </TabsTrigger>
         </TabsList>
         <TabsContent value="ongoing" className="flex flex-col gap-4">
@@ -108,8 +108,8 @@ export default function ChatList() {
         <TabsContent value="ended">
           {endedChats.length === 0 ? (
             <p className="text-body-sm text-fg-tertiary px-1 py-6 text-center">
-              {ended.data?.hasNext
-                ? "첫 페이지에 표시할 종료된 채팅이 없어요."
+              {ended.hasNextPage
+                ? "불러온 페이지에 표시할 종료된 채팅이 없어요."
                 : "종료된 챌린지 채팅이 없어요."}
             </p>
           ) : (
@@ -119,10 +119,21 @@ export default function ChatList() {
               ))}
             </ul>
           )}
-          {ended.data?.hasNext && (
-            <p className="text-body-sm text-fg-tertiary py-4 text-center">
-              이전 채팅은 아직 불러올 수 없어요.
-            </p>
+          {ended.hasNextPage && (
+            <div className="flex justify-center py-4">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={ended.isFetchingNextPage}
+                onClick={() => void ended.fetchNextPage()}
+              >
+                {ended.isFetchingNextPage
+                  ? "불러오는 중"
+                  : ended.isFetchNextPageError
+                    ? "다시 시도"
+                    : "더 보기"}
+              </Button>
+            </div>
           )}
         </TabsContent>
       </Tabs>

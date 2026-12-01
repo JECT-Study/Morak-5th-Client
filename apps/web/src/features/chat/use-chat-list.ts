@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
 import { fetchMyParticipations } from "@/features/challenge/challenge-api";
 import { CATEGORY_META } from "@/features/challenge/components/category-picker";
@@ -54,17 +54,23 @@ export const useOngoingChats = () =>
   });
 
 /**
- * 완료된 채팅 목록(보관함 ARCHIVE 첫 페이지, 최근 순).
- * TODO: 20개가 넘으면 더 보기를 붙인다. 마지막 메시지·안 읽은 수는 백엔드 API가 생기면 붙인다.
+ * 완료된 채팅 목록(보관함 ARCHIVE, 최근 순).
+ * TODO: 마지막 메시지·안 읽은 수는 백엔드 API가 생기면 붙인다.
  */
 export const useEndedChats = () =>
-  useQuery({
+  useInfiniteQuery({
     queryKey: ["users", "me", "participations", "ARCHIVE"],
-    queryFn: () => fetchMyParticipations("ARCHIVE"),
-    select: (page) => ({
-      items: page.items
-        .filter((item) => ENDED_MY_STATUSES.includes(item.myStatus))
-        .map(toChatListItem),
-      hasNext: page.hasNext,
+    queryFn: ({ pageParam }) => fetchMyParticipations("ARCHIVE", pageParam),
+    initialPageParam: undefined as number | undefined,
+    getNextPageParam: (lastPage) =>
+      lastPage.hasNext ? (lastPage.nextCursor ?? undefined) : undefined,
+    select: (data) => ({
+      ...data,
+      pages: data.pages.map((page) => ({
+        ...page,
+        items: page.items
+          .filter((item) => ENDED_MY_STATUSES.includes(item.myStatus))
+          .map(toChatListItem),
+      })),
     }),
   });
