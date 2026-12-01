@@ -146,7 +146,10 @@ export function PendingOutgoingMessage({
     <li className="flex flex-col items-end gap-2">
       <div className="flex items-end justify-end gap-2">
         {failed ? (
-          <CircleAlert aria-hidden className="text-danger size-[18px] shrink-0" />
+          <span className="text-body-2xs text-danger flex shrink-0 items-center gap-1">
+            <CircleAlert aria-hidden className="size-[18px]" />
+            전송 실패
+          </span>
         ) : (
           <span className="text-body-2xs font-body-normal text-fg-quaternary">보내는 중</span>
         )}
