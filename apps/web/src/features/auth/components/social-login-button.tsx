@@ -16,17 +16,15 @@ const PROVIDER_STYLES: Record<
   SocialLoginButtonProps["provider"],
   { label: string; Logo: ComponentType<SVGProps<SVGSVGElement>>; className: string }
 > = {
-  // 카카오 로그인 디자인 가이드: 배경 #FEE500, 심볼 #000000, 레이블 #000000 85%, 모서리 12px,
-  // 레이블은 완성형 "카카오 로그인". 심볼·레이블을 빼거나 바꾸지 않는다.
   kakao: {
     label: "카카오 로그인",
     Logo: KakaoLogo,
-    className: "bg-[#fee500] text-black/85 rounded-12",
+    className: "bg-surface-kakao text-fg-kakao",
   },
   google: {
     label: "구글로 시작하기",
     Logo: GoogleLogo,
-    className: "bg-static-white text-fg-primary rounded-8",
+    className: "bg-surface-google text-fg-google border border-line-google",
   },
 };
 
@@ -52,7 +50,7 @@ export default function SocialLoginButton({ provider, disabled = false }: Social
     return () => window.removeEventListener("pageshow", reset);
   }, []);
 
-  const className = `${providerClassName} text-label-lg font-label-strong relative flex h-[42px] w-full items-center justify-center gap-1 overflow-hidden px-5 after:pointer-events-none after:absolute after:inset-0 after:bg-static-black after:opacity-0 after:transition-opacity after:duration-150 transition-[scale,opacity] duration-150 motion-safe:active:scale-98 hover:after:opacity-8 active:after:opacity-12 disabled:cursor-not-allowed disabled:opacity-40 disabled:after:hidden aria-disabled:pointer-events-none aria-disabled:opacity-60`;
+  const className = `${providerClassName} text-title-0 font-title rounded-8 relative flex h-[50px] w-full items-center justify-center gap-1 overflow-hidden px-5 after:pointer-events-none after:absolute after:inset-0 after:bg-static-black after:opacity-0 after:transition-opacity after:duration-150 transition-[scale,opacity] duration-150 motion-safe:active:scale-98 hover:after:opacity-8 active:after:opacity-12 disabled:cursor-not-allowed disabled:opacity-40 disabled:after:hidden aria-disabled:pointer-events-none aria-disabled:opacity-60`;
   const content = (
     <>
       <Logo className="text-base" />

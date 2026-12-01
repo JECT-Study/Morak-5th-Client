@@ -29,8 +29,7 @@ const ACTIONS_CLASS = "flex shrink-0 items-center [&_[data-slot=icon-button]]:si
 
 /**
  * 화면 상단 헤더(Figma "Header"). 상단에 고정하고, 배경은 화면 배경을 이어받는다.
- * - 탭 화면(Type=Logo·Recruiting·Chat·Mypage·Shop): 왼쪽 큰 제목(22px Bold) + 오른쪽 아이콘 칸.
- *   상태바와 헤더 사이를 26px 더 띄운다.
+ * - 탭 화면(Type=Logo·Recruiting·Chat·Mypage·Shop): 상태바 아래 48px 줄에 제목(24px Bold)과 오른쪽 아이콘 칸.
  * - 하위 화면(Type=Default): 왼쪽 뒤로가기(arrow-left) · 가운데 제목(18px Bold) · 오른쪽 칸. 높이 48.
  *   제목이 정확히 가운데 오도록 좌우 칸을 같은 너비(48)로 둔다.
  */
@@ -74,9 +73,9 @@ export default function AppHeader({
   }
 
   return (
-    <header className="sticky top-0 z-10 bg-inherit pt-[calc(env(safe-area-inset-top)+26px)]">
+    <header className="sticky top-0 z-10 bg-inherit pt-[env(safe-area-inset-top)]">
       <div className="flex h-12 items-center pl-4">
-        <h1 className="text-heading font-title text-fg-primary min-w-0 flex-1 truncate">{title}</h1>
+        <h1 className="text-title-3 font-title text-fg-primary min-w-0 flex-1 truncate">{title}</h1>
         {suffixAction && <div className={ACTIONS_CLASS}>{suffixAction}</div>}
       </div>
     </header>
