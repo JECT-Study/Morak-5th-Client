@@ -20,8 +20,8 @@ export type ChatListItem = {
 /** 진행중인 채팅: 참여 확정(HOME)이면서 모집 중·진행 중·결과 집계 중. 시작 보류는 홈처럼 숨긴다. */
 const ONGOING_STATUSES = ["RECRUITING", "IN_PROGRESS", "FINALIZING"];
 
-/** 완료된 채팅: 채팅 기록을 읽을 수 있는 참가 상태(위키 7절). 폐기된 챌린지는 채팅이 없어 뺀다. */
-const ENDED_MY_STATUSES = ["COMPLETED", "EXPELLED", "EARLY_ENDED"];
+/** 현재 BE 채팅 조회는 COMPLETED만 허용한다. EXPELLED·EARLY_ENDED는 조회 API 지원 대기. */
+const ENDED_MY_STATUSES = ["COMPLETED"];
 
 /** 7일 단위면 "2주 (14일)", 아니면 "10일" */
 const formatDuration = (startDate: string, endDate: string) => {
