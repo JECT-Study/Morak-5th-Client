@@ -32,7 +32,7 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#FFF8EF",
-          "image": "./assets/icon.png",
+          "image": "./assets/splash-current.png",
           "imageWidth": 120
         }
       ],

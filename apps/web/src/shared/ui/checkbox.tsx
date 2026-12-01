@@ -28,8 +28,10 @@ export function Checkbox({ className, label, id, ...props }: CheckboxProps) {
         "peer border-line bg-surface-primary text-fg-inverse rounded-4 flex size-4 shrink-0 items-center justify-center border transition-colors",
         "data-[state=checked]:border-surface-brand data-[state=checked]:bg-surface-brand",
         "data-[state=indeterminate]:border-surface-brand data-[state=indeterminate]:bg-surface-brand",
+        "active:bg-surface-secondary data-[state=checked]:active:bg-surface-brand-pressed data-[state=indeterminate]:active:bg-surface-brand-pressed",
         "focus-visible:ring-line-focus focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
-        "disabled:border-line-disabled disabled:bg-surface-disabled disabled:cursor-not-allowed",
+        "disabled:border-line-disabled disabled:bg-surface-disabled disabled:text-icon-disabled disabled:cursor-not-allowed",
+        "disabled:data-[state=checked]:border-line-disabled disabled:data-[state=checked]:bg-surface-disabled disabled:data-[state=indeterminate]:border-line-disabled disabled:data-[state=indeterminate]:bg-surface-disabled",
         className,
       )}
       {...props}
@@ -50,7 +52,7 @@ export function Checkbox({ className, label, id, ...props }: CheckboxProps) {
       {box}
       <label
         htmlFor={checkboxId}
-        className="text-label-md font-label-normal text-fg-primary peer-disabled:text-fg-disabled min-w-0 flex-1 cursor-pointer"
+        className="text-label-md font-label-normal text-fg-neutral min-w-0 flex-1 cursor-pointer"
       >
         {label}
       </label>
