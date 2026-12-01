@@ -1,12 +1,13 @@
 "use client";
 
-import { Search, XCircle } from "lucide-react";
+import { ChevronDown, Search, X, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import LoginRequiredLink from "@/features/auth/components/login-required-link";
 import { ApiError } from "@/shared/api/client";
 import { Button } from "@/shared/ui/button";
+import BottomSheet from "@/shared/ui/bottom-sheet";
 import { Chip } from "@/shared/ui/chip";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Spinner } from "@/shared/ui/spinner";
@@ -25,15 +26,14 @@ import RecruitingCard from "./recruiting-card";
 export default function RecruitingChallenges() {
   const [filter, setFilter] = useState<RecruitingFilter>({});
   const [keywordInput, setKeywordInput] = useState("");
+  const [categoryOpen, setCategoryOpen] = useState(false);
+  const [draftCategory, setDraftCategory] = useState<RecruitingFilter["category"]>();
 
   const submitKeyword = (event: FormEvent) => {
     event.preventDefault();
     const keyword = keywordInput.trim();
     setFilter((prev) => ({ ...prev, keyword: keyword || undefined }));
   };
-
-  const toggleCategory = (category: RecruitingFilter["category"]) =>
-    setFilter((prev) => ({ ...prev, category: prev.category === category ? undefined : category }));
 
   return (
     <main className="flex flex-1 flex-col gap-3 pb-6">
@@ -67,26 +67,68 @@ export default function RecruitingChallenges() {
           )}
         </form>
 
-        <div
-          className="-mx-4 flex scrollbar-none gap-2 overflow-x-auto px-4 [&::-webkit-scrollbar]:hidden"
-          aria-label="카테고리"
-        >
-          <Chip selected={!filter.category} onClick={() => toggleCategory(undefined)}>
-            전체
+        <div className="flex gap-2" aria-label="필터">
+          <Chip
+            selected={Boolean(filter.category)}
+            onClick={() => {
+              setDraftCategory(filter.category);
+              setCategoryOpen(true);
+            }}
+          >
+            관심분야 <ChevronDown aria-hidden className="size-4" />
           </Chip>
-          {CHALLENGE_CATEGORIES.map((category) => (
-            <Chip
-              key={category}
-              selected={filter.category === category}
-              onClick={() => toggleCategory(category)}
-            >
-              {CATEGORY_META[category].label}
-            </Chip>
-          ))}
         </div>
       </div>
 
       <RecruitingList filter={filter} />
+      <BottomSheet
+        open={categoryOpen}
+        onOpenChange={setCategoryOpen}
+        title="관심분야"
+        action={
+          <button type="button" aria-label="닫기" onClick={() => setCategoryOpen(false)}>
+            <X aria-hidden className="size-6" />
+          </button>
+        }
+      >
+        <div role="radiogroup" aria-label="관심분야" className="flex flex-col">
+          {CHALLENGE_CATEGORIES.map((category) => (
+            <label
+              key={category}
+              className="text-body-md text-fg-primary has-checked:text-fg-brand has-checked:font-label-strong has-focus-visible:ring-line-focus flex h-12 items-center has-focus-visible:ring-2"
+            >
+              <input
+                type="radio"
+                name="category"
+                checked={draftCategory === category}
+                onChange={() => setDraftCategory(category)}
+                className="sr-only"
+              />
+              {CATEGORY_META[category].label}
+            </label>
+          ))}
+          <label className="text-body-md text-fg-primary has-checked:text-fg-brand has-checked:font-label-strong has-focus-visible:ring-line-focus flex h-12 items-center has-focus-visible:ring-2">
+            <input
+              type="radio"
+              name="category"
+              checked={!draftCategory}
+              onChange={() => setDraftCategory(undefined)}
+              className="sr-only"
+            />
+            전체
+          </label>
+        </div>
+        <Button
+          fullWidth
+          disabled={draftCategory === filter.category}
+          onClick={() => {
+            setFilter((prev) => ({ ...prev, category: draftCategory }));
+            setCategoryOpen(false);
+          }}
+        >
+          선택완료
+        </Button>
+      </BottomSheet>
     </main>
   );
 }
