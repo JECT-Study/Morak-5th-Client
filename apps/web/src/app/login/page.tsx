@@ -30,6 +30,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
         <SocialLoginButton provider="kakao" />
         {/* TODO: 백엔드가 구글 로그인을 지원하면 <SocialLoginButton provider="google" />을 추가한다.
             동작하지 않는 버튼은 스토어 심사에서 문제가 될 수 있어 그전까지 보이지 않는다. */}
+        {/* TODO: 로그인 문구·카카오 가이드 충돌(Q1·Q2) 결정 후 시안을 다시 확인한다. */}
         <Button
           asChild
           variant="outline"

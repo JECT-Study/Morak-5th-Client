@@ -55,7 +55,9 @@ export default function AppHeader({
 
   if (nested || centered) {
     return (
-      <header className="border-line-subtle sticky top-0 z-10 border-b bg-inherit pt-[env(safe-area-inset-top)]">
+      <header
+        className={`sticky top-0 z-10 bg-inherit pt-[env(safe-area-inset-top)] ${nested ? "border-line-subtle border-b" : ""}`}
+      >
         <div className="grid h-12 grid-cols-[3rem_minmax(0,1fr)_3rem] items-center">
           <div className="flex items-center">
             {nested && (
