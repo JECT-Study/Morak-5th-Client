@@ -55,7 +55,8 @@ main `887a10b` 기준. 화면 스펙은 [frontend-wiki.md](frontend-wiki.md), �
 - NEW_UI 완료 라벨: 채팅 입력창 크기와 전송 아이콘 #196 머지 완료.
 - 채팅 완료·퇴장 예정 상태의 읽기 전용 연결 #213 머지 완료. 실제 퇴장자는 BE 채팅 조회 미지원으로 별도 확인 필요.
 - NEW_UI 완료 라벨: 채팅방 헤더의 챌린지 정보 표시 #198 머지 완료. 상세 조회가 허용되지 않는 퇴장자의 헤더 정보는 BE 확인 필요.
-- NEW_UI 채팅 목록 진행·종료 탭과 종료 목록 더 보기 반영 진행(#206). 실제 데이터 통합 검증은 남음.
+- NEW_UI 채팅 목록 진행·종료 탭과 종료 목록 더 보기 #207 머지 완료.
+- NEW_UI 인증 스토리: 인증 피드에서 같은 날짜의 실제 인증 열람 및 이동 진행(#208). 채팅 답장 작성·원본 복귀는 별도 작업.
 - iOS 푸시: 위 BE 설정 반영 후 TestFlight에서 확인.
 - Android: Play 개발자 계정 본인 확인(신원·기기) 진행 중 → 끝나면 앱 생성, 내부 테스트에 `.aab` 수동 업로드. 개인 계정은 정식 출시 전 비공개 테스트 12명·14일 필요.
 - Android 내부 테스트 빌드(versionCode 1)가 실행 직후 종료된다. logcat 확인 결과 `androidx.startup`의 WorkManager 초기화에서 `Failed to create an instance of androidx.work.impl.WorkDatabase`(R8 난독화 스택). WorkManager는 AdMob(`play-services-ads`)이 끌어오는 것으로 추정한다. `expo-build-properties`로 릴리스 최소화를 끈 설정(`android.enableMinifyInReleaseBuilds=false`)을 추가했고, 새 EAS Android 빌드로 해결 여부를 확인해야 한다. 안 되면 `extraProguardRules`로 Room keep 규칙 추가.
