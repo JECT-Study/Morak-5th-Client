@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Search, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
@@ -39,22 +39,32 @@ export default function RecruitingChallenges() {
     <main className="flex flex-1 flex-col gap-3 pb-6">
       <div className="flex flex-col gap-3 px-4 pt-2">
         <form role="search" onSubmit={submitKeyword} className="relative flex">
-          <input
-            type="search"
-            value={keywordInput}
-            onChange={(event) => setKeywordInput(event.target.value)}
-            placeholder="챌린지 이름으로 검색"
-            aria-label="챌린지 검색"
-            enterKeyHint="search"
-            className="border-line bg-surface-primary rounded-8 text-body-md font-body-normal text-fg-primary placeholder:text-fg-quaternary focus-visible:border-line-focus h-12 w-full border pr-12 pl-4 outline-none"
-          />
           <button
             type="submit"
             aria-label="검색"
-            className="text-fg-tertiary absolute top-0 right-0 flex size-12 items-center justify-center"
+            className="text-fg-tertiary absolute top-0 left-0 z-10 flex size-12 items-center justify-center"
           >
             <Search aria-hidden className="size-5" />
           </button>
+          <input
+            type="text"
+            value={keywordInput}
+            onChange={(event) => setKeywordInput(event.target.value)}
+            placeholder="챌린지 검색 (예: 기상,토익)"
+            aria-label="챌린지 검색"
+            enterKeyHint="search"
+            className="bg-surface-secondary rounded-12 text-body-md font-body-normal text-fg-primary placeholder:text-fg-quaternary focus-visible:ring-line-focus h-12 w-full pr-12 pl-10 outline-none focus-visible:ring-2"
+          />
+          {keywordInput && (
+            <button
+              type="button"
+              aria-label="검색어 지우기"
+              onClick={() => setKeywordInput("")}
+              className="text-fg-tertiary absolute top-0 right-0 flex size-12 items-center justify-center"
+            >
+              <XCircle aria-hidden className="size-5" />
+            </button>
+          )}
         </form>
 
         <div
