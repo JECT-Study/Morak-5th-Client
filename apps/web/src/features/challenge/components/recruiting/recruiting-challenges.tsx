@@ -90,8 +90,8 @@ export default function RecruitingChallenges() {
         onSearchAgain={() => {
           setKeywordInput("");
           setFilter((prev) => ({ ...prev, keyword: undefined }));
-          requestAnimationFrame(() => searchRef.current?.focus());
         }}
+        onRestoreSearchFocus={() => searchRef.current?.focus()}
       />
       <BottomSheet
         open={categoryOpen}
@@ -148,9 +148,11 @@ export default function RecruitingChallenges() {
 function RecruitingList({
   filter,
   onSearchAgain,
+  onRestoreSearchFocus,
 }: {
   filter: RecruitingFilter;
   onSearchAgain: () => void;
+  onRestoreSearchFocus: () => void;
 }) {
   const router = useRouter();
   const { error: myInfoError } = useMyInfo();
@@ -232,6 +234,10 @@ function RecruitingList({
           <ConfirmDialog
             open
             onOpenChange={(open) => !open && onSearchAgain()}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              onRestoreSearchFocus();
+            }}
             title={`‘${filter.keyword}’ 결과가 없어요`}
             description="다른 단어로 찾아보세요!"
             cancelLabel="다시 검색하기"

@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertDialog } from "radix-ui";
+import type { ComponentProps } from "react";
 
 import { Button } from "@/shared/ui/button";
 
@@ -15,6 +16,7 @@ type ConfirmDialogProps = {
   onCancel?: () => void;
   /** 확인 처리 중이면 두 버튼을 막는다 */
   pending?: boolean;
+  onCloseAutoFocus?: ComponentProps<typeof AlertDialog.Content>["onCloseAutoFocus"];
 };
 
 /**
@@ -32,12 +34,16 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
   pending = false,
+  onCloseAutoFocus,
 }: ConfirmDialogProps) {
   return (
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="motion-safe:data-[state=open]:animate-fade-in motion-safe:data-[state=closed]:animate-fade-out fixed inset-0 z-40 bg-black/60" />
-        <AlertDialog.Content className="bg-surface-primary rounded-16 motion-safe:data-[state=open]:animate-dialog-in motion-safe:data-[state=closed]:animate-dialog-out fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-32px)] max-w-[343px] -translate-x-1/2 -translate-y-1/2 flex-col gap-5 p-5 outline-none">
+        <AlertDialog.Content
+          onCloseAutoFocus={onCloseAutoFocus}
+          className="bg-surface-primary rounded-16 motion-safe:data-[state=open]:animate-dialog-in motion-safe:data-[state=closed]:animate-dialog-out fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-32px)] max-w-[343px] -translate-x-1/2 -translate-y-1/2 flex-col gap-5 p-5 outline-none"
+        >
           <div className="flex flex-col gap-2 text-center">
             <AlertDialog.Title className="text-title-3 font-title text-fg-primary">
               {title}
