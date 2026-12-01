@@ -1,17 +1,16 @@
 "use client";
 
-import { ChevronUp, Image as ImageIcon } from "lucide-react";
+import { Image as ImageIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
 
 import LoginPrompt from "@/features/auth/components/login-prompt";
 import { ApiError } from "@/shared/api/client";
 import { cn } from "@/shared/lib/utils";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
-import { Separator } from "@/shared/ui/separator";
 import { Skeleton } from "@/shared/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 
 import { useEndedChats, useOngoingChats, type ChatListItem } from "../use-chat-list";
 
@@ -30,7 +29,6 @@ const toMonthDay = (date: string) => {
 export default function ChatList() {
   const ongoing = useOngoingChats();
   const ended = useEndedChats();
-  const [endedOpen, setEndedOpen] = useState(true);
 
   if (ongoing.isPending || ended.isPending) {
     return (
@@ -71,86 +69,64 @@ export default function ChatList() {
   }
 
   const ongoingChats = ongoing.data ?? [];
-  const endedChats = ended.data ?? [];
+  const endedChats = ended.data?.items ?? [];
 
   return (
     <main className="flex flex-col gap-4 px-4 pb-6">
-      <p className="text-label-sm text-fg-tertiary">
-        채팅방은 챌린지 참여가 확정된 뒤 열려요. 승인을 기다리는 동안에는 보이지 않아요.
-      </p>
-
-      <section aria-labelledby="ongoing-chats" className="flex flex-col gap-1">
-        <GroupLabel id="ongoing-chats" label="진행중인 채팅" count={ongoingChats.length} />
-        {ongoingChats.length === 0 ? (
-          <p className="text-body-sm font-body-normal text-fg-tertiary px-1 py-6 text-center">
-            참여 중인 챌린지 채팅이 없어요.
+      <Tabs defaultValue="ongoing" className="flex flex-col gap-4">
+        <TabsList aria-label="채팅 상태" className="gap-2 border-0">
+          <TabsTrigger
+            value="ongoing"
+            className="bg-surface-secondary text-label-md rounded-16 data-[state=active]:bg-surface-brand data-[state=active]:text-fg-inverse m-0 h-8 flex-none border-0 px-3"
+          >
+            진행중 {ongoingChats.length}
+          </TabsTrigger>
+          <TabsTrigger
+            value="ended"
+            className="bg-surface-secondary text-label-md rounded-16 data-[state=active]:bg-surface-brand data-[state=active]:text-fg-inverse m-0 h-8 flex-none border-0 px-3"
+          >
+            종료 {endedChats.length}
+            {ended.data?.hasNext ? "+" : ""}
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="ongoing" className="flex flex-col gap-4">
+          <p className="text-label-sm text-fg-tertiary bg-surface-secondary rounded-12 px-4 py-3">
+            채팅방은 챌린지 참여가 확정된 뒤 열려요. 승인을 기다리는 동안에는 보이지 않아요.
           </p>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {ongoingChats.map((chat) => (
-              <ChatRow key={chat.challengeId} chat={chat} />
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {endedChats.length > 0 && (
-        <>
-          <Separator />
-          <section aria-labelledby="ended-chats" className="flex flex-col gap-1">
-            <GroupLabel
-              id="ended-chats"
-              label="완료된 채팅"
-              count={endedChats.length}
-              action={
-                <button
-                  type="button"
-                  aria-expanded={endedOpen}
-                  aria-controls="ended-chat-list"
-                  aria-label={endedOpen ? "완료된 채팅 접기" : "완료된 채팅 펼치기"}
-                  onClick={() => setEndedOpen((open) => !open)}
-                  className="text-fg-tertiary flex size-8 items-center justify-center"
-                >
-                  <ChevronUp
-                    aria-hidden
-                    className={cn("size-5 transition-transform", !endedOpen && "rotate-180")}
-                  />
-                </button>
-              }
-            />
-            {endedOpen && (
-              <ul id="ended-chat-list" className="flex flex-col gap-2">
-                {endedChats.map((chat) => (
-                  <ChatRow key={chat.challengeId} chat={chat} ended />
-                ))}
-              </ul>
-            )}
-          </section>
-        </>
-      )}
+          {ongoingChats.length === 0 ? (
+            <p className="text-body-sm font-body-normal text-fg-tertiary px-1 py-6 text-center">
+              참여 중인 챌린지 채팅이 없어요.
+            </p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {ongoingChats.map((chat) => (
+                <ChatRow key={chat.challengeId} chat={chat} />
+              ))}
+            </ul>
+          )}
+        </TabsContent>
+        <TabsContent value="ended">
+          {endedChats.length === 0 ? (
+            <p className="text-body-sm text-fg-tertiary px-1 py-6 text-center">
+              {ended.data?.hasNext
+                ? "첫 페이지에 표시할 종료된 채팅이 없어요."
+                : "종료된 챌린지 채팅이 없어요."}
+            </p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {endedChats.map((chat) => (
+                <ChatRow key={chat.challengeId} chat={chat} ended />
+              ))}
+            </ul>
+          )}
+          {ended.data?.hasNext && (
+            <p className="text-body-sm text-fg-tertiary py-4 text-center">
+              이전 채팅은 아직 불러올 수 없어요.
+            </p>
+          )}
+        </TabsContent>
+      </Tabs>
     </main>
-  );
-}
-
-function GroupLabel({
-  id,
-  label,
-  count,
-  action,
-}: {
-  id: string;
-  label: string;
-  count: number;
-  action?: ReactNode;
-}) {
-  return (
-    <div className="flex items-center justify-between px-1 py-2">
-      <h2 id={id} className="text-label-lg flex gap-1">
-        <span className="font-label-strong text-fg-primary">{label}</span>
-        <span className="font-label-normal text-fg-secondary">{count}</span>
-      </h2>
-      {action}
-    </div>
   );
 }
 

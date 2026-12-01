@@ -61,6 +61,10 @@ export const useEndedChats = () =>
   useQuery({
     queryKey: ["users", "me", "participations", "ARCHIVE"],
     queryFn: () => fetchMyParticipations("ARCHIVE"),
-    select: (page) =>
-      page.items.filter((item) => ENDED_MY_STATUSES.includes(item.myStatus)).map(toChatListItem),
+    select: (page) => ({
+      items: page.items
+        .filter((item) => ENDED_MY_STATUSES.includes(item.myStatus))
+        .map(toChatListItem),
+      hasNext: page.hasNext,
+    }),
   });
