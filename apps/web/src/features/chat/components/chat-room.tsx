@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
 import LoginPrompt from "@/features/auth/components/login-prompt";
+import CertificationStory from "@/features/certification/components/certification-story";
+import { useCertificationFeed } from "@/features/certification/use-certification";
 import { ApiError } from "@/shared/api/client";
 import { todayKst } from "@/shared/lib/date";
 import { Button } from "@/shared/ui/button";
@@ -15,7 +17,7 @@ import { chatDateKey } from "../format";
 import { markChatRead } from "../chat-api";
 import { chatReadOnlyReason } from "../read-only";
 import { chatRoomsKey, useChatChallenge, useChatRoomIdentity } from "../use-chat-list";
-import type { ChatMessage } from "../type";
+import type { ChatMessage, ChatReply } from "../type";
 import { CONNECTION_FAILED, useChatRoom } from "../use-chat-room";
 import { ChatInput, ChatReadOnlyNotice, type ReadOnlyReason } from "./chat-input";
 import {
@@ -131,13 +133,23 @@ function ChatRoom({
     today !== null &&
     !readOnly &&
     challenge.data.myParticipationStatus === "ACTIVE";
+  const [story, setStory] = useState<ChatReply | null>(null);
+  const storyOpenRef = useRef(false);
+  const storyTrigger = useRef<HTMLButtonElement | null>(null);
+  const openReply = (reply: ChatReply, button: HTMLButtonElement) => {
+    if (!reply.certDate) return;
+    storyTrigger.current = button;
+    storyOpenRef.current = true;
+    setStory(reply);
+  };
+
 
   // 새 메시지가 아래에 붙을 때만 맨 아래로 내린다(이전 메시지를 불러올 때는 그대로).
   // 보내기에 실패하면 아래에 "재 전송" 버튼이 생겨 높이가 늘어나므로 그때도 내린다.
   const lastId = room.messages.at(-1)?.id;
   const failedCount = room.pending.filter((item) => item.status === "failed").length;
   useEffect(() => {
-    scrollToBottom();
+    if (!storyOpenRef.current) scrollToBottom();
   }, [lastId, room.pending.length, failedCount]);
 
   // 내가 보내면 바로 맨 아래로 내린다. 그려진 다음에 내려야 새 말풍선까지 보인다.
@@ -204,9 +216,13 @@ function ChatRoom({
                 {message.type === "SYSTEM" ? (
                   <SystemMessage message={message} />
                 ) : isMine ? (
-                  <OutgoingMessage message={message} />
+                  <OutgoingMessage message={message} onOpenReply={openReply} />
                 ) : (
-                  <IncomingMessage message={message} continued={isContinued(message, prev)} />
+                  <IncomingMessage
+                    message={message}
+                    continued={isContinued(message, prev)}
+                    onOpenReply={openReply}
+                  />
                 )}
               </Fragment>
             );
@@ -238,7 +254,51 @@ function ChatRoom({
       ) : (
         <ChatInput onSend={send} disabled={!canSend} />
       )}
+      {story?.certDate && (
+        <ChatReplyStory
+          challengeId={challengeId}
+          reply={story}
+          date={story.certDate}
+          onClose={() => {
+            storyOpenRef.current = false;
+            setStory(null);
+          }}
+          restoreFocus={() => storyTrigger.current?.focus()}
+        />
+      )}
     </div>
+  );
+}
+
+function ChatReplyStory({
+  challengeId,
+  reply,
+  date,
+  onClose,
+  restoreFocus,
+}: {
+  challengeId: number;
+  reply: ChatReply;
+  date: string;
+  onClose: () => void;
+  restoreFocus: () => void;
+}) {
+  const feed = useCertificationFeed(String(challengeId), date, true);
+  const [selectedId, setSelectedId] = useState(reply.certificationId);
+  return (
+    <CertificationStory
+      items={feed.isError || feed.isFetching ? [] : (feed.data?.items ?? [])}
+      selectedId={selectedId}
+      onSelect={setSelectedId}
+      onClose={onClose}
+      onRetryImage={() => void feed.refetch()}
+      loading={feed.isFetching}
+      failed={feed.isError}
+      onCloseAutoFocus={(event) => {
+        event.preventDefault();
+        restoreFocus();
+      }}
+    />
   );
 }
 

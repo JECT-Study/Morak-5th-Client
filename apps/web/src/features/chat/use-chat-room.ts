@@ -202,12 +202,15 @@ export function useChatRoom(challengeId: number) {
   };
 
   /** 새 메시지 보내기. 보낼 내용이 없거나 너무 길면 false */
-  const send = (content: string, replyCertificationId: number | null = null) => {
+  const sendTracked = (content: string, replyCertificationId: number | null = null) => {
     const trimmed = content.trim();
-    if (!trimmed || trimmed.length > MAX_CONTENT_LENGTH) return false;
-    publish({ clientMessageId: crypto.randomUUID(), content: trimmed, replyCertificationId });
-    return true;
+    if (!trimmed || trimmed.length > MAX_CONTENT_LENGTH) return null;
+    const clientMessageId = crypto.randomUUID();
+    publish({ clientMessageId, content: trimmed, replyCertificationId });
+    return clientMessageId;
   };
+  const send = (content: string, replyCertificationId: number | null = null) =>
+    sendTracked(content, replyCertificationId) !== null;
 
   /** 실패한 메시지를 같은 clientMessageId로 다시 보낸다. 보내는 중이면 무시(중복 전송 방지) */
   const retry = (clientMessageId: string) => {
@@ -262,6 +265,7 @@ export function useChatRoom(challengeId: number) {
     /** 내가 보내는 중·실패한 메시지 (보낸 순서). 화면에서는 messages 아래에 그린다 */
     pending: [...pending.values()],
     send,
+    sendTracked,
     retry,
     discard,
     reconnect,

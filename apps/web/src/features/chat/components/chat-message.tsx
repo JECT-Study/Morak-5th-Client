@@ -52,9 +52,20 @@ function Avatar({ sender }: { sender: ChatSender | null }) {
 const bubbleText = "text-body-lg font-body-normal break-all whitespace-pre-wrap";
 
 /** 스토리 화면 연결 전에는 서버가 반환한 인용 정보만 표시한다. */
-function ReplyQuote({ reply, mine }: { reply: ChatReply; mine: boolean }) {
+function ReplyQuote({
+  reply,
+  mine,
+  onOpen,
+}: {
+  reply: ChatReply;
+  mine: boolean;
+  onOpen?: (reply: ChatReply, button: HTMLButtonElement) => void;
+}) {
   return (
-    <div
+    <button
+      type="button"
+      disabled={!reply.certDate || !onOpen}
+      onClick={(event) => onOpen?.(reply, event.currentTarget)}
       className={`rounded-8 mb-2 px-3 py-2 ${mine ? "bg-surface-primary/20" : "bg-surface-tertiary"}`}
     >
       <p className="text-label-xs font-label-strong">
@@ -63,7 +74,7 @@ function ReplyQuote({ reply, mine }: { reply: ChatReply; mine: boolean }) {
           : "확인할 수 없는 인증 스토리"}
       </p>
       {reply.certDate && <p className="text-body-xs">{reply.certDate.replaceAll("-", ".")}</p>}
-    </div>
+    </button>
   );
 }
 
@@ -74,9 +85,11 @@ function ReplyQuote({ reply, mine }: { reply: ChatReply; mine: boolean }) {
 export function IncomingMessage({
   message,
   continued,
+  onOpenReply,
 }: {
   message: ChatMessage;
   continued: boolean;
+  onOpenReply?: (reply: ChatReply, button: HTMLButtonElement) => void;
 }) {
   const name = message.sender?.nickname ?? "알 수 없음";
   const role = roleLabel(message.sender?.role);
@@ -105,7 +118,9 @@ export function IncomingMessage({
           <div
             className={`bg-surface-secondary rounded-12 text-fg-neutral max-w-57 p-2.5 ${bubbleText}`}
           >
-            {message.reply && <ReplyQuote reply={message.reply} mine={false} />}
+            {message.reply && (
+              <ReplyQuote reply={message.reply} mine={false} onOpen={onOpenReply} />
+            )}
             {continued && <span className="sr-only">{name}: </span>}
             {message.content ?? <span className="text-fg-quaternary">삭제된 메시지예요.</span>}
           </div>
@@ -117,12 +132,18 @@ export function IncomingMessage({
 }
 
 /** 내가 보낸(서버에 저장된) 메시지 */
-export function OutgoingMessage({ message }: { message: ChatMessage }) {
+export function OutgoingMessage({
+  message,
+  onOpenReply,
+}: {
+  message: ChatMessage;
+  onOpenReply?: (reply: ChatReply, button: HTMLButtonElement) => void;
+}) {
   return (
     <li className="flex items-end justify-end gap-2">
       <MessageTime createdAt={message.createdAt} />
       <div className={`bg-surface-brand rounded-12 text-fg-inverse max-w-62 p-2.5 ${bubbleText}`}>
-        {message.reply && <ReplyQuote reply={message.reply} mine />}
+        {message.reply && <ReplyQuote reply={message.reply} mine onOpen={onOpenReply} />}
         <span className="sr-only">나: </span>
         {message.content}
       </div>

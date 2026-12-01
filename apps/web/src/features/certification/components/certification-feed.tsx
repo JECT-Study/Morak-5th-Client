@@ -14,6 +14,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import type { CertificationFeedItem, CertificationStatus } from "../types";
 import { useCertificationFeed, useToggleLike } from "../use-certification";
 import CertificationStory from "./certification-story";
+import StoryReplyComposer from "./story-reply-composer";
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -79,6 +80,7 @@ export default function CertificationFeed({
   const lastDate = today < endDate ? today : endDate;
   const [date, setDate] = useState(lastDate);
   const [storyId, setStoryId] = useState<number | null>(null);
+  const [storyReplyBusy, setStoryReplyBusy] = useState(false);
   const storyTriggerRef = useRef<HTMLButtonElement | null>(null);
   const feed = useCertificationFeed(challengeId, date);
   const toggleLike = useToggleLike(challengeId, date);
@@ -159,6 +161,27 @@ export default function CertificationFeed({
         selectedId={storyId}
         onSelect={setStoryId}
         onClose={() => setStoryId(null)}
+        locked={storyReplyBusy}
+        footer={
+          canCertify &&
+          storyId !== null &&
+          feed.data?.items.some(
+            (item) =>
+              item.certificationId === storyId &&
+              (item.status === "APPROVED" || item.status === "AUTO_APPROVED"),
+          ) ? (
+            <StoryReplyComposer
+              key={storyId}
+              challengeId={Number(challengeId)}
+              certificationId={storyId}
+              onBusyChange={setStoryReplyBusy}
+              onSent={() => {
+                setStoryReplyBusy(false);
+                setStoryId(null);
+              }}
+            />
+          ) : null
+        }
         onRetryImage={() => void feed.refetch()}
         onCloseAutoFocus={(event) => {
           event.preventDefault();

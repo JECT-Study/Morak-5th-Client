@@ -9,7 +9,7 @@ const feedKey = (challengeId: string, date: string) =>
   ["challenges", challengeId, "certifications", date] as const;
 
 /** 한 날짜의 팀 인증 피드. 사진 주소가 300초짜리라 4분이 지나면 새로 받는다. */
-export const useCertificationFeed = (challengeId: string, date: string) =>
+export const useCertificationFeed = (challengeId: string, date: string, refreshOnMount = false) =>
   useQuery({
     queryKey: feedKey(challengeId, date),
     queryFn: () =>
@@ -17,6 +17,7 @@ export const useCertificationFeed = (challengeId: string, date: string) =>
         `/api/challenges/${encodeURIComponent(challengeId)}/certifications?${new URLSearchParams({ date })}`,
       ),
     staleTime: 4 * 60 * 1000,
+    refetchOnMount: refreshOnMount ? "always" : true,
   });
 
 /**
