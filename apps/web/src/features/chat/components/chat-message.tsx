@@ -4,7 +4,7 @@ import Image from "next/image";
 import { Badge } from "@/shared/ui/badge";
 
 import { formatChatDate, formatChatTime } from "../format";
-import type { ChatMessage, ChatSender, PendingMessage } from "../type";
+import type { ChatMessage, ChatReply, ChatSender, PendingMessage } from "../type";
 
 /** 역할 배지. 참여자는 배지를 달지 않는다. TODO: 백엔드 역할 값이 확정되면 맞춘다(지금은 HOST만 확인). */
 const roleLabel = (role: string | undefined) => {
@@ -58,6 +58,22 @@ function Avatar({ sender }: { sender: ChatSender | null }) {
 
 const bubbleText = "text-body-lg font-body-normal break-all whitespace-pre-wrap";
 
+/** 스토리 화면 연결 전에는 서버가 반환한 인용 정보만 표시한다. */
+function ReplyQuote({ reply, mine }: { reply: ChatReply; mine: boolean }) {
+  return (
+    <div
+      className={`rounded-8 mb-2 px-3 py-2 ${mine ? "bg-surface-primary/20" : "bg-surface-tertiary"}`}
+    >
+      <p className="text-label-xs font-label-strong">
+        {reply.authorNickname
+          ? `${reply.authorNickname}님의 인증 스토리에 답장`
+          : "확인할 수 없는 인증 스토리"}
+      </p>
+      {reply.certDate && <p className="text-body-xs">{reply.certDate.replaceAll("-", ".")}</p>}
+    </div>
+  );
+}
+
 /**
  * 다른 사람이 보낸 메시지. 같은 사람이 이어서 보내면(continued) 프로필·이름을 생략한다.
  * 스크린리더는 "이름: 내용, 시간" 순서로 읽는다.
@@ -93,12 +109,13 @@ export function IncomingMessage({
           </p>
         )}
         <div className="flex items-end gap-2.5">
-          <p
+          <div
             className={`bg-surface-secondary rounded-12 text-fg-neutral max-w-57 p-2.5 ${bubbleText}`}
           >
+            {message.reply && <ReplyQuote reply={message.reply} mine={false} />}
             {continued && <span className="sr-only">{name}: </span>}
             {message.content ?? <span className="text-fg-quaternary">삭제된 메시지예요.</span>}
-          </p>
+          </div>
           <MessageTime createdAt={message.createdAt} />
         </div>
       </div>
@@ -111,10 +128,11 @@ export function OutgoingMessage({ message }: { message: ChatMessage }) {
   return (
     <li className="flex items-end justify-end gap-2">
       <MessageTime createdAt={message.createdAt} />
-      <p className={`bg-surface-brand rounded-12 text-fg-inverse max-w-62 p-2.5 ${bubbleText}`}>
+      <div className={`bg-surface-brand rounded-12 text-fg-inverse max-w-62 p-2.5 ${bubbleText}`}>
+        {message.reply && <ReplyQuote reply={message.reply} mine />}
         <span className="sr-only">나: </span>
         {message.content}
-      </p>
+      </div>
     </li>
   );
 }
