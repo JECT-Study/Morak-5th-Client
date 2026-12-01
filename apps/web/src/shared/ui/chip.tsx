@@ -26,6 +26,8 @@ const chipVariants = cva(
           "bg-surface-primary border-line-subtle text-fg-secondary aria-pressed:border-line-brand aria-pressed:bg-surface-brand-subtle aria-pressed:text-fg-brand-strong aria-pressed:font-label-strong",
         solidBrand:
           "bg-surface-secondary text-fg-secondary aria-pressed:bg-surface-brand aria-pressed:text-fg-inverse aria-pressed:font-label-strong",
+        outlinedSolidBrand:
+          "bg-surface-primary border-line-subtle text-fg-secondary aria-pressed:border-transparent aria-pressed:bg-surface-brand aria-pressed:text-fg-inverse aria-pressed:font-label-strong",
         solidNeutral:
           "bg-surface-secondary text-fg-secondary aria-pressed:bg-surface-inverse aria-pressed:text-fg-inverse aria-pressed:font-label-strong",
         outlinedNeutral:

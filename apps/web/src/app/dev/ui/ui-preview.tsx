@@ -135,6 +135,9 @@ export default function UiPreview() {
           <Chip variant="solidNeutral" selected>
             중립 선택
           </Chip>
+          <Chip variant="outlinedSolidBrand" selected>
+            브랜드 외곽선 선택
+          </Chip>
           <Chip variant="outlinedNeutral" selected>
             중립 외곽선
           </Chip>
@@ -161,6 +164,7 @@ export default function UiPreview() {
         />
         <Checkbox label="비활성" disabled />
         <Checkbox label="선택 후 비활성" checked disabled />
+        <Checkbox label="중립 선택" tone="neutral" checked />
       </Section>
 
       <Separator />
