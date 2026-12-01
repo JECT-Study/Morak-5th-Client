@@ -1,0 +1,36 @@
+name: Deploy web
+
+# main에 웹 관련 변경이 들어오면 Vercel 운영(morak-web)에 배포한다.
+# Vercel 프로젝트가 개인 Hobby 계정이라 조직 저장소의 Git 연결 대신 CLI로 배포한다.
+# 빌드는 Vercel에서 하고(루트 디렉터리 apps/web), 환경 변수도 Vercel 프로젝트 값을 쓴다.
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps/web/**
+      - packages/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - turbo.json
+      - .github/workflows/deploy-web.yml
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Vercel production
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: team_j6lzdNcYT83WaLMPnohzsHM6
+      VERCEL_PROJECT_ID: prj_CsIWFEhUx2OvUVmXvlMKUBMhgyT5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Deploy
+        run: npx --yes vercel@58.4.0 deploy --prod --yes --token="${{ secrets.VERCEL_TOKEN }}"
