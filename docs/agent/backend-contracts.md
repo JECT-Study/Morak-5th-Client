@@ -1,0 +1,52 @@
+# 백엔드 계약 (코드로 확인한 것)
+
+백엔드 문서보다 코드가 앞서 있는 경우가 많다. 중요한 판단 전에는 BE 저장소 main 코드로 다시 확인한다. 위키와 다르면 실제 코드가 기준이다.
+
+## 공통
+
+- 온보딩(약관 동의 포함)을 마치지 않은 계정은 `/users/me` 계열 외 모든 API가 **403 `AUTH_005`**.
+- BFF: `apps/web/src/app/api/*`에서 `backendFetch` / `toRouteResponse`로 백엔드를 부른다. 토큰은 httpOnly 쿠키, refresh 쿠키 path는 `/api/auth`.
+- 카카오 로그인 콜백은 실패 시 `/login?error=login_failed&reason=<코드>`(`AUTH_001` 만료·`AUTH_002`·`AUTH_003`).
+
+## 챌린지·초대 코드
+
+- 공개 여부: `PUBLIC` / `PRIVATE`(개설 후 변경 불가). 탐색 목록은 모집 중 공개 챌린지만.
+- `GET /challenges/{id}`: 비공개는 **방장 또는 이미 신청·참여한 사람만**. 그 외 403 `PRIVATE_CHALLENGE_FORBIDDEN`.
+- `GET /challenges/by-code/{code}`: 코드를 아는 로그인 사용자는 비공개도 상세를 볼 수 있다(합류하지 않음). 무차별 대입 방지로 연속 실패 시 429, 종료·폐기 챌린지는 410, 없는 코드는 404.
+- 참여 신청: 비공개는 신청 본문에 맞는 `inviteCode`가 있어야 한다(틀리면 403 `INVALID_INVITE_CODE`).
+- 코드 형식(`InviteCodePolicy`): **영문 대문자+숫자 6자리**. 소문자는 받지 않으므로 화면에서 대문자로 바꿔 보낸다.
+- 코드는 개설 응답 `CreatedChallenge { challengeId, inviteCode }`에만 온다. 상세·목록에는 없다(재조회 방식은 BE와 의논 중).
+- FE: `features/challenge/invite-code.ts`가 코드를 `sessionStorage`(`morak:invite-codes`)에 기억하고, `fetchChallenge`가 403이면 기억한 코드로 by-code 재조회, 신청 시 코드를 함께 보낸다. 초대 링크는 코드 입력과 같은 흐름이라 **링크 자체가 권한이 아니라 링크 안의 코드가 권한**이다.
+
+## 채팅 (STOMP)
+
+- 티켓: `POST /chat/ws-ticket` → `{ ticket, expiresIn: 30 }`(30초 1회용). `/ws`에 직접 연결하고 STOMP CONNECT 헤더 `ticket`으로 인증.
+- 구독 `/topic/challenges/{id}/chat`, `/user/queue/errors`. 전송 `/app/challenges/{id}/chat`. 조회 `GET /challenges/{id}/chat/messages?before|after&limit`.
+- 채팅방 = 챌린지 id. 접근: participation.status ∈ (ACTIVE, EXPEL_NOTICED, COMPLETED). 종료일이 지나면 전송 `CHAT_002`.
+- 에러: `CHAT_001` 참가자 아님, `CHAT_002` 종료, `CHAT_008`/`CHAT_009` 티켓(재연결로 해결).
+
+## 인증·판정
+
+- 판정자: 비공개·포인트 없는 공개 = 방장·부방장(`myRole` HOST/DEPUTY), 포인트 공개 = 운영진(`/admin`).
+- 판정 목록 `GET /challenges/{id}/certifications/pending-judgments`, 승인·거절 `.../{certificationId}/approve|reject`, 좋아요 `.../like`.
+- 인증 사진은 Supabase 서명 URL(약 5분). `next/image`는 `unoptimized`로 쓴다.
+
+## 이미지 저장소
+
+- 인증 사진·프로필·대표 사진 모두 Supabase Storage. 대표 사진은 `CHALLENGE_COVER_STORAGE_ENABLED`가 꺼져 있으면 개설 503 `COVER_STORAGE_UNAVAILABLE`, 조회 시 `coverImageUrl` null.
+
+## 푸시
+
+- 앱이 `getExpoPushTokenAsync`로 받은 `ExponentPushToken[...]`을 브릿지(`REQUEST_PUSH_TOKEN`)로 웹에 넘기고 웹이 BE에 등록한다.
+- 발송은 `morak.push.expo.enabled=${PUSH_EXPO_ENABLED:false}`가 **true일 때만** 관련 빈(`PushDispatchListener`, `PushDispatchService`, `ExpoPushClient`, `PushReceiptChecker`)이 생긴다. 꺼져 있으면 알림함에는 저장되지만 푸시는 나가지 않고 로그도 없다.
+- `EXPO_ACCESS_TOKEN`은 Expo Enhanced push security를 켰을 때만 필요(현재 꺼짐).
+
+## 마이페이지
+
+- `/users/me/participations?status=HOME|ARCHIVE`(진행 중 / 종료). PENDING 목록 없음.
+- 프로필 `medals[]`는 받은 메달만 `{ code, name, iconUrl }`. 메달 지급 로직은 아직 없음.
+
+## 운영 서버
+
+- EC2(Ubuntu) `~/morak`에서 docker compose. 컨테이너 `morak-app`(Spring), `morak-redis`.
+- 환경 변수는 BE 저장소 GitHub Secret `PROD_ENV`를 CD가 `~/morak/.env`로 덮어쓴다. 서버에서 `.env`를 고쳐도 다음 배포 때 사라지므로 `PROD_ENV`에 넣어야 한다.
