@@ -2,6 +2,7 @@
 
 import { Fragment } from "react";
 
+import WatchAdCard from "@/features/ad/components/watch-ad-card";
 import { Button } from "@/shared/ui/button";
 import { Separator } from "@/shared/ui/separator";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -18,7 +19,7 @@ import { usePointLedger } from "../use-point-ledger";
 /**
  * 포인트 내역(위키 6.7). 사용 가능한 포인트와 거래 내역을 최신순으로 보여 준다.
  * 시안이 없어 기존 토큰으로 임시 구성했다.
- * TODO: 광고 보고 받기·출석 안내는 광고 API와 시안이 나오면 추가한다.
+ * 광고 보고 받기는 앱에서만 보인다(WatchAdCard). TODO: 출석 안내는 시안이 나오면 추가한다.
  */
 export default function PointHistory() {
   const {
@@ -65,6 +66,8 @@ export default function PointHistory() {
         <h2 className="text-label-md font-label-normal text-fg-tertiary">사용 가능한 포인트</h2>
         <p className="text-title-3 font-title text-fg-primary">{formatPoint(balance)}</p>
       </section>
+
+      <WatchAdCard />
 
       <section aria-label="포인트 내역" className="flex flex-col gap-2">
         {transactions.length === 0 ? (

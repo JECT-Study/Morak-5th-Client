@@ -16,8 +16,12 @@ const BALANCE_CHECK_INTERVAL_MS = 1_000;
 const BALANCE_CHECK_COUNT = 5;
 
 export type RewardedAdResult =
-  /** credited가 false면 구글은 보상을 인정했지만 잔액에는 아직 안 보인다("잠시 후 반영돼요") */
-  { status: "rewarded"; credited: boolean } | { status: Exclude<AdStatus, "rewarded"> };
+  /**
+   * gained는 잔액이 실제로 늘어난 포인트. credited가 false(gained 0)면 구글은 보상을 인정했지만
+   * 잔액에는 아직 안 보인다("잠시 후 반영돼요").
+   */
+  | { status: "rewarded"; credited: boolean; gained: number }
+  | { status: Exclude<AdStatus, "rewarded"> };
 
 const fetchBalance = () =>
   request<PointLedger>("/api/points/me?limit=1")
@@ -26,15 +30,18 @@ const fetchBalance = () =>
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** 잔액이 before보다 늘 때까지 최대 BALANCE_CHECK_COUNT번 확인한다. before를 모르면 확인할 수 없다. */
+/**
+ * 잔액이 before보다 늘 때까지 최대 BALANCE_CHECK_COUNT번 확인하고, 늘어난 포인트를 돌려준다.
+ * 끝까지 안 늘었거나 before를 모르면 0이다.
+ */
 async function waitForCredit(before: number | null) {
-  if (before === null) return false;
+  if (before === null) return 0;
   for (let i = 0; i < BALANCE_CHECK_COUNT; i++) {
     await wait(BALANCE_CHECK_INTERVAL_MS);
     const balance = await fetchBalance();
-    if (balance !== null && balance > before) return true;
+    if (balance !== null && balance > before) return balance - before;
   }
-  return false;
+  return 0;
 }
 
 /**
@@ -66,8 +73,8 @@ export function useRewardedAd() {
       const status = await requestRewardedAd({ userId: String(me.userId), token: session.token });
       if (status !== "rewarded") return { status };
 
-      const credited = await waitForCredit(before);
-      return { status: "rewarded", credited };
+      const gained = await waitForCredit(before);
+      return { status: "rewarded", credited: gained > 0, gained };
     },
     onSuccess: (result) => {
       if (result.status !== "rewarded") return;
