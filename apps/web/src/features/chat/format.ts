@@ -1,5 +1,12 @@
 const TIME_ZONE = "Asia/Seoul";
 
+/** 채팅 참여자 역할 배지. 일반 참여자는 배지가 없다. */
+export const roleLabel = (role: string | undefined) => {
+  if (role === "HOST") return "방장";
+  if (role === "DEPUTY" || (role && /SUB|VICE/.test(role))) return "부방장";
+  return null;
+};
+
 /** 메시지 시간. 예) "오전 9:10" */
 export const formatChatTime = (createdAt: string) =>
   new Date(createdAt).toLocaleTimeString("ko-KR", {
