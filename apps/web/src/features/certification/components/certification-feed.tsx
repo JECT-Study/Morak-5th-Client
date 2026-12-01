@@ -81,10 +81,12 @@ export default function CertificationFeed({
   const [date, setDate] = useState(lastDate);
   const [storyId, setStoryId] = useState<number | null>(null);
   const [storyReplyBusy, setStoryReplyBusy] = useState(false);
+  const [storyLockedItems, setStoryLockedItems] = useState<CertificationFeedItem[] | null>(null);
   const storyTriggerRef = useRef<HTMLButtonElement | null>(null);
   const feed = useCertificationFeed(challengeId, date);
   const toggleLike = useToggleLike(challengeId, date);
   const isToday = date === today;
+  const storyItems = storyLockedItems ?? feed.data?.items ?? [];
 
   return (
     <div className="flex flex-col">
@@ -157,15 +159,15 @@ export default function CertificationFeed({
         )}
       </div>
       <CertificationStory
-        items={feed.data?.items ?? []}
+        items={storyItems}
         selectedId={storyId}
         onSelect={setStoryId}
         onClose={() => setStoryId(null)}
         locked={storyReplyBusy}
         footer={
-          canCertify &&
+          (canCertify || storyReplyBusy) &&
           storyId !== null &&
-          feed.data?.items.some(
+          storyItems.some(
             (item) =>
               item.certificationId === storyId &&
               (item.status === "APPROVED" || item.status === "AUTO_APPROVED"),
@@ -174,9 +176,14 @@ export default function CertificationFeed({
               key={storyId}
               challengeId={Number(challengeId)}
               certificationId={storyId}
-              onBusyChange={setStoryReplyBusy}
+              allowSending={canCertify}
+              onBusyChange={(busy) => {
+                setStoryReplyBusy(busy);
+                setStoryLockedItems(busy ? storyItems : null);
+              }}
               onSent={() => {
                 setStoryReplyBusy(false);
+                setStoryLockedItems(null);
                 setStoryId(null);
               }}
             />

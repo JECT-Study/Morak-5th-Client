@@ -10,11 +10,13 @@ import { Button } from "@/shared/ui/button";
 export default function StoryReplyComposer({
   challengeId,
   certificationId,
+  allowSending,
   onBusyChange,
   onSent,
 }: {
   challengeId: number;
   certificationId: number;
+  allowSending: boolean;
   onBusyChange: (busy: boolean) => void;
   onSent: () => void;
 }) {
@@ -38,7 +40,7 @@ export default function StoryReplyComposer({
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (room.status !== "connected" || sendingRef.current) return;
+    if (!allowSending || room.status !== "connected" || sendingRef.current) return;
     const id = room.sendTracked(text, certificationId);
     if (id) {
       sendingRef.current = true;
@@ -61,7 +63,7 @@ export default function StoryReplyComposer({
           onKeyDown={(event) => {
             if (event.key === "Enter" && event.nativeEvent.isComposing) event.preventDefault();
           }}
-          disabled={sentId !== null || room.status !== "connected"}
+          disabled={!allowSending || sentId !== null || room.status !== "connected"}
           maxLength={1000}
           placeholder="응원 메시지 보내기..."
           className="bg-surface-secondary rounded-12 text-body-md text-fg-primary min-w-0 flex-1 px-3"
@@ -69,7 +71,7 @@ export default function StoryReplyComposer({
         <Button
           type="submit"
           size="md"
-          disabled={sentId !== null || room.status !== "connected" || !text.trim()}
+          disabled={!allowSending || sentId !== null || room.status !== "connected" || !text.trim()}
         >
           보내기
         </Button>
@@ -98,7 +100,7 @@ export default function StoryReplyComposer({
             type="button"
             size="sm"
             variant="outline"
-            disabled={room.status !== "connected"}
+            disabled={!allowSending || room.status !== "connected"}
             onClick={() => room.retry(sentId)}
           >
             재전송
