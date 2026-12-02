@@ -34,7 +34,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
       onSubmit={submit}
       className="bg-background-primary sticky bottom-0 px-4 pt-2.5 pb-[calc(env(safe-area-inset-bottom)+10px)]"
     >
-      <div className="bg-surface-secondary rounded-12 focus-within:ring-line-focus flex h-12 items-center gap-2 py-2.5 pr-1.5 pl-2.5 focus-within:ring-2">
+      <div className="bg-surface-secondary rounded-12 focus-within:ring-line-focus flex h-12 items-center gap-2 px-3 focus-within:ring-2">
         <input
           value={text}
           onChange={(event) => setText(event.target.value)}
@@ -52,13 +52,13 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
           aria-label="보내기"
           disabled={!canSend}
           className={cn(
-            "rounded-max flex size-[34px] shrink-0 items-center justify-center transition-colors",
+            "rounded-max flex size-6 shrink-0 items-center justify-center transition-colors",
             "bg-surface-brand text-fg-inverse hover:bg-surface-brand-hover active:bg-surface-brand-pressed",
-            "disabled:bg-surface-disabled disabled:text-fg-disabled",
+            "disabled:bg-icon-disabled disabled:text-fg-inverse",
             "focus-visible:ring-line-focus focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
           )}
         >
-          <ArrowUp aria-hidden className="size-5" strokeWidth={2.5} />
+          <ArrowUp aria-hidden className="size-4" strokeWidth={2.5} />
         </button>
       </div>
     </form>
