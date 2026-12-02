@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUp, LockKeyhole } from "lucide-react";
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 
 import { cn } from "@/shared/lib/utils";
 
@@ -18,6 +18,17 @@ type ChatInputProps = {
  */
 export function ChatInput({ onSend, disabled }: ChatInputProps) {
   const [text, setText] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    const dismiss = (event: PointerEvent) => {
+      if (event.target instanceof Node && !formRef.current?.contains(event.target)) {
+        inputRef.current?.blur();
+      }
+    };
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, []);
   const canSend = !disabled && text.trim().length > 0;
 
   const submit = (event: FormEvent) => {
@@ -31,11 +42,13 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
 
   return (
     <form
+      ref={formRef}
       onSubmit={submit}
       className="bg-background-primary sticky bottom-0 px-4 pt-2.5 pb-[calc(var(--safe-area-bottom)+10px)]"
     >
       <div className="bg-surface-secondary rounded-12 focus-within:ring-line-focus flex h-12 items-center gap-2 px-3 focus-within:ring-2">
         <input
+          ref={inputRef}
           value={text}
           onChange={(event) => setText(event.target.value)}
           onKeyDown={preventComposingSubmit}
@@ -49,6 +62,12 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
         />
         <button
           type="submit"
+          onPointerDown={(event) => {
+            if (document.activeElement === inputRef.current) event.preventDefault();
+          }}
+          onMouseDown={(event) => {
+            if (document.activeElement === inputRef.current) event.preventDefault();
+          }}
           aria-label="보내기"
           disabled={!canSend}
           className={cn(

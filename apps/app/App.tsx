@@ -7,6 +7,7 @@ import {
   type WebToApp,
 } from "@morak/bridge";
 import * as SplashScreen from "expo-splash-screen";
+import { NavigationBar } from "expo-navigation-bar";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useRef, useState, type ComponentType, type Ref } from "react";
 import { BackHandler, Linking, Platform, Pressable, Share, Text } from "react-native";
@@ -203,6 +204,7 @@ export default function App() {
     <SafeAreaProvider>
       <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }} edges={["top", "bottom"]}>
         <StatusBar style="dark" />
+        <NavigationBar style="dark" />
         <WebView
           key={reloadKey}
           ref={webRef}

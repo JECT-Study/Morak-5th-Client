@@ -87,3 +87,5 @@ main `e37b096` 기준. 화면 스펙은 [frontend-wiki.md](frontend-wiki.md), �
   4. 네이티브 설정 변경이라 iOS·Android 새 개발 빌드가 필요하다. 직접(cold·warm)·지연(미설치 → 설치) 링크, 로그인 전 링크를 실기기로 확인한다.
   - 시안의 초대 링크 경로는 `/join/{code}`, 현재 FE는 `/invite/{code}`. OneLink는 앱이 `/invite/{code}`로 바꿔 열므로 공유 링크에는 영향이 없다(웹 주소를 직접 열 때만 해당).
 - NEW_UI "해야할 부분 1"(챌린지 다이어리 홈, 초대 코드 바텀시트)과 개설 완료 팝업.
+
+- #225 Android 채팅: 시스템 탐색 바와 프로필 실패 처리 및 전송 포커스를 개선했다. Android 새 EAS 빌드와 실기기 확인이 필요하다.
