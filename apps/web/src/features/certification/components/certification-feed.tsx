@@ -2,7 +2,7 @@
 
 import { Camera, ChevronLeft, ChevronRight, Heart, ImageOff, UserRound } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { ApiError } from "@/shared/api/client";
 import { todayKst } from "@/shared/lib/date";
@@ -13,6 +13,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 
 import type { CertificationFeedItem, CertificationStatus } from "../types";
 import { useCertificationFeed, useToggleLike } from "../use-certification";
+import CertificationStory from "./certification-story";
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -77,6 +78,8 @@ export default function CertificationFeed({
   // 끝난 챌린지는 마지막 날, 진행 중이면 오늘을 기본으로 보여 준다.
   const lastDate = today < endDate ? today : endDate;
   const [date, setDate] = useState(lastDate);
+  const [storyId, setStoryId] = useState<number | null>(null);
+  const storyTriggerRef = useRef<HTMLButtonElement | null>(null);
   const feed = useCertificationFeed(challengeId, date);
   const toggleLike = useToggleLike(challengeId, date);
   const isToday = date === today;
@@ -138,6 +141,10 @@ export default function CertificationFeed({
                   item={item}
                   isToday={isToday}
                   reviewedByStaff={reviewedByStaff}
+                  onOpenStory={(button) => {
+                    storyTriggerRef.current = button;
+                    setStoryId(item.certificationId);
+                  }}
                   onToggleLike={() =>
                     toggleLike.mutate({ certificationId: item.certificationId, like: !item.liked })
                   }
@@ -147,6 +154,17 @@ export default function CertificationFeed({
           </ul>
         )}
       </div>
+      <CertificationStory
+        items={feed.data?.items ?? []}
+        selectedId={storyId}
+        onSelect={setStoryId}
+        onClose={() => setStoryId(null)}
+        onRetryImage={() => void feed.refetch()}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          storyTriggerRef.current?.focus();
+        }}
+      />
     </div>
   );
 }
@@ -191,11 +209,13 @@ function FeedCard({
   isToday,
   reviewedByStaff,
   onToggleLike,
+  onOpenStory,
 }: {
   item: CertificationFeedItem;
   isToday: boolean;
   reviewedByStaff: boolean;
   onToggleLike: () => void;
+  onOpenStory: (button: HTMLButtonElement) => void;
 }) {
   const name = item.nickname ?? "알 수 없음";
   const approved = item.status === "APPROVED" || item.status === "AUTO_APPROVED";
@@ -228,13 +248,20 @@ function FeedCard({
       </header>
       {item.imageUrl ? (
         // 300초짜리 서명 주소라 최적화하지 않는다
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={item.imageUrl}
-          alt={`${name}의 인증 사진`}
-          loading="lazy"
-          className={cn("rounded-8 bg-surface-secondary aspect-[4/3] w-full object-cover")}
-        />
+        <button
+          type="button"
+          onClick={(event) => onOpenStory(event.currentTarget)}
+          aria-label={`${name}의 인증 스토리 보기`}
+          className="rounded-8 focus-visible:ring-line-focus block w-full overflow-hidden focus-visible:ring-2 focus-visible:outline-none"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={item.imageUrl}
+            alt={`${name}의 인증 사진`}
+            loading="lazy"
+            className={cn("bg-surface-secondary aspect-[4/3] w-full object-cover")}
+          />
+        </button>
       ) : (
         // 서명에 실패하면 주소가 null로 온다
         <div className="rounded-8 bg-surface-secondary text-fg-tertiary flex aspect-[4/3] w-full flex-col items-center justify-center gap-2">
