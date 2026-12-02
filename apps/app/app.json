@@ -44,6 +44,14 @@
           "defaultChannel": "default"
         }
       ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": false
+          }
+        }
+      ],
       "react-native-appsflyer",
       [
         "react-native-google-mobile-ads",

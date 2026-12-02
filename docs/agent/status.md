@@ -58,6 +58,7 @@ main `887a10b` 기준. 화면 스펙은 [frontend-wiki.md](frontend-wiki.md), �
 - NEW_UI 채팅 목록 진행·종료 탭과 종료 목록 더 보기 반영 진행(#206). 실제 데이터 통합 검증은 남음.
 - iOS 푸시: 위 BE 설정 반영 후 TestFlight에서 확인.
 - Android: Play 개발자 계정 본인 확인(신원·기기) 진행 중 → 끝나면 앱 생성, 내부 테스트에 `.aab` 수동 업로드. 개인 계정은 정식 출시 전 비공개 테스트 12명·14일 필요.
+- Android 내부 테스트 빌드(versionCode 1)가 실행 직후 종료된다. logcat 확인 결과 `androidx.startup`의 WorkManager 초기화에서 `Failed to create an instance of androidx.work.impl.WorkDatabase`(R8 난독화 스택). WorkManager는 AdMob(`play-services-ads`)이 끌어오는 것으로 추정한다. `expo-build-properties`로 릴리스 최소화를 끈 설정(`android.enableMinifyInReleaseBuilds=false`)을 추가했고, 새 EAS Android 빌드로 해결 여부를 확인해야 한다. 안 되면 `extraProguardRules`로 Room keep 규칙 추가.
 - 딥링크(AppsFlyer OneLink, BE 위키 D-50 — 자체 도메인 유니버설 링크는 쓰지 않는다):
   1. 코드는 구현됨: 앱 `deeplink.ts`(초기화·링크 수신 → `openPath`), `app.config.js`(OneLink 도메인 → associatedDomains·intentFilters), 웹 `share-link.ts`(공유 링크), 로그인 전 초대 코드 유지(`PendingInviteRedirect`).
   2. AppsFlyer 대시보드: iOS(팀 ID `B3936ZG2Q4`, 번들 `kr.ject.morak`, App Store ID)·Android(패키지 `kr.ject.morak`, 서명 인증서 SHA-256 — EAS 키스토어와 Play 앱 서명 키) 앱 등록, OneLink 템플릿 생성, 테스트 기기 등록.
