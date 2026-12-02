@@ -87,16 +87,23 @@ export default function ChallengeResult() {
 
   return (
     <main className="flex flex-1 flex-col">
-      <div className="flex flex-1 flex-col gap-6 px-4 pt-4 pb-6">
-        {kind === "completed" && (
-          <CompletedResult title={title} totalDays={totalDays} mine={mine.data} team={team.data!} />
-        )}
-        {kind === "earlyEnded" && <EarlyEndedResult title={title} mine={mine.data} />}
-        {kind === "expelled" && (
-          <ExpelledResult title={title} mine={mine.data} pointAmount={pointAmount} />
-        )}
+      <div className="flex flex-1 flex-col px-4 pt-4 pb-6">
+        <div className="bg-surface-primary rounded-12 flex flex-col gap-6 p-4">
+          {kind === "completed" && (
+            <CompletedResult
+              title={title}
+              totalDays={totalDays}
+              mine={mine.data}
+              team={team.data!}
+            />
+          )}
+          {kind === "earlyEnded" && <EarlyEndedResult title={title} mine={mine.data} />}
+          {kind === "expelled" && (
+            <ExpelledResult title={title} mine={mine.data} pointAmount={pointAmount} />
+          )}
+        </div>
       </div>
-      <div className="bg-background-primary sticky bottom-0 px-4 pt-2 pb-[calc(env(safe-area-inset-bottom)+16px)]">
+      <div className="bg-background-secondary sticky bottom-0 px-4 pt-2 pb-[calc(env(safe-area-inset-bottom)+16px)]">
         <HomeButton />
       </div>
     </main>
@@ -250,7 +257,7 @@ function MyCertificationSection({ mine }: { mine: MyResult }) {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="bg-surface-secondary rounded-16 flex flex-col gap-2 p-4">
+    <section className="flex flex-col gap-2">
       <h3 className="text-title-1 font-title text-fg-primary">{title}</h3>
       {children}
     </section>

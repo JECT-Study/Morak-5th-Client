@@ -22,7 +22,7 @@ export default function MyChallengesPage() {
           </div>
         }
       />
-      <main className="flex flex-col gap-5 pt-0.5 pb-5">
+      <main className="bg-background-primary flex flex-1 flex-col gap-5 pt-0.5 pb-5">
         <MyChallengesSection />
       </main>
     </>

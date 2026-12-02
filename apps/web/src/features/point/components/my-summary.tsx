@@ -87,7 +87,7 @@ export default function MySummary() {
       <PointSummary />
       <Link
         href="/my/challenges"
-        className="bg-surface-primary rounded-12 text-label-lg font-label-normal text-fg-primary focus-visible:ring-line-focus flex items-center justify-between gap-3 p-4 focus-visible:ring-2 focus-visible:outline-none"
+        className="bg-surface-primary border-line-subtle rounded-12 text-label-lg font-label-normal text-fg-primary focus-visible:ring-line-focus flex items-center justify-between gap-3 border p-4 focus-visible:ring-2 focus-visible:outline-none"
       >
         종료된 챌린지 전체 보기
         <ChevronRight aria-hidden className="text-fg-tertiary size-5" />
@@ -117,7 +117,7 @@ function PointSummary() {
   return (
     <Link
       href="/my/points"
-      className="bg-surface-primary rounded-12 focus-visible:ring-line-focus flex items-center justify-between gap-3 p-4 focus-visible:ring-2 focus-visible:outline-none"
+      className="bg-surface-primary border-line-subtle rounded-12 focus-visible:ring-line-focus flex items-center justify-between gap-3 border p-4 focus-visible:ring-2 focus-visible:outline-none"
     >
       <span className="flex flex-col gap-1">
         <span className="text-label-md font-label-normal text-fg-tertiary">사용 가능한 포인트</span>

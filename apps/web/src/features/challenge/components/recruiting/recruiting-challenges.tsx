@@ -40,8 +40,8 @@ export default function RecruitingChallenges() {
   };
 
   return (
-    <main className="flex flex-1 flex-col gap-3 pb-6">
-      <div className="flex flex-col gap-3 px-4 pt-2">
+    <main className="flex flex-1 flex-col">
+      <div className="bg-background-primary flex flex-col gap-3 px-4 pt-2 pb-3">
         <form role="search" onSubmit={submitKeyword} className="relative flex">
           <button
             type="submit"
@@ -85,14 +85,16 @@ export default function RecruitingChallenges() {
         </div>
       </div>
 
-      <RecruitingList
-        filter={filter}
-        onSearchAgain={() => {
-          setKeywordInput("");
-          setFilter((prev) => ({ ...prev, keyword: undefined }));
-        }}
-        onRestoreSearchFocus={() => searchRef.current?.focus()}
-      />
+      <div className="bg-background-secondary flex flex-1 flex-col gap-3 pt-3 pb-6">
+        <RecruitingList
+          filter={filter}
+          onSearchAgain={() => {
+            setKeywordInput("");
+            setFilter((prev) => ({ ...prev, keyword: undefined }));
+          }}
+          onRestoreSearchFocus={() => searchRef.current?.focus()}
+        />
+      </div>
       <BottomSheet
         open={categoryOpen}
         onOpenChange={setCategoryOpen}
