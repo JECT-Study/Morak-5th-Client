@@ -18,7 +18,7 @@ export default function MyPage() {
           </IconButton>
         }
       />
-      <div className="bg-background-secondary flex flex-1 flex-col">
+      <div className="bg-background-primary flex flex-1 flex-col">
         <MySummary />
       </div>
     </>
