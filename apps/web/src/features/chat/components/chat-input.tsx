@@ -20,6 +20,19 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
   const [text, setText] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const sendRef = useRef<HTMLButtonElement>(null);
+  const touchStarted = useRef(false);
+  useEffect(() => {
+    const button = sendRef.current;
+    const preserveFocus = (event: TouchEvent) => {
+      if (document.activeElement === inputRef.current) {
+        event.preventDefault();
+        touchStarted.current = true;
+      }
+    };
+    button?.addEventListener("touchstart", preserveFocus, { passive: false });
+    return () => button?.removeEventListener("touchstart", preserveFocus);
+  }, []);
   useEffect(() => {
     const dismiss = (event: PointerEvent) => {
       if (event.target instanceof Node && !formRef.current?.contains(event.target)) {
@@ -62,8 +75,17 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
         />
         <button
           type="submit"
-          onPointerDown={(event) => {
-            if (document.activeElement === inputRef.current) event.preventDefault();
+          ref={sendRef}
+          onTouchEnd={(event) => {
+            if (!touchStarted.current) return;
+            touchStarted.current = false;
+            const touch = event.changedTouches[0];
+            const target = document.elementFromPoint(touch.clientX, touch.clientY);
+            if (target && event.currentTarget.contains(target))
+              event.currentTarget.form?.requestSubmit();
+          }}
+          onTouchCancel={() => {
+            touchStarted.current = false;
           }}
           onMouseDown={(event) => {
             if (document.activeElement === inputRef.current) event.preventDefault();
