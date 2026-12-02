@@ -13,21 +13,32 @@ const chipVariants = cva(
   [
     "inline-flex shrink-0 items-center justify-center gap-1 border border-transparent whitespace-nowrap",
     "transition-[color,background-color,border-color,scale] duration-150 motion-safe:active:scale-96",
-    "bg-surface-secondary text-fg-secondary font-label-normal",
+    "font-label-normal",
     "hover:bg-surface-secondary-hover hover:text-fg-secondary-hover",
     "active:bg-surface-secondary-pressed active:text-fg-secondary-pressed",
-    "aria-pressed:border-line-brand aria-pressed:bg-surface-selected aria-pressed:text-fg-brand-strong aria-pressed:font-label-strong",
     "disabled:bg-surface-disabled disabled:text-fg-disabled disabled:pointer-events-none",
     "focus-visible:ring-line-focus focus-visible:ring-2 focus-visible:outline-none",
   ],
   {
     variants: {
+      variant: {
+        outlinedBrand:
+          "bg-surface-primary border-line-subtle text-fg-secondary aria-pressed:border-line-brand aria-pressed:bg-surface-brand-subtle aria-pressed:text-fg-brand-strong aria-pressed:font-label-strong",
+        solidBrand:
+          "bg-surface-secondary text-fg-secondary aria-pressed:bg-surface-brand aria-pressed:text-fg-inverse aria-pressed:font-label-strong",
+        outlinedSolidBrand:
+          "bg-surface-primary border-line-subtle text-fg-secondary aria-pressed:border-transparent aria-pressed:bg-surface-brand aria-pressed:text-fg-inverse aria-pressed:font-label-strong",
+        solidNeutral:
+          "bg-surface-secondary text-fg-secondary aria-pressed:bg-surface-inverse aria-pressed:text-fg-inverse aria-pressed:font-label-strong",
+        outlinedNeutral:
+          "bg-surface-primary border-line-tertiary text-fg-neutral aria-pressed:border-line-focus aria-pressed:text-fg-primary aria-pressed:font-label-strong",
+      },
       size: {
         md: "text-label-md h-8 rounded-16 px-3",
         sm: "text-label-sm h-6 rounded-12 px-2",
       },
     },
-    defaultVariants: { size: "md" },
+    defaultVariants: { size: "md", variant: "outlinedBrand" },
   },
 );
 
@@ -37,13 +48,13 @@ type ChipProps = Omit<ComponentProps<"button">, "aria-pressed"> &
     selected?: boolean;
   };
 
-export function Chip({ className, size, selected = false, type, ...props }: ChipProps) {
+export function Chip({ className, size, variant, selected = false, type, ...props }: ChipProps) {
   return (
     <button
       data-slot="chip"
       type={type ?? "button"}
       aria-pressed={selected}
-      className={cn(chipVariants({ size }), className)}
+      className={cn(chipVariants({ size, variant }), className)}
       {...props}
     />
   );

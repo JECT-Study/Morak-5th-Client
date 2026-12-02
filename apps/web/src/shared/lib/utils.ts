@@ -6,6 +6,7 @@ import { extendTailwindMerge } from "tailwind-merge";
  * 글자 색(text-fg-primary 등)과 같은 그룹으로 보고 하나를 지워 버린다. 크기 토큰을 따로 알려 준다.
  */
 const TEXT_SIZES = [
+  "title-0",
   "title-1",
   "title-2",
   "title-3",
@@ -24,6 +25,7 @@ const TEXT_SIZES = [
   "label-sm",
   "label-xs",
   "caption",
+  "caption-xs",
 ];
 
 const twMerge = extendTailwindMerge({

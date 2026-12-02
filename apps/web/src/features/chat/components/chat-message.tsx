@@ -82,7 +82,7 @@ export function IncomingMessage({
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         {!continued && (
           <p className="flex items-center gap-1">
-            <span className="text-label-lg font-label-normal text-fg-primary leading-[1.2]">
+            <span className="text-label-lg font-label-normal text-fg-neutral leading-[1.2]">
               {name}
             </span>
             {role && (
@@ -94,7 +94,7 @@ export function IncomingMessage({
         )}
         <div className="flex items-end gap-2.5">
           <p
-            className={`bg-surface-secondary rounded-12 text-fg-primary max-w-57 p-2.5 ${bubbleText}`}
+            className={`bg-surface-secondary rounded-12 text-fg-neutral max-w-57 p-2.5 ${bubbleText}`}
           >
             {continued && <span className="sr-only">{name}: </span>}
             {message.content ?? <span className="text-fg-quaternary">삭제된 메시지예요.</span>}

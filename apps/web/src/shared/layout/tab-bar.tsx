@@ -44,7 +44,7 @@ export default function TabBar() {
                 // 다른 탭으로 옮길 때만 가볍게 진동한다(앱 네이티브 햅틱, 브라우저는 지원할 때만).
                 onClick={active ? undefined : () => haptic("light")}
                 className={cn(
-                  "text-label-xs font-body-normal flex h-[70px] flex-col items-center justify-center gap-1 leading-[1.3]",
+                  "text-caption-xs font-body-normal flex h-[70px] flex-col items-center justify-center gap-1",
                   "focus-visible:ring-line-focus focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset",
                   active ? "text-fg-neutral" : "text-fg-tertiary",
                 )}
