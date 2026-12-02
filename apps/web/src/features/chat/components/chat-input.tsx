@@ -68,6 +68,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
 const READ_ONLY_TEXT = {
   ended: "종료된 챌린지의 채팅기록입니다.",
   left: "퇴장 전 까지의 채팅 기록만 확인 할 수 있어요.",
+  notice: "퇴장 예정인 챌린지에서는 메시지를 보낼 수 없어요.",
 } as const;
 
 export type ReadOnlyReason = keyof typeof READ_ONLY_TEXT;
