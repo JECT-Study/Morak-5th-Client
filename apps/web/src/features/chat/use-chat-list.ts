@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
 import { fetchMyParticipations } from "@/features/challenge/challenge-api";
 import { CATEGORY_META } from "@/features/challenge/components/category-picker";
@@ -20,8 +20,8 @@ export type ChatListItem = {
 /** 진행중인 채팅: 참여 확정(HOME)이면서 모집 중·진행 중·결과 집계 중. 시작 보류는 홈처럼 숨긴다. */
 const ONGOING_STATUSES = ["RECRUITING", "IN_PROGRESS", "FINALIZING"];
 
-/** 완료된 채팅: 채팅 기록을 읽을 수 있는 참가 상태(위키 7절). 폐기된 챌린지는 채팅이 없어 뺀다. */
-const ENDED_MY_STATUSES = ["COMPLETED", "EXPELLED", "EARLY_ENDED"];
+/** 현재 BE 채팅 조회는 COMPLETED만 허용한다. EXPELLED·EARLY_ENDED는 조회 API 지원 대기. */
+const ENDED_MY_STATUSES = ["COMPLETED"];
 
 /** 7일 단위면 "2주 (14일)", 아니면 "10일" */
 const formatDuration = (startDate: string, endDate: string) => {
@@ -54,13 +54,23 @@ export const useOngoingChats = () =>
   });
 
 /**
- * 완료된 채팅 목록(보관함 ARCHIVE 첫 페이지, 최근 순).
- * TODO: 20개가 넘으면 더 보기를 붙인다. 마지막 메시지·안 읽은 수는 백엔드 API가 생기면 붙인다.
+ * 완료된 채팅 목록(보관함 ARCHIVE, 최근 순).
+ * TODO: 마지막 메시지·안 읽은 수는 백엔드 API가 생기면 붙인다.
  */
 export const useEndedChats = () =>
-  useQuery({
+  useInfiniteQuery({
     queryKey: ["users", "me", "participations", "ARCHIVE"],
-    queryFn: () => fetchMyParticipations("ARCHIVE"),
-    select: (page) =>
-      page.items.filter((item) => ENDED_MY_STATUSES.includes(item.myStatus)).map(toChatListItem),
+    queryFn: ({ pageParam }) => fetchMyParticipations("ARCHIVE", pageParam),
+    initialPageParam: undefined as number | undefined,
+    getNextPageParam: (lastPage) =>
+      lastPage.hasNext ? (lastPage.nextCursor ?? undefined) : undefined,
+    select: (data) => ({
+      ...data,
+      pages: data.pages.map((page) => ({
+        ...page,
+        items: page.items
+          .filter((item) => ENDED_MY_STATUSES.includes(item.myStatus))
+          .map(toChatListItem),
+      })),
+    }),
   });
