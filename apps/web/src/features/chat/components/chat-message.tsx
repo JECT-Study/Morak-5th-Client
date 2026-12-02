@@ -3,15 +3,8 @@ import Image from "next/image";
 
 import { Badge } from "@/shared/ui/badge";
 
-import { formatChatDate, formatChatTime } from "../format";
+import { formatChatDate, formatChatTime, roleLabel } from "../format";
 import type { ChatMessage, ChatReply, ChatSender, PendingMessage } from "../type";
-
-/** 역할 배지. 참여자는 배지를 달지 않는다. TODO: 백엔드 역할 값이 확정되면 맞춘다(지금은 HOST만 확인). */
-const roleLabel = (role: string | undefined) => {
-  if (role === "HOST") return "방장";
-  if (role && /SUB|VICE/.test(role)) return "부방장";
-  return null;
-};
 
 /** 날짜 구분선(Figma "2026년 00월 00일") */
 export function DateDivider({ createdAt }: { createdAt: string }) {
