@@ -232,6 +232,9 @@ importers:
       react-native:
         specifier: 0.88.0
         version: 0.88.0(@babel/core@7.29.7(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
+      react-native-appsflyer:
+        specifier: ^7.0.4
+        version: 7.0.4(react-native@0.88.0(@babel/core@7.29.7(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))
       react-native-google-mobile-ads:
         specifier: 17.4.0
         version: 17.4.0(expo@58.0.16(@babel/core@7.29.7(supports-color@8.1.1))(react-dom@19.3.0(react@19.3.0))(react-native-webview@14.0.1(react-native@0.88.0(@babel/core@7.29.7(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3))(react-native@0.88.0(@babel/core@7.29.7(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
@@ -384,6 +387,9 @@ packages:
   '@alloc/quick-lru@5.3.0':
     resolution: {integrity: sha512-U4+70Pc5ZS9osnCBCE5Jha/ciHM+Yp+CNMNC/7HvYbNRk1Ldd+f7qO65W5qfhu/TCv+/ozljlXXe9Nj8419DMA==}
     engines: {node: '>=10'}
+
+  '@appsflyer-sdk/js-core-plugin@7.1.0':
+    resolution: {integrity: sha512-Gjni1Z67nBx1fpmMEXeAD6hnUradpAW8+vqQ1L1Bd071HqrBB2l6aXJby4cUvfStuyy2tf0PUYLLm0kc9EGZ1A==}
 
   '@babel/code-frame@7.29.7':
     resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
@@ -5686,6 +5692,11 @@ packages:
   react-is@18.3.1:
     resolution: {integrity: sha512-/LLMVyas0ljjAtoYiPqYiL8VWXzUUdThrmU5+n20DZv+a+ClRoevUzw5JxU+Ieh5/c87ytoTBV9G1FiKfNJdmg==}
 
+  react-native-appsflyer@7.0.4:
+    resolution: {integrity: sha512-OxRZt6OFpEBnJPHAA0MqhBzDjEYHIhU2IRv8AosdBi0OVyxBDyapMXa3AEeLbyI4wNRlOELSP/xI2m/kxyvKMQ==}
+    peerDependencies:
+      react-native: '>=0.76.0'
+
   react-native-google-mobile-ads@17.4.0:
     resolution: {integrity: sha512-/0wZPP+vlRPfcZVW6Lh4sOnQlN6HaoqgyB9opjPpTnh4fpT3RjY5SS+NdQyboYcLWTq0hZQLdHmyRQZAZVwCbw==}
     peerDependencies:
@@ -6692,6 +6703,8 @@ snapshots:
       typescript: 6.0.3
 
   '@alloc/quick-lru@5.3.0': {}
+
+  '@appsflyer-sdk/js-core-plugin@7.1.0': {}
 
   '@babel/code-frame@7.29.7':
     dependencies:
@@ -12568,6 +12581,11 @@ snapshots:
   react-is@16.13.1: {}
 
   react-is@18.3.1: {}
+
+  react-native-appsflyer@7.0.4(react-native@0.88.0(@babel/core@7.29.7(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)):
+    dependencies:
+      '@appsflyer-sdk/js-core-plugin': 7.1.0
+      react-native: 0.88.0(@babel/core@7.29.7(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
 
   react-native-google-mobile-ads@17.4.0(expo@58.0.16(@babel/core@7.29.7(supports-color@8.1.1))(react-dom@19.3.0(react@19.3.0))(react-native-webview@14.0.1(react-native@0.88.0(@babel/core@7.29.7(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3))(react-native@0.88.0(@babel/core@7.29.7(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0):
     dependencies:

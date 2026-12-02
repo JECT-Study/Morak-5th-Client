@@ -44,6 +44,7 @@
           "defaultChannel": "default"
         }
       ],
+      "react-native-appsflyer",
       [
         "react-native-google-mobile-ads",
         {

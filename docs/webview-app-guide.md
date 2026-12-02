@@ -142,54 +142,61 @@ type AppToWeb =
 
 ### 방식
 
-| 방식                                  | 예시                               | 비고                                                             |
-| ------------------------------------- | ---------------------------------- | ---------------------------------------------------------------- |
-| 커스텀 스킴                           | `morak://challenges/123`           | 설정이 쉽다. 앱이 없으면 동작하지 않는다. 로그인 콜백용으로 사용 |
-| 유니버설 링크(iOS) / 앱 링크(Android) | `https://morak.app/challenges/123` | 앱이 있으면 앱, 없으면 웹이 열린다. 초대·공유 링크에 사용        |
+초대·공유 링크는 **AppsFlyer OneLink 도메인**(`*.onelink.me`)으로 한다(BE 위키 D-50, 2026-12-02 결정). 자체 도메인(`morak.app`)의 유니버설 링크는 쓰지 않는다.
 
-- **유니버설 링크:** 우리 도메인의 일반 https 주소를 누르면 설치된 앱이 바로 열리는 iOS 기능. 도메인의 `apple-app-site-association`으로 앱 소유를 검증한다. Android는 `assetlinks.json`(App Links).
-- **커스텀 도메인 필수:** 스토어 배포로 링크용 주소가 생기지 않는다. 딥링크 주소는 웹 도메인이다. Vercel은 그대로 쓰되 영구 커스텀 도메인을 연결한다(도메인이 바뀌면 공유된 링크와 앱 설정이 모두 깨진다).
-- 검증 파일은 Next에서 `/.well-known/`로 서빙한다(JSON content-type, 리다이렉트 없음).
-- 지연 딥링크(미설치 → 설치 후 해당 화면)는 외부 서비스가 필요하다. MVP 제외.
+| 방식                                     | 예시                                                                         | 비고                                                                                                             |
+| ---------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| 커스텀 스킴                              | `morak://challenges/123`                                                     | 설정이 쉽다. 앱이 없으면 동작하지 않는다. 로그인 콜백용으로 사용                                                 |
+| OneLink (iOS 유니버설 / Android 앱 링크) | `https://morak.onelink.me/AbCd?deep_link_value=invite&deep_link_sub1=AB12CD` | 앱이 있으면 앱, 없으면 스토어, PC 등은 `af_web_dp`의 웹 주소. 미설치 → 설치 후 첫 실행에도 이어진다(지연 딥링크) |
+
+- **검증 파일(AASA·assetlinks)은 AppsFlyer가 OneLink 도메인에서 서빙한다.** Next의 `/.well-known/`에 두지 않는다.
+- OneLink 설정(대시보드): iOS는 Apple 팀 ID·번들 `kr.ject.morak`·App Store ID, Android는 패키지 `kr.ject.morak`과 서명 인증서 SHA-256(EAS 키스토어와 Play 앱 서명 키 둘 다)을 넣는다.
+
+### 링크 규약
+
+OneLink 쿼리 파라미터(앱 `deeplink.ts`와 웹 `share-link.ts`가 같아야 한다).
+
+| deep_link_value | deep_link_sub1 | 앱이 여는 웹 경로  |
+| --------------- | -------------- | ------------------ |
+| `invite`        | 초대 코드      | `/invite/{코드}`   |
+| `challenge`     | 챌린지 ID      | `/challenges/{id}` |
+
+- 앱은 값을 경로에 넣기 전에 형식을 검사한다(코드는 영문·숫자, ID는 숫자). 모르는 값은 무시한다.
+- 서버는 대문자 코드만 받는다(BE 위키 D-41). 앱·웹이 코드를 대문자로 맞춰 조회한다.
+- 웹 공유 링크는 `af_web_dp`로 웹 대체 주소(`/invite/{코드}`)를 함께 싣는다.
 
 ### Expo 설정
 
-```json
-{
-  "expo": {
-    "scheme": "morak",
-    "ios": { "associatedDomains": ["applinks:morak.app"] },
-    "android": {
-      "intentFilters": [
-        {
-          "action": "VIEW",
-          "autoVerify": true,
-          "data": [
-            { "scheme": "https", "host": "morak.app", "pathPrefix": "/challenge" },
-            { "scheme": "https", "host": "morak.app", "pathPrefix": "/invite" }
-          ],
-          "category": ["BROWSABLE", "DEFAULT"]
-        }
-      ]
-    }
-  }
-}
-```
+- `app.json` plugins에 `react-native-appsflyer`(config plugin)를 넣는다. SDK 7은 New Architecture가 필요하다(RN 0.88은 기본).
+- OneLink 도메인은 빌드 환경변수로 넣는다. `app.config.js`가 iOS `associatedDomains`와 Android `intentFilters`(https, `autoVerify`)를 만든다.
+  - `APPSFLYER_ONELINK_HOST` (예: `morak.onelink.me`), `APPSFLYER_ONELINK_PATH` (OneLink 템플릿 ID 경로, 예: `/AbCd`)
+- SDK 키는 `EXPO_PUBLIC_APPSFLYER_DEV_KEY`, iOS 앱 ID는 `EXPO_PUBLIC_APPSFLYER_IOS_APP_ID`. 개발 키는 저장소에 커밋하지 않고 EAS 환경변수로 넣는다. 키가 없는 빌드는 `APP_INFO.features`에 `"deeplink"`를 넣지 않는다.
+- 네이티브 모듈이라 Expo Go에서는 안 되고 개발 빌드(`expo-dev-client`)가 필요하다.
 
 ### 링크를 받는 곳
 
 warm/cold는 시간이 아니라 **앱 프로세스가 살아 있는지**로 나뉜다. 잠깐 나갔다 와도 OS가 정리했다면 cold다.
 
-| 상황                                     | RN에서 받는 곳                                          | 처리                               |
-| ---------------------------------------- | ------------------------------------------------------- | ---------------------------------- |
-| cold (앱 종료 상태에서 링크로 실행)      | `Linking.getInitialURL()`                               | WebView 첫 `source`를 해당 경로로  |
-| warm (백그라운드에서 복귀, 사용 중 링크) | `Linking.addEventListener("url")`                       | `OPEN_URL` 메시지로 웹 라우터 이동 |
-| 푸시 탭 (cold)                           | `Notifications.getLastNotificationResponseAsync()`      | 알림 `data.url`을 첫 경로로        |
-| 푸시 탭 (warm)                           | `Notifications.addNotificationResponseReceivedListener` | `OPEN_URL` 메시지                  |
+| 상황                                          | RN에서 받는 곳                                          | 처리                                                 |
+| --------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------- |
+| OneLink 직접(cold·warm)·지연(설치 후 첫 실행) | AppsFlyer `registerDeepLinkListener`의 `onDeepLinking`  | `deep_link_value`·`sub1`을 웹 경로로 바꿔 `openPath` |
+| 푸시 탭 (cold)                                | `Notifications.getLastNotificationResponseAsync()`      | 알림 `data.url`을 첫 경로로                          |
+| 푸시 탭 (warm)                                | `Notifications.addNotificationResponseReceivedListener` | `OPEN_URL` 메시지                                    |
 
 - 웹은 `OPEN_URL`을 받으면 `router.push(path)`로 이동한다(`Providers`에 리스너 컴포넌트 하나).
 - WebView가 로딩 중이면 주입이 유실될 수 있다. 웹이 `READY`를 보내기 전에 온 링크는 RN이 큐에 쌓았다가 보낸다.
-- 껍데기는 화면이 WebView 하나이므로 Expo Router 없이 `Linking`만 쓴다.
+- SDK 7의 시작 순서는 `init` → 딥링크 리스너 등록 → 세션 준비 리스너 → `start`다. 리스너 없이 `start`하면 지연 딥링크를 놓친다.
+- 껍데기는 화면이 WebView 하나이므로 Expo Router 없이 `Linking`만 쓴다(OneLink는 AppsFlyer SDK가 받는다).
+
+### 로그인하지 않고 초대 링크로 들어온 경우
+
+`/invite/{코드}`는 로그인이 필요한 API(by-code)를 부른다. 401이면 코드를 `localStorage`(`morak:pending-invite`, 24시간)에 저장하고 로그인으로 보낸다. 로그인·온보딩이 끝나 내 정보가 `onboarded`가 되면 `PendingInviteRedirect`가 그 코드로 `/invite/{코드}`에 다시 보낸다.
+
+### 공유하기
+
+- 코드를 아는 챌린지(방장이 개설한 기기, 코드로 들어온 사람)는 초대 링크와 초대 코드를 함께 공유한다. 코드는 개설 응답에만 오므로 이 기기의 `localStorage`에 남겨 둔다(`invite-code.ts`).
+- 코드를 모르는 공개 챌린지는 상세 링크(`challenge`)를 공유한다. 코드를 모르는 비공개 챌린지는 공유할 수 없다(메뉴 비활성). 서버에서 코드를 다시 읽는 방법은 BE와 협의 중이다.
+- Android는 `Share.share`가 `url`을 무시하므로 링크를 `message`에 넣어 보낸다.
 
 ### 백엔드와 합의할 것
 
@@ -199,7 +206,7 @@ warm/cold는 시간이 아니라 **앱 프로세스가 살아 있는지**로 나
 
 ## 5. 미리 정해야 할 것
 
-- [ ] 커스텀 도메인 (PM)
+- [x] 딥링크 도메인: AppsFlyer OneLink (BE 위키 D-50). OneLink 서브도메인·템플릿 ID는 대시보드에서 만든 뒤 환경변수로 넣는다.
 - [ ] 소셜 로그인 방식: 시스템 브라우저 + 일회용 코드 교환 vs 네이티브 SDK (BE)
 - [ ] 딥링크·알림 URL 경로 규칙 (BE)
 - [ ] 첫 빌드에 넣을 네이티브 기능 목록

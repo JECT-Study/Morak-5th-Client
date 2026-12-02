@@ -8,6 +8,7 @@ import { Suspense, type ReactNode } from "react";
 import { getQueryClient } from "@/shared/api/query-client";
 import LoginRedirect from "@/features/auth/components/login-redirect";
 import OnboardingRedirect from "@/features/auth/components/onboarding-redirect";
+import PendingInviteRedirect from "@/features/challenge/components/pending-invite-redirect";
 import AppBridgeListener from "@/shared/native/app-bridge-listener";
 import PushTokenSync from "@/shared/native/push-token-sync";
 import ScrollClamp from "@/shared/navigation/scroll-clamp";
@@ -30,6 +31,7 @@ export default function Providers({ children }: { children: ReactNode }) {
       {/* 경로(usePathname)를 읽어서 Suspense 안에 둔다(cacheComponents 프리렌더 규칙) */}
       <Suspense>
         <OnboardingRedirect />
+        <PendingInviteRedirect />
         <LoginRedirect />
         <ScrollClamp />
       </Suspense>

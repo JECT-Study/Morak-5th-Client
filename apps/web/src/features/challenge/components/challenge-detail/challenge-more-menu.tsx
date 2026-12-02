@@ -20,6 +20,8 @@ import { IconButton } from "@/shared/ui/icon-button";
 
 import { useParticipationRequests } from "@/features/participation-request/use-participation-requests";
 
+import { getInviteCode } from "../../invite-code";
+import { buildShareContent } from "../../share-link";
 import { useChallenge } from "../../use-challenge";
 import { useMyRole } from "../../use-my-role";
 
@@ -44,16 +46,21 @@ export default function ChallengeMoreMenu() {
 
   if (!challenge) return null;
 
+  // 초대 코드를 알면 초대 링크·코드를, 모르는 공개 챌린지는 상세 링크를 공유한다(위키 D-50).
+  // 코드를 모르는 비공개 챌린지는 링크로 들어올 방법이 없어 공유할 수 없다.
+  const shareContent = buildShareContent(challenge, getInviteCode(String(challenge.id)));
+
   const share = () => {
-    const url = `${window.location.origin}/challenges/${challenge.id}`;
-    if (sendToApp({ type: "SHARE", url, title: challenge.title })) return;
+    if (!shareContent) return;
+    const { url, title } = shareContent;
+    if (sendToApp({ type: "SHARE", url, title })) return;
     if (navigator.share) {
       // 사용자가 공유 창을 닫아도 오류가 나므로 무시한다.
-      navigator.share({ url, title: challenge.title }).catch(() => undefined);
+      navigator.share({ url, title }).catch(() => undefined);
       return;
     }
     // TODO: 토스트가 생기면 "링크를 복사했어요"를 띄운다.
-    navigator.clipboard?.writeText(url).catch(() => undefined);
+    navigator.clipboard?.writeText(`${title}\n${url}`).catch(() => undefined);
   };
 
   return (
@@ -76,7 +83,7 @@ export default function ChallengeMoreMenu() {
               채팅방 이동
             </MenuLink>
           )}
-          <MenuItem icon={Share2} onSelect={share}>
+          <MenuItem icon={Share2} onSelect={share} disabled={!shareContent}>
             공유하기
           </MenuItem>
           {canJudge && (

@@ -5,6 +5,7 @@ import { ApiError } from "@/shared/api/client";
 
 import { createChallenge, toCreateChallengeRequest } from "./challenge-api";
 import type { ChallengeCreateForm } from "./create-schema";
+import { rememberInviteCode } from "./invite-code";
 
 const FALLBACK_MESSAGE = "챌린지를 만들지 못했어요. 다시 시도해 주세요.";
 
@@ -26,7 +27,9 @@ export const useCreateChallenge = () => {
       values: ChallengeCreateForm;
       coverImage: File | null;
     }) => createChallenge(toCreateChallengeRequest(values), coverImage),
-    onSuccess: ({ challengeId }) => {
+    onSuccess: ({ challengeId, inviteCode }) => {
+      // 초대 코드는 개설 응답에만 온다. 공유하기에서 초대 링크·코드를 만들 수 있게 이 기기에 기억해 둔다.
+      rememberInviteCode(String(challengeId), inviteCode);
       // 포인트 챌린지는 개설할 때 방장 포인트를 걸어 두므로 잔액과 내 챌린지 목록을 다시 불러온다.
       void queryClient.invalidateQueries({ queryKey: ["points", "me"] });
       void queryClient.invalidateQueries({ queryKey: ["users", "me", "participations"] });

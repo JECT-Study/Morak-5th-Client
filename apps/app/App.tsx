@@ -2,6 +2,7 @@ import {
   BRIDGE_VERSION,
   parseWebToApp,
   toInjectedScript,
+  type AppFeature,
   type AppToWeb,
   type WebToApp,
 } from "@morak/bridge";
@@ -19,6 +20,7 @@ import * as Haptics from "expo-haptics";
 import * as Notifications from "expo-notifications";
 
 import { hasRewardedAdUnit, initializeAds, showRewardedAd } from "./ads";
+import { initDeepLinks } from "./deeplink";
 import { getNotificationPath, getPushToken } from "./push";
 
 // react-native-webview의 기본 제네릭(P = undefined) 때문에 최신 TS에서 props가 never로 계산된다.
@@ -52,14 +54,18 @@ export default function App() {
     webRef.current?.injectJavaScript(toInjectedScript(message));
   }, []);
 
-  // 광고 SDK 초기화가 끝났는지. 초기화는 READY보다 늦을 수 있어서 끝나면 APP_INFO를 한 번 더 보낸다.
+  // 광고·딥링크 SDK 초기화가 끝났는지. 초기화는 READY보다 늦을 수 있어서 끝나면 APP_INFO를 한 번 더 보낸다.
   const adsReady = useRef(false);
+  const deepLinkReady = useRef(false);
   const sendAppInfo = useCallback(() => {
+    const features: AppFeature[] = ["share", "push"];
+    if (adsReady.current) features.push("ad");
+    if (deepLinkReady.current) features.push("deeplink");
     sendToWeb({
       type: "APP_INFO",
       bridgeVersion: BRIDGE_VERSION,
       appVersion: APP_VERSION,
-      features: adsReady.current ? ["share", "push", "ad"] : ["share", "push"],
+      features,
     });
   }, [sendToWeb]);
 
@@ -87,7 +93,13 @@ export default function App() {
           break;
         }
         case "SHARE":
-          Share.share({ url: message.url, message: message.title ?? message.url });
+          // iOS는 url을 따로 받지만 Android는 message만 보여 준다. Android에서는 링크를 message에 넣는다
+          // (안 그러면 초대 링크 없이 제목만 공유된다).
+          Share.share(
+            Platform.OS === "ios"
+              ? { url: message.url, message: message.title ?? message.url }
+              : { message: message.title ? `${message.title}\n${message.url}` : message.url },
+          );
           break;
         case "REQUEST_PUSH_TOKEN":
           getPushToken(message.prompt).then(({ status, token }) =>
@@ -122,6 +134,16 @@ export default function App() {
       if (webReady.current) sendAppInfo();
     });
   }, [sendAppInfo]);
+
+  // OneLink 딥링크(직접·지연)는 푸시 탭과 같이 웹 경로로 바꿔 OPEN_URL로 보낸다(웹이 준비되기 전이면 모아 둔다).
+  // 개발 키가 없거나 초기화에 실패한 빌드는 웹에 "deeplink" 기능을 알리지 않는다.
+  useEffect(() => {
+    initDeepLinks(openPath).then((ok) => {
+      if (!ok) return;
+      deepLinkReady.current = true;
+      if (webReady.current) sendAppInfo();
+    });
+  }, [openPath, sendAppInfo]);
 
   // 앱을 보고 있을 때 푸시가 오면 웹에 알려 알림 목록·종 아이콘을 바로 갱신하게 한다.
   useEffect(() => {
