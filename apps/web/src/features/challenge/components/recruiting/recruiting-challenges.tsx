@@ -2,13 +2,16 @@
 
 import { ChevronDown, Search, X, XCircle } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import LoginRequiredLink from "@/features/auth/components/login-required-link";
+import { useMyInfo } from "@/features/auth/use-my-info";
 import { ApiError } from "@/shared/api/client";
 import { Button } from "@/shared/ui/button";
 import BottomSheet from "@/shared/ui/bottom-sheet";
 import { Chip } from "@/shared/ui/chip";
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Spinner } from "@/shared/ui/spinner";
 
@@ -26,6 +29,7 @@ import RecruitingCard from "./recruiting-card";
 export default function RecruitingChallenges() {
   const [filter, setFilter] = useState<RecruitingFilter>({});
   const [keywordInput, setKeywordInput] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [draftCategory, setDraftCategory] = useState<RecruitingFilter["category"]>();
 
@@ -47,6 +51,7 @@ export default function RecruitingChallenges() {
             <Search aria-hidden className="size-5" />
           </button>
           <input
+            ref={searchRef}
             type="text"
             value={keywordInput}
             onChange={(event) => setKeywordInput(event.target.value)}
@@ -80,7 +85,14 @@ export default function RecruitingChallenges() {
         </div>
       </div>
 
-      <RecruitingList filter={filter} />
+      <RecruitingList
+        filter={filter}
+        onSearchAgain={() => {
+          setKeywordInput("");
+          setFilter((prev) => ({ ...prev, keyword: undefined }));
+        }}
+        onRestoreSearchFocus={() => searchRef.current?.focus()}
+      />
       <BottomSheet
         open={categoryOpen}
         onOpenChange={setCategoryOpen}
@@ -133,7 +145,17 @@ export default function RecruitingChallenges() {
   );
 }
 
-function RecruitingList({ filter }: { filter: RecruitingFilter }) {
+function RecruitingList({
+  filter,
+  onSearchAgain,
+  onRestoreSearchFocus,
+}: {
+  filter: RecruitingFilter;
+  onSearchAgain: () => void;
+  onRestoreSearchFocus: () => void;
+}) {
+  const router = useRouter();
+  const { error: myInfoError } = useMyInfo();
   const {
     data,
     error,
@@ -200,13 +222,36 @@ function RecruitingList({ filter }: { filter: RecruitingFilter }) {
   if (challenges.length === 0) {
     const filtered = Boolean(filter.category || filter.keyword);
     return (
-      <ListMessage
-        message={filtered ? "조건에 맞는 챌린지가 없어요." : "지금 모집 중인 챌린지가 없어요."}
-      >
-        <Button asChild size="md">
-          <LoginRequiredLink href="/challenges/new/daily">챌린지 만들기</LoginRequiredLink>
-        </Button>
-      </ListMessage>
+      <>
+        <ListMessage
+          message={filtered ? "조건에 맞는 챌린지가 없어요." : "지금 모집 중인 챌린지가 없어요."}
+        >
+          <Button asChild size="md">
+            <LoginRequiredLink href="/challenges/new/daily">챌린지 만들기</LoginRequiredLink>
+          </Button>
+        </ListMessage>
+        {filter.keyword && (
+          <ConfirmDialog
+            open
+            onOpenChange={(open) => !open && onSearchAgain()}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              onRestoreSearchFocus();
+            }}
+            title={`‘${filter.keyword}’ 결과가 없어요`}
+            description="다른 단어로 찾아보세요!"
+            cancelLabel="다시 검색하기"
+            confirmLabel="직접 만들기"
+            onConfirm={() =>
+              router.push(
+                myInfoError instanceof ApiError && myInfoError.status === 401
+                  ? "/login"
+                  : "/challenges/new/daily",
+              )
+            }
+          />
+        )}
+      </>
     );
   }
 
