@@ -16,9 +16,9 @@ export const GUIDES = [
     title: "포인트 습득 방법 안내",
     body: [
       "온보딩을 완료하면 10,000P를 드려요. 포인트를 거는 공개 챌린지에는 한 번에 1,000~5,000P를 걸고 지원할 수 있어요. 포인트가 없어도 비공개나 포인트 없는 공개 챌린지에는 지원할 수 있어요.",
-      "매일 방문: 하루 첫 방문에 자동 출석하고 100P를 받아요.",
-      "30일 연속 출석: 30일째에는 기본 100P 대신 총 3,000P를 받아요.",
-      "광고 시청: 끝까지 보면 한 편당 500P, 하루 최대 5회까지 받을 수 있어요.",
+      "매일 방문 : 하루 첫 방문에 자동 출석하고 100P를 받아요.",
+      "30일 연속 출석 : 30일째에는 기본 100P 대신 총 3,000P를 받아요.",
+      "광고 시청 : 끝까지 보면 한 편당 500P, 하루 최대 5회까지 받을 수 있어요.",
     ],
   },
   {
@@ -40,21 +40,23 @@ type GuideStepProps = {
 };
 
 /**
- * 온보딩 이용 안내(Figma "온보딩_이용안내"). 각 항목을 펼쳐 읽고 본문 아래 체크로 확인한다.
+ * 온보딩 이용 안내(Figma "온보딩_이용안내"). 각 항목을 펼쳐 읽고 제목 옆 체크로 확인한다.
  * 모든 항목을 확인해야 다음으로 넘어갈 수 있다(버튼은 OnboardingFlow가 막는다).
- * 확인은 제목 앞 체크박스나 펼친 본문 아래 체크박스 어느 쪽으로 해도 된다(둘은 같은 값).
  * 제목 앞 체크박스는 펼치기 버튼 안이 아니라 옆에 둔다(버튼 안에 다른 컨트롤을 넣을 수 없어서).
  */
 export default function GuideStep({ confirmed, onConfirmChange }: GuideStepProps) {
   return (
-    <div className="flex flex-col gap-2">
-      <p className="text-label-md font-label-normal text-fg-secondary">
-        함께 도전하기 전, 이용 방법을 확인해 주세요.
-        <br />각 항목을 모두 체크해야 다음으로 넘어갈 수 있어요.
-      </p>
-      <p className="text-body-sm font-body-normal text-fg-secondary">
-        각 제목을 눌러 접기·펼치기 / 내용은 아래로 스크롤
-      </p>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <h2 className="text-title-2-5 font-title text-fg-neutral">
+          함께 도전하기 전,
+          <br />
+          <span className="text-fg-brand">이용방법을</span> 확인해 주세요!
+        </h2>
+        <p className="text-body-sm font-body-normal text-fg-secondary">
+          각 항목을 모두 체크해야 다음으로 넘어갈 수 있어요.
+        </p>
+      </div>
 
       <Accordion type="multiple" className="flex flex-col gap-3">
         {GUIDES.map(({ value, title, body }) => {
@@ -63,32 +65,32 @@ export default function GuideStep({ confirmed, onConfirmChange }: GuideStepProps
             <Accordion.Item
               key={value}
               value={value}
-              className="border-line bg-surface-primary rounded-8 border p-4"
+              className="border-line bg-surface-primary rounded-12 border px-4"
             >
-              <div className="flex items-center gap-2">
+              <div className="flex min-h-14 items-center gap-2">
                 <Checkbox
                   aria-label={`${title} 확인했어요`}
                   checked={done}
                   onCheckedChange={(checked) => onConfirmChange(value, checked === true)}
                 />
                 <div className="min-w-0 flex-1">
-                  <Accordion.Trigger className="text-label-md font-label-strong min-h-0 gap-2 py-0">
+                  <Accordion.Trigger className="text-label-md font-label-normal min-h-0 gap-2 py-0">
                     {title}
                   </Accordion.Trigger>
                 </div>
               </div>
-              <Accordion.Content className="flex flex-col gap-1 pt-2 pb-0">
-                <div className="text-body-2xs font-body-normal text-fg-secondary">
-                  {body.map((line) => (
+              <Accordion.Content className="pt-2 pb-4">
+                <div className="text-body-md font-body-normal text-fg-secondary">
+                  {(value === "point" ? body.slice(0, 1) : body).map((line) => (
                     <p key={line}>{line}</p>
                   ))}
-                </div>
-                <div className="flex justify-end">
-                  <Checkbox
-                    aria-label={`${title} 내용을 읽고 확인했어요`}
-                    checked={done}
-                    onCheckedChange={(checked) => onConfirmChange(value, checked === true)}
-                  />
+                  {value === "point" && (
+                    <ul className="list-disc pl-5">
+                      {body.slice(1).map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               </Accordion.Content>
             </Accordion.Item>

@@ -1,6 +1,5 @@
 import type { Interest } from "@/features/auth/types";
 import { Chip } from "@/shared/ui/chip";
-import { LabelOption } from "@/shared/ui/required-mark";
 import { TextField } from "@/shared/ui/text-field";
 
 import { INTERESTS, type ProfileErrors, type ProfileForm } from "../profile";
@@ -13,7 +12,6 @@ type ProfileFieldsProps = {
 
 /**
  * 닉네임·한 줄 소개·관련 링크·관심 분야 입력칸. 온보딩 정보 입력과 마이페이지 정보 수정이 같이 쓴다.
- * 입력칸 모양은 아직 시안이 확정되지 않아 공통 TextField를 그대로 쓴다.
  */
 export default function ProfileFields({ form, errors, onChange }: ProfileFieldsProps) {
   const toggleInterest = (value: Interest) =>
@@ -24,7 +22,7 @@ export default function ProfileFields({ form, errors, onChange }: ProfileFieldsP
     });
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-7">
       <TextField status={errors.nickname ? "error" : "default"} required>
         <TextField.Label>닉네임</TextField.Label>
         <TextField.Input
@@ -43,13 +41,14 @@ export default function ProfileFields({ form, errors, onChange }: ProfileFieldsP
       </TextField>
 
       <TextField status={errors.bio ? "error" : "default"}>
-        <TextField.Label>한 줄 소개</TextField.Label>
+        <TextField.Label option="(선택)">한 줄 소개</TextField.Label>
         <TextField.Textarea
           value={form.bio}
           onChange={(event) => onChange({ bio: event.target.value })}
           maxLength={30}
           counter
           rows={1}
+          className="min-h-6"
           placeholder="나를 한 줄로 소개해 주세요"
         />
         {errors.bio && (
@@ -60,7 +59,7 @@ export default function ProfileFields({ form, errors, onChange }: ProfileFieldsP
       </TextField>
 
       <TextField status={errors.link ? "error" : "default"}>
-        <TextField.Label>관련 링크</TextField.Label>
+        <TextField.Label option="(선택)">관련 링크</TextField.Label>
         <TextField.Input
           type="url"
           inputMode="url"
@@ -96,7 +95,6 @@ export default function ProfileFields({ form, errors, onChange }: ProfileFieldsP
             <span aria-hidden className="text-danger">
               *
             </span>
-            <LabelOption>복수 선택</LabelOption>
           </p>
           <p id="interests-description" className="text-body-sm font-body-normal text-fg-secondary">
             관심 있는 도전 주제를 골라 주세요

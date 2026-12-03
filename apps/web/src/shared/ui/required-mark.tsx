@@ -12,7 +12,7 @@ export default function RequiredMark({ children = "필수" }: { children?: strin
 
 /**
  * 라벨 뒤 보조 문구(예: 복수 선택). 필수 표시(*) 뒤에 옅게 붙고, 안내라 스크린리더도 읽는다.
- * 비워도 되는 칸이라고 "선택"을 붙이지는 않는다(필수만 *로 표시).
+ * 필요한 경우 선택 입력 안내에도 쓴다.
  */
 export function LabelOption({ children }: { children: string }) {
   return <span className="text-body-sm font-body-normal text-fg-tertiary ml-1">{children}</span>;
