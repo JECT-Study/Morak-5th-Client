@@ -4,11 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { useChatIdentity, useChatList } from "@/features/chat/use-chat-list";
 import { cn } from "@/shared/lib/utils";
 import { useHaptic } from "@/shared/native/use-haptic";
 
 // Figma 컴포넌트 "bottom nevibar" 순서. 아이콘은 Figma "icon nevi"(vuesax bold)의 비활성·활성 그림이다.
-// TODO: 채팅 탭의 새 메시지 점은 읽지 않은 수 API가 생기면 붙인다.
 const TABS = [
   { href: "/", label: "내 챌린지", icon: "home" },
   { href: "/challenges", label: "모집 중", icon: "flag" },
@@ -27,6 +27,13 @@ export const TAB_HREFS: readonly string[] = TABS.map(({ href }) => href);
 export default function TabBar() {
   const pathname = usePathname();
   const haptic = useHaptic();
+  const identity = useChatIdentity();
+  const userId = !identity.isError ? identity.data?.userId : undefined;
+  const rooms = useChatList(userId, "ONGOING");
+  const hasUnread =
+    userId !== undefined &&
+    !rooms.isError &&
+    (rooms.data?.rooms.some((room) => room.unreadCount > 0) ?? false);
 
   return (
     <nav
@@ -49,13 +56,22 @@ export default function TabBar() {
                   active ? "text-fg-neutral" : "text-fg-tertiary",
                 )}
               >
-                <Image
-                  src={`/icons/nav/${icon}-${active ? "active" : "inactive"}.svg`}
-                  alt=""
-                  width={24}
-                  height={24}
-                />
+                <span className="relative">
+                  <Image
+                    src={`/icons/nav/${icon}-${active ? "active" : "inactive"}.svg`}
+                    alt=""
+                    width={24}
+                    height={24}
+                  />
+                  {href === "/chats" && hasUnread && (
+                    <span
+                      aria-hidden
+                      className="bg-surface-brand border-surface-primary absolute top-0 right-0 size-2 rounded-full border"
+                    />
+                  )}
+                </span>
                 {label}
+                {href === "/chats" && hasUnread && <span className="sr-only">새 메시지 있음</span>}
               </Link>
             </li>
           );

@@ -24,6 +24,7 @@ export default function AppBridgeListener() {
         queryClient.invalidateQueries({ queryKey: ["notifications"] });
         queryClient.invalidateQueries({ queryKey: ["users", "me", "participations"] });
         queryClient.invalidateQueries({ queryKey: ["challenges"] });
+        queryClient.invalidateQueries({ queryKey: ["chat", "rooms"] });
       }
     });
     sendToApp({ type: "READY" });
