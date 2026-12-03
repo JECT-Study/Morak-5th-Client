@@ -88,7 +88,7 @@ export default function ChallengeResult() {
   return (
     <main className="flex flex-1 flex-col">
       <div className="flex flex-1 flex-col px-4 pt-4 pb-6">
-        <div className="bg-surface-primary rounded-12 flex flex-col gap-6 p-4">
+        <div className="bg-surface-primary rounded-12 flex flex-col gap-6 p-5">
           {kind === "completed" && (
             <CompletedResult
               title={title}
@@ -99,7 +99,12 @@ export default function ChallengeResult() {
           )}
           {kind === "earlyEnded" && <EarlyEndedResult title={title} mine={mine.data} />}
           {kind === "expelled" && (
-            <ExpelledResult title={title} mine={mine.data} pointAmount={pointAmount} />
+            <ExpelledResult
+              title={title}
+              totalDays={totalDays}
+              mine={mine.data}
+              pointAmount={pointAmount}
+            />
           )}
         </div>
       </div>
@@ -125,15 +130,15 @@ function CompletedResult({
     <>
       <ResultHeading
         title={title}
-        headline="끝까지 함께했어요!"
-        lines={[`${totalDays}일 챌린지 정상 종료`, "퇴장 없이 예정 기간까지 참여했어요."]}
+        headline={`${totalDays}일 챌린지를 완주했어요!`}
+        lines={["퇴장 없이 예정 기간까지 참여했어요."]}
       />
       <Section title="최종 팀 달성률">
-        <p className="text-title-4 font-title text-fg-brand-strong">
+        <p className="text-title-5 font-title text-fg-brand-strong">
           {formatRate(team.teamAchievementRate)}
         </p>
         <p className="text-body-sm font-body-normal text-fg-secondary">
-          성공 {formatCount(team.teamApprovedCount)} / 인증 대상 {formatCount(team.teamTotalCount)}
+          {formatCount(team.teamTotalCount)} 중 {formatCount(team.teamApprovedCount)} 성공
         </p>
       </Section>
       <MyCertificationSection mine={mine} />
@@ -149,18 +154,15 @@ function EarlyEndedResult({ title, mine }: { title: string; mine: MyResult }) {
         headline="인원 부족으로 조기 종료됐어요"
         lines={["최소 운영 인원보다 적어 챌린지가 종료됐어요.", "회원님의 실패로 처리되지 않아요."]}
       />
-      <Section title="내 정산 기준">
-        <p className="text-body-sm font-body-normal text-fg-secondary">
-          해당 챌린지에서 종료 전날까지의 개인 인증 성공률
-        </p>
-        <p className="text-title-4 font-title text-fg-brand-strong">
+      <Section title="이 챌린지 성공률로 정산했어요">
+        <p className="text-title-5 font-title text-fg-neutral">
           {formatRate(mine.achievementRate)}
         </p>
         <p className="text-body-sm font-body-normal text-fg-secondary">
-          승인 {formatCount(mine.approvedCount)} / 인증 의무 {formatCount(mine.totalCount)}
+          {formatCount(mine.totalCount)} 중 {formatCount(mine.approvedCount)} 성공
         </p>
         <p className="text-body-2xs font-body-normal text-fg-tertiary">
-          다른 챌린지를 합친 프로필 인증률과 구분해요.
+          종료 전날까지의 개인 인증 실적을 기준으로 계산해요.
         </p>
       </Section>
       <Section title="활동 기록">
@@ -172,7 +174,12 @@ function EarlyEndedResult({ title, mine }: { title: string; mine: MyResult }) {
         />
       </Section>
       <Section title="지난 기록 확인">
-        <Notes items={["보관함에서 과거 인증 사진과 팀 채팅을 확인할 수 있어요."]} />
+        <Notes
+          items={[
+            "보관함에서 과거 인증 사진과 팀 채팅을 확인할 수 있어요.",
+            "마이페이지 → 종료된 챌린지 전체 보기 → 해당 챌린지",
+          ]}
+        />
       </Section>
     </>
   );
@@ -180,10 +187,12 @@ function EarlyEndedResult({ title, mine }: { title: string; mine: MyResult }) {
 
 function ExpelledResult({
   title,
+  totalDays,
   mine,
   pointAmount,
 }: {
   title: string;
+  totalDays: number;
   mine: MyResult;
   pointAmount: number;
 }) {
@@ -192,7 +201,7 @@ function ExpelledResult({
       <ResultHeading
         title={title}
         headline="인증 실패 누적으로 퇴장했어요"
-        lines={["이번 챌린지 참여가 종료됐어요."]}
+        lines={[`예정 기간 ${totalDays}일`]}
       />
       <MyCertificationSection mine={mine} />
       {/* 퇴장자는 반환 0, 전액 차감이다(위키 5.12). 포인트를 건 챌린지에서만 보인다. */}
@@ -200,8 +209,7 @@ function ExpelledResult({
         <Section title="참여 포인트 처리">
           <dl className="flex flex-col gap-2">
             <InfoRow label="걸어 둔 포인트" value={formatPoint(pointAmount)} />
-            <InfoRow label="반환 포인트" value={formatPoint(0)} />
-            <InfoRow label="전액 차감" value={formatPoint(pointAmount)} />
+            <InfoRow label="전액 차감" value={formatPoint(pointAmount)} danger />
           </dl>
           <p className="text-body-2xs font-body-normal text-fg-tertiary">
             개인 퇴장 시 팀의 최종 결과와 관계없이 참여 포인트가 전액 차감돼요.
@@ -234,7 +242,7 @@ function ResultHeading({
   return (
     <header className="flex flex-col gap-1">
       <p className="text-label-md font-label-normal text-fg-tertiary">{title}</p>
-      <h2 className="text-title-3 font-title text-fg-primary break-keep">{headline}</h2>
+      <h2 className="text-title-2-5 font-title text-fg-neutral break-keep">{headline}</h2>
       {lines.map((line) => (
         <p key={line} className="text-body-sm font-body-normal text-fg-secondary break-keep">
           {line}
@@ -257,18 +265,30 @@ function MyCertificationSection({ mine }: { mine: MyResult }) {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-2">
+    <section className="border-line flex flex-col gap-2 border-b pb-4 last:border-b-0 last:pb-0">
       <h3 className="text-title-1 font-title text-fg-primary">{title}</h3>
       {children}
     </section>
   );
 }
 
-function InfoRow({ label, value }: { label: string; value: string }) {
+function InfoRow({
+  label,
+  value,
+  danger = false,
+}: {
+  label: string;
+  value: string;
+  danger?: boolean;
+}) {
   return (
     <div className="text-label-md flex items-center justify-between gap-3">
       <dt className="font-label-normal text-fg-tertiary">{label}</dt>
-      <dd className="font-label-strong text-fg-primary">{value}</dd>
+      <dd
+        className={danger ? "font-label-strong text-danger" : "font-label-strong text-fg-primary"}
+      >
+        {value}
+      </dd>
     </div>
   );
 }
