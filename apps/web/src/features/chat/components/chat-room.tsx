@@ -6,15 +6,15 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Fragment, useEffect, useState } from "react";
 
 import LoginPrompt from "@/features/auth/components/login-prompt";
-import { useChallenge } from "@/features/challenge/use-challenge";
 import { ApiError } from "@/shared/api/client";
 import { todayKst } from "@/shared/lib/date";
+import { Button } from "@/shared/ui/button";
 import { Spinner } from "@/shared/ui/spinner";
 
 import { chatDateKey } from "../format";
 import { markChatRead } from "../chat-api";
 import { chatReadOnlyReason } from "../read-only";
-import { chatRoomsKey, useChatIdentity } from "../use-chat-list";
+import { chatRoomsKey, useChatChallenge, useChatRoomIdentity } from "../use-chat-list";
 import type { ChatMessage } from "../type";
 import { CONNECTION_FAILED, useChatRoom } from "../use-chat-room";
 import { ChatInput, ChatReadOnlyNotice, type ReadOnlyReason } from "./chat-input";
@@ -29,7 +29,7 @@ import {
 /** 경로의 [id]를 읽어 채팅방을 연다. 잘못된 번호면 안내만 보여준다. */
 export default function ChatRoomScreen({ readOnly }: { readOnly?: ReadOnlyReason }) {
   const { id } = useParams<{ id: string }>();
-  const identity = useChatIdentity();
+  const identity = useChatRoomIdentity();
   const [marked] = useState(() => new Map<string, number>());
   const challengeId = Number(id);
   if (!Number.isInteger(challengeId) || challengeId <= 0) {
@@ -39,12 +39,15 @@ export default function ChatRoomScreen({ readOnly }: { readOnly?: ReadOnlyReason
     return identity.error instanceof ApiError && identity.error.status === 401 ? (
       <LoginPrompt message="로그인하고 팀 채팅을 확인해 보세요." />
     ) : (
-      <button type="button" onClick={() => void identity.refetch()}>
-        계정을 확인하지 못했어요. 다시 시도
-      </button>
+      <div className="flex flex-col items-center gap-4 px-4 py-16">
+        <p className="text-body-md text-fg-tertiary">계정을 확인하지 못했어요.</p>
+        <Button variant="outline" size="md" onClick={() => void identity.refetch()}>
+          다시 시도
+        </Button>
+      </div>
     );
   }
-  if (identity.isFetching || !identity.data)
+  if (!identity.verified || !identity.data)
     return <Spinner size={48} label="채팅방을 불러오는 중" />;
   return (
     <ChatRoom
@@ -90,7 +93,7 @@ function ChatRoom({
 }) {
   const room = useChatRoom(challengeId);
   const queryClient = useQueryClient();
-  const challenge = useChallenge(String(challengeId));
+  const challenge = useChatChallenge(userId, String(challengeId));
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     const update = () => setVisible(document.visibilityState === "visible");

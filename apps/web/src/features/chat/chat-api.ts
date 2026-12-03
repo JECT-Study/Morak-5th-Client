@@ -1,4 +1,4 @@
-import { request } from "../../shared/api/client";
+import { request } from "@/shared/api/client";
 
 import type { ChatMessage, ChatTicket } from "./type";
 
