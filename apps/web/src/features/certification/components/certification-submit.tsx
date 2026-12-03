@@ -3,7 +3,6 @@
 import { Camera, ImageOff } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { AlertDialog } from "radix-ui";
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 
 import { useChallenge } from "@/features/challenge/use-challenge";
@@ -276,25 +275,14 @@ export default function CertificationSubmit() {
         confirmLabel="제출"
         onConfirm={send}
       />
-      <AlertDialog.Root open={closed && !mine && status === "IN_PROGRESS" && !forbidden}>
-        <AlertDialog.Portal>
-          <AlertDialog.Overlay className="fixed inset-0 z-40 bg-black/60" />
-          <AlertDialog.Content className="bg-surface-primary rounded-16 fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-32px)] max-w-[343px] -translate-x-1/2 -translate-y-1/2 flex-col gap-5 p-5 text-center outline-none">
-            <AlertDialog.Title className="text-title-2 font-title text-fg-primary">
-              {Number(certDate.slice(5, 7))}월 {Number(certDate.slice(8, 10))}일 인증은 마감되었어요
-            </AlertDialog.Title>
-            <AlertDialog.Description className="text-body-md text-fg-secondary">
-              미제출은 실패로 기록돼요.
-            </AlertDialog.Description>
-            <Button
-              fullWidth
-              onClick={() => (canGoBackInApp() ? router.back() : router.replace("/"))}
-            >
-              확인
-            </Button>
-          </AlertDialog.Content>
-        </AlertDialog.Portal>
-      </AlertDialog.Root>
+      <ConfirmDialog
+        open={closed && !mine && status === "IN_PROGRESS" && !forbidden}
+        onOpenChange={() => {}}
+        title={`${Number(certDate.slice(5, 7))}월 ${Number(certDate.slice(8, 10))}일 인증은 마감되었어요`}
+        description="미제출은 실패로 기록돼요."
+        hideCancel
+        onConfirm={() => (canGoBackInApp() ? router.back() : router.replace("/"))}
+      />
     </main>
   );
 }
