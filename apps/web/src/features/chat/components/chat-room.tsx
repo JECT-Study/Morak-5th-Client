@@ -2,15 +2,19 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { Fragment, useEffect, useState } from "react";
 
-import { useMyInfo } from "@/features/auth/use-my-info";
+import LoginPrompt from "@/features/auth/components/login-prompt";
 import { useChallenge } from "@/features/challenge/use-challenge";
+import { ApiError } from "@/shared/api/client";
 import { todayKst } from "@/shared/lib/date";
 import { Spinner } from "@/shared/ui/spinner";
 
 import { chatDateKey } from "../format";
+import { markChatRead } from "../chat-api";
 import { chatReadOnlyReason } from "../read-only";
+import { chatRoomsKey, useChatIdentity } from "../use-chat-list";
 import type { ChatMessage } from "../type";
 import { CONNECTION_FAILED, useChatRoom } from "../use-chat-room";
 import { ChatInput, ChatReadOnlyNotice, type ReadOnlyReason } from "./chat-input";
@@ -25,11 +29,32 @@ import {
 /** 경로의 [id]를 읽어 채팅방을 연다. 잘못된 번호면 안내만 보여준다. */
 export default function ChatRoomScreen({ readOnly }: { readOnly?: ReadOnlyReason }) {
   const { id } = useParams<{ id: string }>();
+  const identity = useChatIdentity();
+  const [marked] = useState(() => new Map<string, number>());
   const challengeId = Number(id);
   if (!Number.isInteger(challengeId) || challengeId <= 0) {
     return <p className="text-body-sm text-fg-tertiary p-4">잘못된 챌린지 번호예요.</p>;
   }
-  return <ChatRoom challengeId={challengeId} readOnly={readOnly} />;
+  if (identity.isError) {
+    return identity.error instanceof ApiError && identity.error.status === 401 ? (
+      <LoginPrompt message="로그인하고 팀 채팅을 확인해 보세요." />
+    ) : (
+      <button type="button" onClick={() => void identity.refetch()}>
+        계정을 확인하지 못했어요. 다시 시도
+      </button>
+    );
+  }
+  if (identity.isFetching || !identity.data)
+    return <Spinner size={48} label="채팅방을 불러오는 중" />;
+  return (
+    <ChatRoom
+      key={`${challengeId}:${identity.data.userId}`}
+      challengeId={challengeId}
+      userId={identity.data.userId}
+      marked={marked}
+      readOnly={readOnly}
+    />
+  );
 }
 
 /**
@@ -54,14 +79,37 @@ const isContinued = (message: ChatMessage, prev: ChatMessage | undefined) =>
  */
 function ChatRoom({
   challengeId,
+  userId,
+  marked,
   readOnly: requestedReadOnly,
 }: {
   challengeId: number;
+  userId: number;
+  marked: Map<string, number>;
   readOnly?: ReadOnlyReason;
 }) {
   const room = useChatRoom(challengeId);
-  const { data: me } = useMyInfo();
+  const queryClient = useQueryClient();
   const challenge = useChallenge(String(challengeId));
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const update = () => setVisible(document.visibilityState === "visible");
+    update();
+    document.addEventListener("visibilitychange", update);
+    return () => document.removeEventListener("visibilitychange", update);
+  }, []);
+  const latestId = room.messages.at(-1)?.id;
+  useEffect(() => {
+    if (!visible || !room.initialLoaded || latestId === undefined) return;
+    const key = `${userId}:${challengeId}`;
+    if ((marked.get(key) ?? 0) >= latestId) return;
+    marked.set(key, latestId);
+    void markChatRead(challengeId, latestId)
+      .catch(() => {
+        if (marked.get(key) === latestId) marked.delete(key);
+      })
+      .finally(() => void queryClient.invalidateQueries({ queryKey: chatRoomsKey(userId) }));
+  }, [visible, room.initialLoaded, latestId, userId, challengeId, marked, queryClient]);
   const [today, setToday] = useState<string | null>(null);
   useEffect(() => {
     const update = () => setToday(todayKst());
@@ -146,7 +194,7 @@ function ChatRoom({
           {room.messages.map((message, index) => {
             const prev = room.messages[index - 1];
             const newDay = !prev || chatDateKey(prev.createdAt) !== chatDateKey(message.createdAt);
-            const isMine = me !== undefined && message.sender?.userId === me.userId;
+            const isMine = message.sender?.userId === userId;
             return (
               <Fragment key={message.id}>
                 {newDay && <DateDivider createdAt={message.createdAt} />}

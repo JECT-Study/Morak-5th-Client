@@ -22,7 +22,8 @@
 
 - 티켓: `POST /chat/ws-ticket` → `{ ticket, expiresIn: 30 }`(30초 1회용). `/ws`에 직접 연결하고 STOMP CONNECT 헤더 `ticket`으로 인증.
 - 구독 `/topic/challenges/{id}/chat`, `/user/queue/errors`. 전송 `/app/challenges/{id}/chat`. 조회 `GET /challenges/{id}/chat/messages?before|after&limit`.
-- 채팅방 = 챌린지 id. 접근: participation.status ∈ (ACTIVE, EXPEL_NOTICED, COMPLETED). 종료일이 지나면 전송 `CHAT_002`.
+- 채팅방 = 챌린지 id. 읽기 접근은 ACTIVE, EXPEL_NOTICED, COMPLETED, EXPELLED, EARLY_ENDED이며 퇴장자는 퇴장 시각까지 열람한다. 종료일이 지나면 전송 `CHAT_002`.
+- `GET /chat/rooms?status=ONGOING|ENDED&q=`는 탭별 전체 목록과 검색 무관 탭 개수, 최근 메시지·읽지 않은 수를 제공하며 페이지 커서와 카테고리는 없다. `PUT /challenges/{id}/chat/read`의 `lastReadMessageId`는 선택 사항이고 읽음 위치는 앞으로만 이동한다.
 - 에러: `CHAT_001` 참가자 아님, `CHAT_002` 종료, `CHAT_008`/`CHAT_009` 티켓(재연결로 해결).
 
 ## 인증·판정

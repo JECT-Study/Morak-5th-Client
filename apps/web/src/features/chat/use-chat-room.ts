@@ -39,6 +39,7 @@ export function useChatRoom(challengeId: number) {
   const [pending, setPending] = useState<Map<string, PendingMessage>>(() => new Map());
   const [hasOlder, setHasOlder] = useState(true);
   const [loadingOlder, setLoadingOlder] = useState(false);
+  const [initialLoaded, setInitialLoaded] = useState(false);
 
   const clientRef = useRef<Client | null>(null);
   /** 재연결 시 놓친 메시지를 불러올 기준 (가장 최근에 받은 id) */
@@ -107,6 +108,7 @@ export function useChatRoom(challengeId: number) {
         const latest = await fetchChatMessages(challengeId, { limit: PAGE_SIZE });
         addMessages(latest);
         setHasOlder(latest.length >= PAGE_SIZE);
+        setInitialLoaded(true);
         return;
       }
       let cursor = after;
@@ -256,6 +258,7 @@ export function useChatRoom(challengeId: number) {
     status,
     error,
     messages,
+    initialLoaded,
     /** 내가 보내는 중·실패한 메시지 (보낸 순서). 화면에서는 messages 아래에 그린다 */
     pending: [...pending.values()],
     send,
