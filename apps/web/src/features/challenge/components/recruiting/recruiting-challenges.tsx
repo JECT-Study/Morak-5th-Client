@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Search, X, XCircle } from "lucide-react";
+import { ChevronDown, Search, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
@@ -12,6 +12,7 @@ import { Button } from "@/shared/ui/button";
 import BottomSheet from "@/shared/ui/bottom-sheet";
 import { Chip } from "@/shared/ui/chip";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
+import { CloseIcon } from "@/shared/ui/icons";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Spinner } from "@/shared/ui/spinner";
 
@@ -101,7 +102,7 @@ export default function RecruitingChallenges() {
         title="관심분야"
         action={
           <button type="button" aria-label="닫기" onClick={() => setCategoryOpen(false)}>
-            <X aria-hidden className="size-6" />
+            <CloseIcon aria-hidden className="size-6" />
           </button>
         }
       >
