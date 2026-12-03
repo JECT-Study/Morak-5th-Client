@@ -21,10 +21,13 @@ function ChallengeChatHeader({ id }: { id: string }) {
       <AppHeader
         nested
         centered
-        title={challenge ? `${challenge.title} ${challenge.currentCount}` : "채팅"}
+        title={challenge?.title ?? "채팅"}
+        titleSuffix={
+          challenge && <span className="text-fg-secondary shrink-0">{challenge.currentCount}</span>
+        }
       />
       {challenge && (challenge.visibility === "PRIVATE" || challenge.visibility === "PUBLIC") && (
-        <p className="text-label-xs text-fg-tertiary flex items-center justify-center gap-1 pb-2">
+        <p className="text-label-xs text-fg-secondary flex items-center justify-center gap-1 pb-2">
           {challenge.visibility === "PRIVATE" ? (
             <LockKeyhole aria-hidden className="size-3" />
           ) : (
