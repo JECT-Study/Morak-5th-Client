@@ -19,7 +19,8 @@ import { todayKst } from "@/shared/lib/date";
 
 export default function ChatList() {
   const [status, setStatus] = useState<ChatRoomStatus>("ONGOING");
-  const identity = useChatIdentity();
+  // 탭바가 이미 계정을 확인 중이므로 같은 요청을 다시 시작하지 않는다.
+  const identity = useChatIdentity(false);
   const userId = !identity.isFetching && !identity.isError ? identity.data?.userId : undefined;
   const list = useChatList(userId, status);
   const error = identity.error ?? list.error;
