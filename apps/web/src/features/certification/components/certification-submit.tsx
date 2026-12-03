@@ -1,13 +1,16 @@
 "use client";
 
-import { Camera, ImageIcon, ImageOff } from "lucide-react";
+import { Camera, ImageOff } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
+import { AlertDialog } from "radix-ui";
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 
 import { useChallenge } from "@/features/challenge/use-challenge";
 import { ApiError } from "@/shared/api/client";
 import { todayKst } from "@/shared/lib/date";
+import { canGoBackInApp } from "@/shared/navigation/history";
+import BottomSheet from "@/shared/ui/bottom-sheet";
 import { Button } from "@/shared/ui/button";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -15,23 +18,6 @@ import { Spinner } from "@/shared/ui/spinner";
 
 import type { CertificationStatus } from "../types";
 import { useCertificationFeed, useSubmitCertification } from "../use-certification";
-
-/** 지금(KST)부터 오늘 24:00까지 남은 시간. 예) "3시간 12분 남음" */
-const remainingText = () => {
-  const [hour, minute] = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Seoul",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  })
-    .format(new Date())
-    .split(":")
-    .map(Number);
-  const left = 24 * 60 - (hour * 60 + minute);
-  const hours = Math.floor(left / 60);
-  const minutes = left % 60;
-  return hours > 0 ? `${hours}시간 ${minutes}분 남음` : `${minutes}분 남음`;
-};
 
 /** 내 인증 상태 라벨(위키 4.3). 판정 대기는 포인트 공개 그룹이면 "검수 중", 아니면 "보류" */
 const statusText = (status: CertificationStatus, reviewedByStaff: boolean) => {
@@ -51,12 +37,13 @@ const submitErrorMessage = (error: Error) => {
 
 /**
  * 오늘 인증 제출(위키 5.9, 피그마 "03_인증_제출" 와이어프레임).
- * 미션·마감까지 남은 시간 → 앨범·촬영 → 같은 화면에서 사진 확인(앨범에서 다시 고르기 / 다시 찍기 / 제출하기) → 확인 모달 → 제출 완료.
+ * 미션·마감 → 앨범·촬영 → 사진 확인 → 확인 모달 → 제출 완료.
  * 하루 1번이고 제출 후 수정·재제출이 없어, 이미 냈으면 상태 라벨만 보인다.
  * 자정이 지나면(누른 날짜와 오늘이 달라지면) 제출을 막는다. 서버도 같은 경우 DATE_MISMATCH로 거절한다.
  */
 export default function CertificationSubmit() {
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
   // 인증하기를 누른 날짜. 화면을 연 동안 바뀌지 않는다.
   const [certDate] = useState(todayKst);
   const challenge = useChallenge(id);
@@ -67,16 +54,19 @@ export default function CertificationSubmit() {
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
   const photoUrlRef = useRef<string | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [repickOpen, setRepickOpen] = useState(false);
   const [closed, setClosed] = useState(false);
-  const [remaining, setRemaining] = useState(remainingText);
   const albumRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
 
-  // 1분마다 남은 시간을 고치고, 자정을 넘기면 제출을 막는다.
+  // 자정을 넘기면 제출을 막는다.
   useEffect(() => {
     const timer = setInterval(() => {
-      setRemaining(remainingText());
-      if (todayKst() !== certDate) setClosed(true);
+      if (todayKst() !== certDate) {
+        setConfirming(false);
+        setRepickOpen(false);
+        setClosed(true);
+      }
     }, 30_000);
     return () => clearInterval(timer);
   }, [certDate]);
@@ -102,6 +92,10 @@ export default function CertificationSubmit() {
   const send = () => {
     setConfirming(false);
     if (!photo) return;
+    if (todayKst() !== certDate) {
+      setClosed(true);
+      return;
+    }
     submit.mutate(
       { image: photo.file, certDate },
       {
@@ -142,17 +136,14 @@ export default function CertificationSubmit() {
   return (
     <main className="flex flex-1 flex-col">
       <div className="flex flex-1 flex-col gap-5 px-4 pt-4 pb-6">
-        <header className="flex flex-col gap-1">
-          <h2 className="text-title-1 font-title text-fg-primary break-keep">{title}</h2>
-          <p className="text-body-sm font-body-normal text-fg-secondary break-keep">
-            미션: {commonMission}
-          </p>
-          {/* 아직 낼 수 있을 때만 마감까지 남은 시간을 보인다 */}
-          {!mine && !closed && (
-            <p className="text-label-md font-label-strong text-fg-brand-strong">
-              오늘 23:59까지 · {remaining}
+        <header className="border-line rounded-12 flex items-center justify-between gap-3 border p-4">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-title-0 font-title text-fg-primary break-keep">{title}</h2>
+            <p className="text-body-sm font-body-normal text-fg-secondary break-keep">
+              미션 : {commonMission}
             </p>
-          )}
+          </div>
+          {!mine && <p className="text-body-sm text-fg-secondary shrink-0">오늘 23:59까지</p>}
         </header>
 
         {mine ? (
@@ -165,19 +156,18 @@ export default function CertificationSubmit() {
           <Message title={forbidden.message || "참여 중인 챌린지에서만 인증할 수 있어요."} />
         ) : status !== "IN_PROGRESS" ? (
           <Message title="진행 중인 챌린지에서만 인증할 수 있어요." />
-        ) : closed ? (
-          <Message title="오늘 인증 시간이 지났어요" description="미제출은 실패로 기록돼요." />
         ) : (
           <>
-            <div className="bg-surface-secondary rounded-16 relative flex aspect-square w-full items-center justify-center overflow-hidden">
+            <div className="bg-surface-secondary rounded-12 relative flex aspect-[343/460] w-full items-center justify-center overflow-hidden">
               {photo ? (
                 // 고른 사진 미리보기(기기 안의 임시 주소라 최적화하지 않는다)
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={photo.url} alt="고른 인증 사진" className="size-full object-cover" />
               ) : (
-                <p className="text-body-sm font-body-normal text-fg-tertiary px-6 text-center break-keep">
-                  앨범에서 고르거나 지금 찍어서 인증해 주세요
-                </p>
+                <div className="text-fg-neutral flex flex-col items-center gap-2">
+                  <Camera aria-hidden className="size-8" />
+                  <p className="text-body-sm font-body-normal">사진을 찍어주세요.</p>
+                </div>
               )}
               {submit.isPending && (
                 <div className="bg-surface-primary/70 absolute inset-0 flex items-center justify-center">
@@ -193,8 +183,8 @@ export default function CertificationSubmit() {
               </p>
             )}
 
-            <p className="text-body-sm font-body-normal text-fg-tertiary">
-              하루 1번 제출 · 제출 후 수정·재제출 불가
+            <p className="text-label-xs font-label-normal text-fg-tertiary text-center">
+              하루 1번 제출 · 제출 후 수정 및 재제출 불가
             </p>
           </>
         )}
@@ -204,29 +194,16 @@ export default function CertificationSubmit() {
         <div className="bg-background-primary sticky bottom-0 flex flex-wrap gap-2 px-4 pt-2 pb-[calc(env(safe-area-inset-bottom)+16px)]">
           {photo ? (
             <>
-              {/* 잘못 골랐으면 앨범에서 다시 고르거나 다시 찍는다 */}
               <Button
-                variant="outline"
-                size="md"
+                variant="neutral"
                 className="flex-1"
                 disabled={submit.isPending}
-                onClick={() => albumRef.current?.click()}
+                onClick={() => setRepickOpen(true)}
               >
-                <ImageIcon aria-hidden />
-                앨범에서 다시 고르기
+                다시찍기
               </Button>
               <Button
-                variant="outline"
-                size="md"
                 className="flex-1"
-                disabled={submit.isPending}
-                onClick={() => cameraRef.current?.click()}
-              >
-                <Camera aria-hidden />
-                다시 찍기
-              </Button>
-              <Button
-                className="basis-full"
                 disabled={submit.isPending}
                 onClick={() => setConfirming(true)}
               >
@@ -235,12 +212,14 @@ export default function CertificationSubmit() {
             </>
           ) : (
             <>
-              <Button variant="subtle" className="flex-1" onClick={() => albumRef.current?.click()}>
-                <ImageIcon aria-hidden />
+              <Button
+                variant="neutral"
+                className="flex-1"
+                onClick={() => albumRef.current?.click()}
+              >
                 앨범
               </Button>
               <Button className="flex-1" onClick={() => cameraRef.current?.click()}>
-                <Camera aria-hidden />
                 촬영
               </Button>
             </>
@@ -255,6 +234,30 @@ export default function CertificationSubmit() {
         hidden
         onChange={pickPhoto}
       />
+
+      <BottomSheet open={repickOpen} onOpenChange={setRepickOpen} title="사진 다시 선택">
+        <div className="flex gap-2">
+          <Button
+            variant="neutral"
+            className="flex-1"
+            onClick={() => {
+              setRepickOpen(false);
+              albumRef.current?.click();
+            }}
+          >
+            앨범
+          </Button>
+          <Button
+            className="flex-1"
+            onClick={() => {
+              setRepickOpen(false);
+              cameraRef.current?.click();
+            }}
+          >
+            촬영
+          </Button>
+        </div>
+      </BottomSheet>
       <input
         ref={cameraRef}
         type="file"
@@ -267,12 +270,31 @@ export default function CertificationSubmit() {
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}
-        title="인증을 제출할까요?"
+        title="제출 확인"
         description="제출하면 수정하거나 다시 낼 수 없어요."
         cancelLabel="취소"
         confirmLabel="제출"
         onConfirm={send}
       />
+      <AlertDialog.Root open={closed && !mine && status === "IN_PROGRESS" && !forbidden}>
+        <AlertDialog.Portal>
+          <AlertDialog.Overlay className="fixed inset-0 z-40 bg-black/60" />
+          <AlertDialog.Content className="bg-surface-primary rounded-16 fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-32px)] max-w-[343px] -translate-x-1/2 -translate-y-1/2 flex-col gap-5 p-5 text-center outline-none">
+            <AlertDialog.Title className="text-title-2 font-title text-fg-primary">
+              {Number(certDate.slice(5, 7))}월 {Number(certDate.slice(8, 10))}일 인증은 마감되었어요
+            </AlertDialog.Title>
+            <AlertDialog.Description className="text-body-md text-fg-secondary">
+              미제출은 실패로 기록돼요.
+            </AlertDialog.Description>
+            <Button
+              fullWidth
+              onClick={() => (canGoBackInApp() ? router.back() : router.replace("/"))}
+            >
+              확인
+            </Button>
+          </AlertDialog.Content>
+        </AlertDialog.Portal>
+      </AlertDialog.Root>
     </main>
   );
 }
