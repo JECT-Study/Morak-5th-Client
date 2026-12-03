@@ -9,6 +9,8 @@ import { IconButton } from "@/shared/ui/icon-button";
 
 type AppHeaderProps = {
   title: string;
+  /** 제목 옆에 말줄임 없이 표시할 내용. */
+  titleSuffix?: ReactNode;
   /** 하위 화면이면 왼쪽에 뒤로가기 버튼을 보인다. */
   nested?: boolean;
   /**
@@ -35,6 +37,7 @@ const ACTIONS_CLASS = "flex shrink-0 items-center [&_[data-slot=icon-button]]:si
  */
 export default function AppHeader({
   title,
+  titleSuffix,
   nested = false,
   centered = false,
   onBack,
@@ -65,7 +68,10 @@ export default function AppHeader({
               </IconButton>
             )}
           </div>
-          <h1 className="text-title-1 font-title text-fg-neutral truncate text-center">{title}</h1>
+          <h1 className="text-title-1 font-title text-fg-neutral flex min-w-0 items-center justify-center gap-1">
+            <span className="truncate">{title}</span>
+            {titleSuffix}
+          </h1>
           <div className={`${ACTIONS_CLASS} justify-end`}>{suffixAction}</div>
         </div>
       </header>
