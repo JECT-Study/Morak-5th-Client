@@ -28,7 +28,7 @@ export default function TabBar() {
   const pathname = usePathname();
   const haptic = useHaptic();
   const identity = useChatIdentity();
-  const userId = !identity.isFetching && !identity.isError ? identity.data?.userId : undefined;
+  const userId = !identity.isError ? identity.data?.userId : undefined;
   const rooms = useChatList(userId, "ONGOING");
   const hasUnread =
     userId !== undefined &&
@@ -66,7 +66,7 @@ export default function TabBar() {
                   {href === "/chats" && hasUnread && (
                     <span
                       aria-hidden
-                      className="bg-surface-brand absolute top-0 right-0 size-1.5 rounded-full"
+                      className="bg-surface-brand border-surface-primary absolute top-0 right-0 size-2 rounded-full border"
                     />
                   )}
                 </span>
