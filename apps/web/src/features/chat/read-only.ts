@@ -6,7 +6,8 @@ export function chatReadOnlyReason(
   endDate: string,
   today: string,
 ): ReadOnlyReason | undefined {
-  if (status === "COMPLETED" || today > endDate) return "ended";
+  if (status === "EXPELLED") return "left";
   if (status === "EXPEL_NOTICED") return "notice";
+  if (status === "COMPLETED" || status === "EARLY_ENDED" || today > endDate) return "ended";
   return undefined;
 }

@@ -2,6 +2,32 @@ import { request } from "@/shared/api/client";
 
 import type { ChatMessage, ChatTicket } from "./type";
 
+export type ChatRoomStatus = "ONGOING" | "ENDED";
+export type ChatRoomItem = {
+  challengeId: number;
+  title: string;
+  coverImageUrl: string | null;
+  visibility: "PUBLIC" | "PRIVATE";
+  durationDays: number;
+  startDate: string;
+  endDate: string;
+  memberCount: number;
+  status: ChatRoomStatus;
+  writable: boolean;
+  unreadCount: number;
+  lastMessage: { id: number; type: "USER" | "SYSTEM"; content: string; createdAt: string } | null;
+};
+export type ChatRoomList = { ongoingCount: number; endedCount: number; rooms: ChatRoomItem[] };
+
+export const fetchChatRooms = (status: ChatRoomStatus, signal?: AbortSignal) =>
+  request<ChatRoomList>(`/api/chat/rooms?${new URLSearchParams({ status })}`, { signal });
+
+export const markChatRead = (challengeId: number, lastReadMessageId: number) =>
+  request<Record<string, never>>(`/api/challenges/${challengeId}/chat/read`, {
+    method: "PUT",
+    json: { lastReadMessageId },
+  });
+
 /** 웹소켓 연결용 1회용 티켓(30초). 연결·재연결 직전에 매번 새로 받는다. */
 export const fetchChatTicket = () => request<ChatTicket>("/api/chat/ws-ticket", { method: "POST" });
 

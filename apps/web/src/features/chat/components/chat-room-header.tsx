@@ -3,18 +3,27 @@
 import { LockKeyhole, LockKeyholeOpen } from "lucide-react";
 import { useParams } from "next/navigation";
 
-import { useChallenge } from "@/features/challenge/use-challenge";
 import AppHeader from "@/shared/layout/app-header";
+
+import { useChatChallenge, useChatRoomIdentity } from "../use-chat-list";
 
 /** 상세 응답이 없을 때는 기본 제목을 유지한다. */
 export default function ChatRoomHeader() {
   const { id } = useParams<{ id: string }>();
-  if (!/^\d+$/.test(id) || Number(id) <= 0) return <AppHeader nested centered title="채팅" />;
-  return <ChallengeChatHeader id={id} />;
+  const identity = useChatRoomIdentity();
+  if (
+    !/^\d+$/.test(id) ||
+    Number(id) <= 0 ||
+    identity.isError ||
+    !identity.verified ||
+    !identity.data
+  )
+    return <AppHeader nested centered title="채팅" />;
+  return <ChallengeChatHeader id={id} userId={identity.data.userId} />;
 }
 
-function ChallengeChatHeader({ id }: { id: string }) {
-  const { data: challenge } = useChallenge(id);
+function ChallengeChatHeader({ id, userId }: { id: string; userId: number }) {
+  const { data: challenge } = useChatChallenge(userId, id);
 
   return (
     <div className="bg-background-primary sticky top-0 z-10">
