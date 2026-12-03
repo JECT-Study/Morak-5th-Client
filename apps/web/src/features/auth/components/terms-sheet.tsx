@@ -1,12 +1,13 @@
 "use client";
 
-import { Check, X } from "lucide-react";
+import { Check } from "lucide-react";
 import { useState } from "react";
 
 import { useLogout } from "@/features/settings/use-account";
 import { cn } from "@/shared/lib/utils";
 import BottomSheet from "@/shared/ui/bottom-sheet";
 import { Button } from "@/shared/ui/button";
+import { CloseIcon } from "@/shared/ui/icons";
 
 import type { TermsAgreementsRequest } from "../types";
 import { useAgreeTerms } from "../use-agree-terms";
@@ -72,7 +73,7 @@ export default function TermsSheet() {
           onClick={logout}
           className="text-fg-neutral flex size-[34px] shrink-0 items-center justify-center"
         >
-          <X aria-hidden className="size-6" strokeWidth={1.5} />
+          <CloseIcon aria-hidden className="size-6" />
         </button>
       }
     >
