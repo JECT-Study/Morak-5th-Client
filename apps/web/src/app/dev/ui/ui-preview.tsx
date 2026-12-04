@@ -14,6 +14,7 @@ import { IconButton } from "@/shared/ui/icon-button";
 import { SegmentedControl } from "@/shared/ui/segmented-control";
 import { Separator } from "@/shared/ui/separator";
 import { Skeleton } from "@/shared/ui/skeleton";
+import { Slider } from "@/shared/ui/slider";
 import { Spinner } from "@/shared/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { TextField } from "@/shared/ui/text-field";
@@ -36,6 +37,7 @@ export default function UiPreview() {
   const [date, setDate] = useState<Date | undefined>();
   const [showCalendar, setShowCalendar] = useState(false);
   const [showDialog, setShowDialog] = useState(false);
+  const [points, setPoints] = useState(0);
   const all = terms.a && terms.b;
   const some = terms.a || terms.b;
 
@@ -47,6 +49,12 @@ export default function UiPreview() {
   return (
     <main className="bg-background-primary flex flex-col gap-8 px-4 py-6">
       <h1 className="text-title-3 font-title text-fg-primary">모락 디자인 시스템</h1>
+
+      <Section title="포인트 슬라이더">
+        <Slider label="포인트" value={points} onValueChange={setPoints} />
+      </Section>
+
+      <Separator />
 
       <Section title="Spinner · Skeleton">
         <div className="flex items-center gap-4">
