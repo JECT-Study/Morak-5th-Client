@@ -6,6 +6,7 @@ import { INTERESTS, type ProfileErrors, type ProfileForm } from "../profile";
 
 type ProfileFieldsProps = {
   form: ProfileForm;
+  nicknameLocked: boolean;
   errors: ProfileErrors;
   onChange: (patch: Partial<ProfileForm>) => void;
 };
@@ -13,7 +14,12 @@ type ProfileFieldsProps = {
 /**
  * 닉네임·한 줄 소개·관련 링크·관심 분야 입력칸. 온보딩 정보 입력과 마이페이지 정보 수정이 같이 쓴다.
  */
-export default function ProfileFields({ form, errors, onChange }: ProfileFieldsProps) {
+export default function ProfileFields({
+  form,
+  errors,
+  onChange,
+  nicknameLocked,
+}: ProfileFieldsProps) {
   const toggleInterest = (value: Interest) =>
     onChange({
       interests: form.interests.includes(value)
@@ -23,19 +29,21 @@ export default function ProfileFields({ form, errors, onChange }: ProfileFieldsP
 
   return (
     <div className="flex flex-col gap-7">
-      <TextField status={errors.nickname ? "error" : "default"} required>
+      <TextField status={errors.nickname ? "error" : "default"} required disabled={nicknameLocked}>
         <TextField.Label>닉네임</TextField.Label>
         <TextField.Input
           value={form.nickname}
           onChange={(event) => onChange({ nickname: event.target.value })}
           maxLength={12}
-          counter
+          counter={!nicknameLocked}
           autoComplete="nickname"
           placeholder="닉네임을 입력해 주세요"
         />
-        {errors.nickname && (
+        {(nicknameLocked || errors.nickname) && (
           <TextField.Footer>
-            <TextField.Helper>{errors.nickname}</TextField.Helper>
+            <TextField.Helper>
+              {nicknameLocked ? "닉네임은 수정할 수 없어요" : errors.nickname}
+            </TextField.Helper>
           </TextField.Footer>
         )}
       </TextField>

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useState } from "react";
 
+import type { MyUserInfo } from "@/features/auth/types";
 import { useMyInfo } from "@/features/auth/use-my-info";
 import AppHeader from "@/shared/layout/app-header";
 import { isApp } from "@/shared/native/bridge";
@@ -48,8 +49,12 @@ const PREV_STEP: Partial<Record<Step, Step>> = {
  * - 이용 안내는 모든 항목을 확인해야 '확인했어요'를 누를 수 있다.
  */
 export default function OnboardingFlow() {
-  const router = useRouter();
   const { data: me, isError } = useMyInfo();
+  return <OnboardingForm key={me?.userId ?? "loading"} me={me} isError={isError} />;
+}
+
+function OnboardingForm({ me, isError }: { me: MyUserInfo | undefined; isError: boolean }) {
+  const router = useRouter();
   const [step, setStep] = useState<Step>("start");
   // 마지막으로 넘어간 방향. 처음 그릴 때는 null이라 움직이지 않는다.
   const [direction, setDirection] = useState<NavDirection | null>(null);
@@ -90,6 +95,10 @@ export default function OnboardingFlow() {
 
   const goToGuide = () => {
     if (!validate()) return;
+    if (me?.nickname) {
+      moveTo("guide");
+      return;
+    }
     nicknameCheck.mutate(form.nickname.trim(), {
       onSuccess: ({ available }) => {
         if (available) moveTo("guide");
@@ -103,7 +112,10 @@ export default function OnboardingFlow() {
   const finish = () =>
     onboarding.isCompleted
       ? moveTo("done")
-      : onboarding.complete(toOnboardingRequest(form), { onSuccess: () => moveTo("done") });
+      : onboarding.complete(
+          { ...toOnboardingRequest(form), nickname: me?.nickname || form.nickname.trim() },
+          { onSuccess: () => moveTo("done") },
+        );
 
   const changeConfirm = (value: GuideValue, checked: boolean) =>
     setConfirmed((prev) =>
@@ -145,7 +157,14 @@ export default function OnboardingFlow() {
       <DirectionalTransition key={step} direction={direction}>
         <main className="flex flex-1 flex-col px-4 pt-4 pb-6">
           {step === "start" && <StartStep />}
-          {step === "profile" && <ProfileStep form={form} errors={errors} onChange={updateForm} />}
+          {step === "profile" && (
+            <ProfileStep
+              form={form}
+              errors={errors}
+              onChange={updateForm}
+              nicknameLocked={!!me?.nickname}
+            />
+          )}
           {step === "guide" && <GuideStep confirmed={confirmed} onConfirmChange={changeConfirm} />}
           {step === "done" && <DoneStep />}
         </main>
