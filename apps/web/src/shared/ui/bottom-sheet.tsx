@@ -38,16 +38,16 @@ export default function BottomSheet({
   return (
     <Drawer.Root open={open} onOpenChange={onOpenChange} dismissible={dismissible}>
       <Drawer.Portal>
-        <Drawer.Overlay className="fixed inset-0 z-40 bg-black/60" />
+        <Drawer.Overlay className="bg-surface-inverse/30 fixed inset-0 z-40" />
         <Drawer.Content
           aria-describedby={undefined}
           onCloseAutoFocus={onCloseAutoFocus}
-          className="bg-surface-primary border-line-subtle rounded-t-16 max-w-app shadow-sheet fixed inset-x-0 bottom-0 z-50 mx-auto flex w-full flex-col gap-4 border-t px-4 pt-2 pb-[calc(env(safe-area-inset-bottom)+16px)] outline-none"
+          className="bg-surface-primary border-line-subtle rounded-t-20 max-w-app shadow-sheet fixed inset-x-0 bottom-0 z-50 mx-auto flex w-full flex-col gap-4 border-t px-4 pt-2 pb-[calc(env(safe-area-inset-bottom)+16px)] outline-none"
         >
-          {/* Figma 손잡이(80×4). vaul은 시트 전체를 끌 수 있어 손잡이는 모양만 둔다. */}
+          {/* Figma 손잡이(36×4). vaul은 시트 전체를 끌 수 있어 손잡이는 모양만 둔다. */}
           <div
             aria-hidden
-            className="rounded-max bg-surface-secondary-pressed mx-auto h-1 w-20 shrink-0"
+            className="rounded-max bg-surface-secondary-pressed mx-auto h-1 w-9 shrink-0"
           />
           {action ? (
             <div className="flex items-center gap-4 pt-4">
