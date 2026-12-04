@@ -14,7 +14,7 @@ export function useProfileForm(
   const [form, setForm] = useState<ProfileForm>(initialForm);
   const [errors, setErrors] = useState<ProfileErrors>({});
 
-  // A confirmed server nickname can arrive after the rest of the form has been edited.
+  // 다른 항목을 수정한 뒤 서버 닉네임이 도착해도 해당 값만 반영한다.
   const [lastServerNickname, setLastServerNickname] = useState<string | null | undefined>(
     undefined,
   );
