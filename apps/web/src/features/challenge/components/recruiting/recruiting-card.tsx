@@ -20,10 +20,8 @@ export default function RecruitingCard({ challenge }: { challenge: ChallengeList
   const [today, setToday] = useState<Date | null>(null);
 
   useEffect(() => {
-    const update = () => setToday(new Date());
-    update();
-    const timer = window.setInterval(update, 60_000);
-    return () => window.clearInterval(timer);
+    const timer = window.setTimeout(() => setToday(new Date()), 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   return (

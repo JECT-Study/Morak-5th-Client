@@ -1,3 +1,5 @@
+import { todayKst } from "@/shared/lib/date";
+
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
 /** "2026-10-01" → "10.01 (수)" */
@@ -39,7 +41,7 @@ export const formatDDay = (remainingDays: number) =>
 
 /** 한국 날짜 기준 시작일까지 남은 일수. 지난 날짜는 D+N으로 표시한다. */
 export const formatStartDDay = (startDate: string, now: Date) => {
-  const koreaDate = new Date(now.getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const koreaDate = todayKst(now);
   const days = Math.round((Date.parse(startDate) - Date.parse(koreaDate)) / 86_400_000);
   return days < 0 ? `D+${-days}` : formatDDay(days);
 };
