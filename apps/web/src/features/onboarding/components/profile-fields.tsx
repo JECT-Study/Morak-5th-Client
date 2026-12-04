@@ -35,7 +35,7 @@ export default function ProfileFields({
           value={form.nickname}
           onChange={(event) => onChange({ nickname: event.target.value })}
           maxLength={12}
-          counter={!nicknameLocked}
+          counter
           autoComplete="nickname"
           placeholder="닉네임을 입력해 주세요"
         />

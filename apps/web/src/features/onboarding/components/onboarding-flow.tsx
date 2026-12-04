@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 
 import type { MyUserInfo } from "@/features/auth/types";
 import { useMyInfo } from "@/features/auth/use-my-info";
@@ -50,8 +50,22 @@ const PREV_STEP: Partial<Record<Step, Step>> = {
  */
 export default function OnboardingFlow() {
   const { data: me, isError } = useMyInfo();
-  return <OnboardingForm key={me?.userId ?? "loading"} me={me} isError={isError} />;
+  const hydrated = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+  const currentUser = hydrated ? me : undefined;
+  return (
+    <OnboardingForm
+      key={currentUser?.userId ?? "loading"}
+      me={currentUser}
+      isError={hydrated && isError}
+    />
+  );
 }
+
+const subscribe = () => () => {};
 
 function OnboardingForm({ me, isError }: { me: MyUserInfo | undefined; isError: boolean }) {
   const router = useRouter();
