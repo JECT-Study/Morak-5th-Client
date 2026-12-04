@@ -1,11 +1,12 @@
-import { Clock, UserRound } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 import { Badge } from "@/shared/ui/badge";
+import { ClockBoldIcon, ImagePlaceholderIcon, PersonBoldIcon } from "@/shared/ui/icons";
 
 import type { ChallengeListItem } from "../../recruiting-types";
-import { countDays, formatMonthDay } from "../../utils";
+import { countDays, formatMonthDay, formatStartDDay } from "../../utils";
 import { CATEGORY_META } from "../category-picker";
 
 /**
@@ -16,13 +17,19 @@ export default function RecruitingCard({ challenge }: { challenge: ChallengeList
   const { id, title, category, startDate, endDate, capacity, currentCount, pointAmount } =
     challenge;
   const isFull = currentCount >= capacity;
+  const [today, setToday] = useState<Date | null>(null);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setToday(new Date()), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   return (
     <Link
       href={`/challenges/${id}`}
       className="bg-surface-primary rounded-16 shadow-raised focus-visible:ring-line-focus flex gap-3.5 p-4 focus-visible:ring-2 focus-visible:outline-none"
     >
-      <div className="bg-photo rounded-12 relative size-14 shrink-0 overflow-hidden">
+      <div className="bg-surface-tertiary rounded-16 relative flex size-14 shrink-0 items-center justify-center overflow-hidden">
         {challenge.coverImageUrl ? (
           // TODO: 이미지 저장소 도메인이 정해지면 next.config의 images.remotePatterns에 등록하고 최적화를 켠다.
           <Image
@@ -33,12 +40,18 @@ export default function RecruitingCard({ challenge }: { challenge: ChallengeList
             unoptimized
             className="object-cover"
           />
-        ) : null}
+        ) : (
+          <ImagePlaceholderIcon aria-hidden className="text-icon-disabled" />
+        )}
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-center gap-1">
-          <Badge variant="neutral" size="sm">
+          <Badge
+            variant="neutral"
+            size="sm"
+            className="bg-surface-secondary text-fg-neutral font-title"
+          >
             {CATEGORY_META[category].label}
           </Badge>
           {isFull && (
@@ -47,10 +60,10 @@ export default function RecruitingCard({ challenge }: { challenge: ChallengeList
             </Badge>
           )}
         </div>
-        <h2 className="text-label-lg font-label-strong text-fg-primary truncate">{title}</h2>
-        <dl className="text-body-xs font-body-normal text-fg-tertiary flex flex-col gap-0.5">
-          <div className="flex items-center gap-1">
-            <UserRound aria-hidden className="size-3.5 shrink-0" />
+        <h2 className="text-title-0 font-title text-fg-neutral truncate">{title}</h2>
+        <dl className="text-caption font-body-normal text-fg-tertiary flex flex-col gap-1">
+          <div className="flex items-center gap-[3px]">
+            <PersonBoldIcon aria-hidden className="size-3.5 shrink-0" />
             <dt className="sr-only">인원</dt>
             <dd>
               {currentCount} / {capacity}명
@@ -62,11 +75,12 @@ export default function RecruitingCard({ challenge }: { challenge: ChallengeList
               </>
             )}
           </div>
-          <div className="flex items-center gap-1">
-            <Clock aria-hidden className="size-3.5 shrink-0" />
+          <div className="flex items-center gap-[3px]">
+            <ClockBoldIcon aria-hidden className="size-3.5 shrink-0" />
             <dt className="sr-only">시작일과 기간</dt>
             <dd className="truncate">
               {formatMonthDay(startDate)} 시작 · {countDays(startDate, endDate)}일 기간
+              {today && ` · ${formatStartDDay(startDate, today)}`}
             </dd>
           </div>
         </dl>
