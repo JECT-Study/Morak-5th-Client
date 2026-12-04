@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 
+import type { MyUserInfo } from "@/features/auth/types";
 import { useMyInfo } from "@/features/auth/use-my-info";
 import AppHeader from "@/shared/layout/app-header";
 import { isApp } from "@/shared/native/bridge";
@@ -10,6 +11,7 @@ import { registerPushToken } from "@/shared/native/register-push-token";
 import { Button } from "@/shared/ui/button";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { DirectionalTransition, type NavDirection } from "@/shared/ui/directional-transition";
+import { Skeleton } from "@/shared/ui/skeleton";
 
 import { toOnboardingRequest } from "../profile";
 import { useOnboardingGuard } from "../use-onboarding-guard";
@@ -48,8 +50,43 @@ const PREV_STEP: Partial<Record<Step, Step>> = {
  * - 이용 안내는 모든 항목을 확인해야 '확인했어요'를 누를 수 있다.
  */
 export default function OnboardingFlow() {
+  const { data: me, isError, refetch, isRefetching } = useMyInfo();
+  const hydrated = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+  const currentUser = hydrated ? me : undefined;
+  if (!currentUser) {
+    return (
+      <div className="bg-background-primary flex flex-1 flex-col">
+        <AppHeader centered title="모락 시작하기" />
+        <main className="flex flex-1 flex-col items-center justify-center gap-4 p-4">
+          {hydrated && isError ? (
+            <>
+              <p role="alert" className="text-body-md font-body-normal text-fg-tertiary">
+                정보를 불러오지 못했어요.
+              </p>
+              <Button variant="outline" size="md" onClick={() => refetch()} disabled={isRefetching}>
+                다시 시도
+              </Button>
+            </>
+          ) : (
+            <div aria-busy="true" aria-label="정보를 불러오는 중" className="w-full">
+              <Skeleton className="rounded-12 h-20" />
+            </div>
+          )}
+        </main>
+      </div>
+    );
+  }
+  return <OnboardingForm key={currentUser.userId} me={currentUser} />;
+}
+
+const subscribe = () => () => {};
+
+function OnboardingForm({ me }: { me: MyUserInfo }) {
   const router = useRouter();
-  const { data: me, isError } = useMyInfo();
   const [step, setStep] = useState<Step>("start");
   // 마지막으로 넘어간 방향. 처음 그릴 때는 null이라 움직이지 않는다.
   const [direction, setDirection] = useState<NavDirection | null>(null);
@@ -73,7 +110,7 @@ export default function OnboardingFlow() {
   // 그 사이에 가드가 "이미 온보딩함"으로 보고 홈으로 보내지 않도록, 저장 중·저장 후에는 검사하지 않는다.
   useOnboardingGuard({
     me,
-    isError,
+    isError: false,
     enabled: step !== "done" && !onboarding.isPending && !onboarding.isCompleted,
   });
 
@@ -90,6 +127,11 @@ export default function OnboardingFlow() {
 
   const goToGuide = () => {
     if (!validate()) return;
+    // 서버에 이미 등록된 닉네임은 중복 확인만 생략한다. 다른 필드는 위에서 모두 검사한다.
+    if (me?.nickname) {
+      moveTo("guide");
+      return;
+    }
     nicknameCheck.mutate(form.nickname.trim(), {
       onSuccess: ({ available }) => {
         if (available) moveTo("guide");
@@ -103,7 +145,10 @@ export default function OnboardingFlow() {
   const finish = () =>
     onboarding.isCompleted
       ? moveTo("done")
-      : onboarding.complete(toOnboardingRequest(form), { onSuccess: () => moveTo("done") });
+      : onboarding.complete(
+          { ...toOnboardingRequest(form), nickname: me?.nickname || form.nickname.trim() },
+          { onSuccess: () => moveTo("done") },
+        );
 
   const changeConfirm = (value: GuideValue, checked: boolean) =>
     setConfirmed((prev) =>
@@ -145,7 +190,14 @@ export default function OnboardingFlow() {
       <DirectionalTransition key={step} direction={direction}>
         <main className="flex flex-1 flex-col px-4 pt-4 pb-6">
           {step === "start" && <StartStep />}
-          {step === "profile" && <ProfileStep form={form} errors={errors} onChange={updateForm} />}
+          {step === "profile" && (
+            <ProfileStep
+              form={form}
+              errors={errors}
+              onChange={updateForm}
+              nicknameLocked={!!me?.nickname}
+            />
+          )}
           {step === "guide" && <GuideStep confirmed={confirmed} onConfirmChange={changeConfirm} />}
           {step === "done" && <DoneStep />}
         </main>

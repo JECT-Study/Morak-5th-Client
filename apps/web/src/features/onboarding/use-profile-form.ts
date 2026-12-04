@@ -14,10 +14,12 @@ export function useProfileForm(
   const [form, setForm] = useState<ProfileForm>(initialForm);
   const [errors, setErrors] = useState<ProfileErrors>({});
 
-  // 내 정보가 늦게 도착해도 한 번만 채운다(렌더 중 상태 조정 패턴).
-  const [prefilled, setPrefilled] = useState(false);
-  if (prefillNickname !== undefined && !prefilled) {
-    setPrefilled(true);
+  // 다른 항목을 수정한 뒤 서버 닉네임이 도착해도 해당 값만 반영한다.
+  const [lastServerNickname, setLastServerNickname] = useState<string | null | undefined>(
+    undefined,
+  );
+  if (prefillNickname !== lastServerNickname) {
+    setLastServerNickname(prefillNickname);
     if (prefillNickname) setForm((prev) => ({ ...prev, nickname: prefillNickname }));
   }
 
