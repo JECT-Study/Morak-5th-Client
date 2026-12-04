@@ -2,7 +2,7 @@
 
 import { ImageIcon, LockKeyhole, LockKeyholeOpen } from "lucide-react";
 import { AlertDialog } from "radix-ui";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 
 import AppHeader from "@/shared/layout/app-header";
@@ -34,6 +34,7 @@ function ChallengeChatHeader({ id, userId }: { id: string; userId: number }) {
   const { data: challenge } = useChatChallenge(userId, id);
   const [today, setToday] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  const exitButtonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const update = () => setToday(todayKst());
     update();
@@ -54,7 +55,12 @@ function ChallengeChatHeader({ id, userId }: { id: string; userId: number }) {
         title={challenge?.title ?? "채팅"}
         suffixAction={
           canShowExit && (
-            <IconButton aria-label="채팅방 나가기" size="lg" onClick={() => setOpen(true)}>
+            <IconButton
+              ref={exitButtonRef}
+              aria-label="채팅방 나가기"
+              size="lg"
+              onClick={() => setOpen(true)}
+            >
               <LogoutIcon aria-hidden />
             </IconButton>
           )
@@ -66,7 +72,13 @@ function ChallengeChatHeader({ id, userId }: { id: string; userId: number }) {
       <AlertDialog.Root open={open && canShowExit} onOpenChange={setOpen}>
         <AlertDialog.Portal>
           <AlertDialog.Overlay className="bg-surface-inverse/60 fixed inset-0 z-40" />
-          <AlertDialog.Content className="bg-surface-primary rounded-16 fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-32px)] max-w-[320px] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-4 p-4 text-center outline-none">
+          <AlertDialog.Content
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              exitButtonRef.current?.focus();
+            }}
+            className="bg-surface-primary rounded-16 fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-32px)] max-w-[320px] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-4 p-4 text-center outline-none"
+          >
             <div
               aria-hidden
               className="bg-surface-secondary text-fg-tertiary rounded-16 flex size-20 items-center justify-center"
