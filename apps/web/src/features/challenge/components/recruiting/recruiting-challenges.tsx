@@ -16,11 +16,12 @@ import { CloseIcon } from "@/shared/ui/icons";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Spinner } from "@/shared/ui/spinner";
 
-import { CHALLENGE_CATEGORIES } from "../../create-schema";
 import type { RecruitingFilter } from "../../recruiting-types";
 import { useRecruitingChallenges } from "../../use-recruiting-challenges";
 import { CATEGORY_META } from "../category-picker";
 import RecruitingCard from "./recruiting-card";
+
+const FILTER_CATEGORIES = ["STUDY", "EXERCISE", "CAREER", "LIFESTYLE", "READING"] as const;
 
 /**
  * 모집중 탭(위키 5.2): 검색창 + 카테고리 칩 + 모집 중인 공개 챌린지 목록.
@@ -31,23 +32,46 @@ export default function RecruitingChallenges() {
   const [filter, setFilter] = useState<RecruitingFilter>({});
   const [keywordInput, setKeywordInput] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [overlayTop, setOverlayTop] = useState(0);
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [draftCategory, setDraftCategory] = useState<RecruitingFilter["category"]>();
+
+  useEffect(() => {
+    if (!searchFocused) return;
+    const update = () => setOverlayTop(formRef.current?.getBoundingClientRect().bottom ?? 0);
+    update();
+    window.addEventListener("resize", update);
+    window.addEventListener("scroll", update, true);
+    window.visualViewport?.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", update, true);
+      window.visualViewport?.removeEventListener("resize", update);
+    };
+  }, [searchFocused]);
 
   const submitKeyword = (event: FormEvent) => {
     event.preventDefault();
     const keyword = keywordInput.trim();
+    searchRef.current?.blur();
     setFilter((prev) => ({ ...prev, keyword: keyword || undefined }));
   };
 
   return (
     <main className="flex flex-1 flex-col">
-      <div className="bg-background-primary flex flex-col gap-3 px-4 pt-2 pb-3">
-        <form role="search" onSubmit={submitKeyword} className="relative flex">
+      <div className="bg-background-primary flex flex-col px-4">
+        <form
+          ref={formRef}
+          role="search"
+          onSubmit={submitKeyword}
+          className="relative z-30 flex py-2"
+        >
           <button
             type="submit"
             aria-label="검색"
-            className="text-fg-tertiary absolute top-0 left-0 z-10 flex size-12 items-center justify-center"
+            className="text-fg-tertiary absolute top-2 left-0 z-10 flex size-11 items-center justify-center"
           >
             <Search aria-hidden className="size-5" />
           </button>
@@ -55,27 +79,42 @@ export default function RecruitingChallenges() {
             ref={searchRef}
             type="text"
             value={keywordInput}
+            onFocus={() => {
+              setOverlayTop(formRef.current?.getBoundingClientRect().bottom ?? 0);
+              setSearchFocused(true);
+            }}
+            onBlur={() => setSearchFocused(false)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") event.currentTarget.blur();
+              if (event.key === "Enter" && event.nativeEvent.isComposing) event.preventDefault();
+            }}
             onChange={(event) => setKeywordInput(event.target.value)}
             placeholder="챌린지 검색 (예: 기상,토익)"
             aria-label="챌린지 검색"
             enterKeyHint="search"
-            className="bg-surface-secondary rounded-12 text-body-md font-body-normal text-fg-primary placeholder:text-fg-quaternary focus-visible:ring-line-focus h-12 w-full pr-12 pl-10 outline-none focus-visible:ring-2"
+            className="bg-surface-secondary rounded-12 text-body-md font-body-normal text-fg-primary placeholder:text-fg-disabled focus-visible:ring-line-focus h-11 w-full pr-11 pl-10 outline-none focus-visible:ring-2"
           />
           {keywordInput && (
             <button
               type="button"
               aria-label="검색어 지우기"
               onClick={() => setKeywordInput("")}
-              className="text-fg-tertiary absolute top-0 right-0 flex size-12 items-center justify-center"
+              className="text-fg-tertiary absolute top-2 right-0 flex size-11 items-center justify-center"
             >
               <XCircle aria-hidden className="size-5" />
             </button>
           )}
         </form>
 
-        <div className="flex gap-2" aria-label="필터">
+        <div
+          className="border-line-subtle flex gap-2 border-b pt-1 pb-2"
+          aria-label="필터"
+          inert={searchFocused}
+        >
           <Chip
             selected={Boolean(filter.category)}
+            variant="outlinedSolidBrand"
+            className="font-title aria-pressed:font-title h-[34px] rounded-full"
             onClick={() => {
               setDraftCategory(filter.category);
               setCategoryOpen(true);
@@ -86,7 +125,21 @@ export default function RecruitingChallenges() {
         </div>
       </div>
 
-      <div className="bg-background-secondary flex flex-1 flex-col gap-3 pt-3 pb-6">
+      {searchFocused && (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="검색 입력 닫기"
+          onPointerDown={(event) => event.preventDefault()}
+          onClick={() => searchRef.current?.blur()}
+          className="bg-surface-inverse/30 fixed inset-x-0 bottom-0 z-20"
+          style={{ top: overlayTop }}
+        />
+      )}
+      <div
+        className="bg-background-secondary flex flex-1 flex-col gap-3 pt-3 pb-6"
+        inert={searchFocused}
+      >
         <RecruitingList
           filter={filter}
           onSearchAgain={() => {
@@ -106,32 +159,20 @@ export default function RecruitingChallenges() {
           </button>
         }
       >
-        <div role="radiogroup" aria-label="관심분야" className="flex flex-col">
-          {CHALLENGE_CATEGORIES.map((category) => (
-            <label
+        <div role="group" aria-label="관심분야" className="flex flex-col">
+          {FILTER_CATEGORIES.map((category) => (
+            <button
               key={category}
-              className="text-body-md text-fg-primary has-checked:text-fg-brand has-checked:font-label-strong has-focus-visible:ring-line-focus flex h-12 items-center has-focus-visible:ring-2"
+              type="button"
+              aria-pressed={draftCategory === category}
+              onClick={() =>
+                setDraftCategory((previous) => (previous === category ? undefined : category))
+              }
+              className="text-body-lg text-fg-neutral aria-pressed:text-fg-brand aria-pressed:font-title focus-visible:ring-line-focus flex h-12 items-center px-4 text-left focus-visible:ring-2"
             >
-              <input
-                type="radio"
-                name="category"
-                checked={draftCategory === category}
-                onChange={() => setDraftCategory(category)}
-                className="sr-only"
-              />
               {CATEGORY_META[category].label}
-            </label>
+            </button>
           ))}
-          <label className="text-body-md text-fg-primary has-checked:text-fg-brand has-checked:font-label-strong has-focus-visible:ring-line-focus flex h-12 items-center has-focus-visible:ring-2">
-            <input
-              type="radio"
-              name="category"
-              checked={!draftCategory}
-              onChange={() => setDraftCategory(undefined)}
-              className="sr-only"
-            />
-            전체
-          </label>
         </div>
         <Button
           fullWidth
@@ -190,7 +231,7 @@ function RecruitingList({
       <ul
         aria-busy="true"
         aria-label="챌린지 목록을 불러오는 중"
-        className="flex flex-col gap-2 px-4"
+        className="flex flex-col gap-4 px-4"
       >
         {[0, 1, 2].map((key) => (
           <li key={key}>
@@ -260,7 +301,7 @@ function RecruitingList({
 
   return (
     <>
-      <ul className="flex flex-col gap-2 px-4">
+      <ul className="flex flex-col gap-4 px-4">
         {challenges.map((challenge) => (
           <li key={challenge.id}>
             <RecruitingCard challenge={challenge} />
