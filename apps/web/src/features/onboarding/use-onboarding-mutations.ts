@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { checkNickname, completeOnboarding } from "@/features/auth/onboarding-api";
 import { ApiError } from "@/shared/api/client";
 
+import { reserveSignupPointNotice } from "./signup-point-notice";
+
 export const NICKNAME_TAKEN = "이미 사용 중인 닉네임이에요.";
 
 /** 닉네임 사용 가능 여부 확인. 결과({ available })는 mutate 옵션의 onSuccess에서 받는다. */
@@ -26,7 +28,10 @@ export function useCompleteOnboarding({ onNicknameTaken }: CompleteOnboardingOpt
 
   const mutation = useMutation({
     mutationFn: completeOnboarding,
-    onSuccess: (updated) => queryClient.setQueryData(["users", "me"], updated),
+    onSuccess: (updated) => {
+      if (updated.onboarded) reserveSignupPointNotice(updated.userId);
+      queryClient.setQueryData(["users", "me"], updated);
+    },
     onError: (error) => {
       const code = error instanceof ApiError ? error.code : null;
       if (code === "USER_004") onNicknameTaken();
