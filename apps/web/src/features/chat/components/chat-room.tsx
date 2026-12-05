@@ -27,6 +27,7 @@ import { chatRoomsKey, useChatChallenge, useChatRoomIdentity } from "../use-chat
 import type { ChatMessage, ChatReply } from "../type";
 import { CONNECTION_FAILED, useChatRoom } from "../use-chat-room";
 import { ChatInput, ChatReadOnlyNotice, type ReadOnlyReason } from "./chat-input";
+import ChatRoomHeader from "./chat-room-header";
 import {
   DateDivider,
   IncomingMessage,
@@ -42,22 +43,31 @@ export default function ChatRoomScreen({ readOnly }: { readOnly?: ReadOnlyReason
   const [marked] = useState(() => new Map<string, number>());
   const challengeId = Number(id);
   if (!Number.isInteger(challengeId) || challengeId <= 0) {
-    return <p className="text-body-sm text-fg-tertiary p-4">잘못된 챌린지 번호예요.</p>;
-  }
-  if (identity.isError) {
-    return identity.error instanceof ApiError && identity.error.status === 401 ? (
-      <LoginPrompt message="로그인하고 팀 채팅을 확인해 보세요." />
-    ) : (
-      <div className="flex flex-col items-center gap-4 px-4 py-16">
-        <p className="text-body-md text-fg-tertiary">계정을 확인하지 못했어요.</p>
-        <Button variant="outline" size="md" onClick={() => void identity.refetch()}>
-          다시 시도
-        </Button>
-      </div>
+    return (
+      <>
+        <ChatRoomHeader />
+        <p className="text-body-sm text-fg-tertiary p-4">잘못된 챌린지 번호예요.</p>
+      </>
     );
   }
-  if (!identity.verified || !identity.data)
-    return <Spinner size={48} label="채팅방을 불러오는 중" />;
+  if (identity.isError) {
+    return (
+      <>
+        <ChatRoomHeader />
+        {identity.error instanceof ApiError && identity.error.status === 401 ? (
+          <LoginPrompt message="로그인하고 팀 채팅을 확인해 보세요." />
+        ) : (
+          <div className="flex flex-col items-center gap-4 px-4 py-16">
+            <p className="text-body-md text-fg-tertiary">계정을 확인하지 못했어요.</p>
+            <Button variant="outline" size="md" onClick={() => void identity.refetch()}>
+              다시 시도
+            </Button>
+          </div>
+        )}
+      </>
+    );
+  }
+  if (!identity.verified || !identity.data) return <ChatRoomLoading />;
   return (
     <ChatRoom
       key={`${challengeId}:${identity.data.userId}`}
@@ -66,6 +76,15 @@ export default function ChatRoomScreen({ readOnly }: { readOnly?: ReadOnlyReason
       marked={marked}
       readOnly={readOnly}
     />
+  );
+}
+
+/** 채팅방 첫 화면에 필요한 데이터를 기다리는 동안 화면 가운데에 스피너만 보인다. */
+function ChatRoomLoading() {
+  return (
+    <div className="flex flex-1 items-center justify-center">
+      <Spinner size={48} label="채팅방을 불러오는 중" />
+    </div>
   );
 }
 
@@ -155,13 +174,23 @@ function ChatRoom({
     history.open(reply);
   };
 
+  // 첫 화면: 챌린지 정보와 소켓 연결·첫 메시지 조회가 끝날 때까지(실패 포함) 스피너만 보이고,
+  // 한 번 그린 뒤에는 재조회·재연결 중에도 화면을 유지한다.
+  const socketSettled =
+    room.status === "error" ||
+    room.status === "disconnected" ||
+    (room.status === "connected" && room.initialSettled);
+  const [ready, setReady] = useState(false);
+  if (!ready && socketSettled && !challenge.isPending) setReady(true);
+
   // 새 메시지가 아래에 붙을 때만 맨 아래로 내린다(이전 메시지를 불러올 때는 그대로).
   // 보내기에 실패하면 아래에 "재 전송" 버튼이 생겨 높이가 늘어나므로 그때도 내린다.
+  // 첫 화면을 그린 직후에도 내린다.
   const lastId = room.messages.at(-1)?.id;
   const failedCount = room.pending.filter((item) => item.status === "failed").length;
   useEffect(() => {
     if (!history.storyRef.current) scrollToBottom();
-  }, [lastId, room.pending.length, failedCount, history.storyRef]);
+  }, [ready, lastId, room.pending.length, failedCount, history.storyRef]);
 
   // 내가 보내면 바로 맨 아래로 내린다. 그려진 다음에 내려야 새 말풍선까지 보인다.
   const send = (text: string) => {
@@ -176,13 +205,16 @@ function ChatRoom({
     return sent;
   };
 
+  if (!ready) return <ChatRoomLoading />;
+
   const noMessages = room.messages.length === 0 && room.pending.length === 0;
   const empty = noMessages && room.status === "connected";
-  // 처음 들어와 연결·첫 메시지를 기다리는 동안은 빈 화면 대신 스피너를 보인다.
+  // 다시 연결하는 중 메시지가 없으면 빈 화면 대신 스피너를 보인다.
   const connecting = noMessages && room.status === "connecting";
 
   return (
     <div className="bg-background-primary flex flex-1 flex-col">
+      <ChatRoomHeader challenge={challenge.data} />
       <ConnectionNotice status={room.status} error={room.error} onReconnect={room.reconnect} />
       {challenge.isError && room.status === "connected" && (
         <p role="alert" className="text-body-sm text-fg-tertiary px-4 py-2">

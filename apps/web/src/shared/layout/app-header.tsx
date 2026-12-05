@@ -11,6 +11,11 @@ type AppHeaderProps = {
   title: string;
   /** 제목 옆에 말줄임 없이 표시할 내용. */
   titleSuffix?: ReactNode;
+  /**
+   * 제목 아래 보조 줄(예: 채팅방 공개 여부). 가운데 제목 헤더에서만 쓰며,
+   * 있으면 Figma Type=Chating처럼 위아래 8·좌우 4 여백을 둬 헤더가 65px(선 포함)이 된다.
+   */
+  subtitle?: ReactNode;
   /** 하위 화면이면 왼쪽에 뒤로가기 버튼을 보인다. */
   nested?: boolean;
   /**
@@ -38,6 +43,7 @@ const ACTIONS_CLASS = "flex shrink-0 items-center [&_[data-slot=icon-button]]:si
 export default function AppHeader({
   title,
   titleSuffix,
+  subtitle,
   nested = false,
   centered = false,
   onBack,
@@ -60,7 +66,9 @@ export default function AppHeader({
       <header
         className={`sticky top-0 z-10 bg-inherit pt-[var(--safe-area-top)] ${nested ? "border-line-subtle border-b" : ""}`}
       >
-        <div className="grid h-12 grid-cols-[3rem_minmax(0,1fr)_3rem] items-center">
+        <div
+          className={`grid h-12 grid-cols-[3rem_minmax(0,1fr)_3rem] items-center ${subtitle ? "box-content px-1 py-2" : ""}`}
+        >
           <div className="flex items-center">
             {nested && (
               <IconButton aria-label="뒤로 가기" size="lg" onClick={handleBack}>
@@ -68,10 +76,13 @@ export default function AppHeader({
               </IconButton>
             )}
           </div>
-          <h1 className="text-title-1 font-title text-fg-neutral flex min-w-0 items-center justify-center gap-1">
-            <span className="truncate">{title}</span>
-            {titleSuffix}
-          </h1>
+          <div className="flex min-w-0 flex-col items-center gap-1">
+            <h1 className="text-title-1 font-title text-fg-neutral flex w-full min-w-0 items-center justify-center gap-1">
+              <span className="truncate">{title}</span>
+              {titleSuffix}
+            </h1>
+            {subtitle}
+          </div>
           <div className={`${ACTIONS_CLASS} justify-end`}>{suffixAction}</div>
         </div>
       </header>

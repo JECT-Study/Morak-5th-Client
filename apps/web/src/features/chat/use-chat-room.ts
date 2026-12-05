@@ -40,6 +40,8 @@ export function useChatRoom(challengeId: number) {
   const [hasOlder, setHasOlder] = useState(true);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [initialLoaded, setInitialLoaded] = useState(false);
+  /** 첫 메시지 조회가 끝났는지(실패 포함). 화면이 첫 로딩 스피너를 거둘 때 쓴다 */
+  const [initialSettled, setInitialSettled] = useState(false);
 
   const clientRef = useRef<Client | null>(null);
   /** 재연결 시 놓친 메시지를 불러올 기준 (가장 최근에 받은 id) */
@@ -108,10 +110,14 @@ export function useChatRoom(challengeId: number) {
     const catchUp = async () => {
       const after = lastIdRef.current;
       if (after === null) {
-        const latest = await fetchChatMessages(challengeId, { limit: PAGE_SIZE });
-        addMessages(latest);
-        setHasOlder(latest.length >= PAGE_SIZE);
-        setInitialLoaded(true);
+        try {
+          const latest = await fetchChatMessages(challengeId, { limit: PAGE_SIZE });
+          addMessages(latest);
+          setHasOlder(latest.length >= PAGE_SIZE);
+          setInitialLoaded(true);
+        } finally {
+          setInitialSettled(true);
+        }
         return;
       }
       let cursor = after;
@@ -267,6 +273,7 @@ export function useChatRoom(challengeId: number) {
     error,
     messages,
     initialLoaded,
+    initialSettled,
     /** 내가 보내는 중·실패한 메시지 (보낸 순서). 화면에서는 messages 아래에 그린다 */
     pending: [...pending.values()],
     send,

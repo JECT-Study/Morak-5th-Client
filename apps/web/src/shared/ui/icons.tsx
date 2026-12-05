@@ -70,3 +70,47 @@ export function ImagePlaceholderIcon(props: IconProps) {
     </svg>
   );
 }
+
+/** Figma icon/lock(vuesax linear, 열쇠구멍 없음) 14px. 색은 currentColor로 받는다. */
+export function LockIcon(props: IconProps) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" {...props}>
+      <path
+        d="M3.5 5.83329V4.66663C3.5 2.73579 4.08333 1.16663 7 1.16663C9.91667 1.16663 10.5 2.73579 10.5 4.66663V5.83329"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9.9165 12.8334H4.08317C1.74984 12.8334 1.1665 12.25 1.1665 9.91671V8.75004C1.1665 6.41671 1.74984 5.83337 4.08317 5.83337H9.9165C12.2498 5.83337 12.8332 6.41671 12.8332 8.75004V9.91671C12.8332 12.25 12.2498 12.8334 9.9165 12.8334Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** Figma icon/unlock(vuesax linear, 고리 오른쪽이 열린 자물쇠) 14px. 색은 currentColor로 받는다. */
+export function UnlockIcon(props: IconProps) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" {...props}>
+      <path
+        d="M9.9165 12.8334H4.08317C1.74984 12.8334 1.1665 12.25 1.1665 9.91671V8.75004C1.1665 6.41671 1.74984 5.83337 4.08317 5.83337H9.9165C12.2498 5.83337 12.8332 6.41671 12.8332 8.75004V9.91671C12.8332 12.25 12.2498 12.8334 9.9165 12.8334Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M3.5 5.83329V4.66663C3.5 2.73579 4.08333 1.16663 7 1.16663C9.625 1.16663 10.5 2.33329 10.5 4.08329"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
