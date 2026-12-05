@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import { Fragment, type ComponentProps } from "react";
 
+import { Avatar } from "@/shared/ui/avatar";
 import { Badge } from "@/shared/ui/badge";
 import { Separator } from "@/shared/ui/separator";
 
@@ -61,12 +62,7 @@ function MemberRow({ nickname, role, isMe }: ChallengeMember) {
   return (
     <li className="flex items-center gap-8 py-3">
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        <span
-          aria-hidden
-          className="text-label-lg font-label-normal bg-surface-tertiary text-icon-sub flex size-8 shrink-0 items-center justify-center rounded-full"
-        >
-          {nickname.charAt(0)}
-        </span>
+        <Avatar className="size-8" />
         <div className="flex min-w-0 items-center gap-2">
           <span className="text-label-lg font-label-normal text-fg-primary truncate">
             {nickname}

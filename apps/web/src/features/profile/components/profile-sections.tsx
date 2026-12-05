@@ -1,8 +1,10 @@
 "use client";
 
-import { Info, Link as LinkIcon, UserRound } from "lucide-react";
+import { Info, Link as LinkIcon } from "lucide-react";
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
+
+import { Avatar } from "@/shared/ui/avatar";
 
 import { INTERESTS } from "@/features/onboarding/profile";
 
@@ -17,16 +19,7 @@ const INTEREST_LABEL = Object.fromEntries(INTERESTS.map(({ value, label }) => [v
 
 /** 동그란 프로필 사진(64px). 사진이 없으면 기본 프로필 그림을 보인다. */
 export function ProfileAvatar({ imageUrl }: { imageUrl: string | null }) {
-  return (
-    <span className="bg-surface-tertiary text-fg-quaternary relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full">
-      {imageUrl ? (
-        // TODO: 이미지 저장소 도메인이 정해지면 next.config의 images.remotePatterns에 등록하고 최적화를 켠다.
-        <Image src={imageUrl} alt="" fill sizes="64px" unoptimized className="object-cover" />
-      ) : (
-        <UserRound aria-hidden className="size-8" />
-      )}
-    </span>
-  );
+  return <Avatar imageUrl={imageUrl} className="size-16" />;
 }
 
 /**

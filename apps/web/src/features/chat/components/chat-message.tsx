@@ -1,10 +1,10 @@
 import { CircleAlert, Repeat, TriangleAlert } from "lucide-react";
-import Image from "next/image";
 
+import { Avatar } from "@/shared/ui/avatar";
 import { Badge } from "@/shared/ui/badge";
 
 import { formatChatDate, formatChatTime, roleLabel } from "../format";
-import type { ChatMessage, ChatReply, ChatSender, PendingMessage } from "../type";
+import type { ChatMessage, ChatReply, PendingMessage } from "../type";
 
 /** 날짜 구분선(Figma "2026년 00월 00일") */
 export function DateDivider({ createdAt }: { createdAt: string }) {
@@ -23,29 +23,6 @@ function MessageTime({ createdAt }: { createdAt: string }) {
     >
       {formatChatTime(createdAt)}
     </time>
-  );
-}
-
-/** 프로필 사진. 없으면 기본 모락이(Figma Profile_img) */
-function Avatar({ sender }: { sender: ChatSender | null }) {
-  return (
-    <span
-      aria-hidden
-      className="bg-surface-selected rounded-12 relative size-12 shrink-0 overflow-hidden"
-    >
-      {sender?.profileImageUrl ? (
-        // TODO: 이미지 저장소 도메인이 정해지면 next.config의 images.remotePatterns에 등록하고 최적화를 켠다.
-        <Image src={sender.profileImageUrl} alt="" fill unoptimized className="object-cover" />
-      ) : (
-        <Image
-          src="/images/default-avatar.svg"
-          alt=""
-          width={39}
-          height={45}
-          className="absolute top-[5px] left-[4.5px]"
-        />
-      )}
-    </span>
   );
 }
 
@@ -97,9 +74,9 @@ export function IncomingMessage({
     // 이어 보낸 메시지는 목록 간격(24px)을 줄여 8px만 띄운다.
     <li className={`flex items-start gap-3 ${continued ? "-mt-4" : ""}`}>
       {continued ? (
-        <span aria-hidden className="w-12 shrink-0" />
+        <span aria-hidden className="w-9 shrink-0" />
       ) : (
-        <Avatar sender={message.sender} />
+        <Avatar imageUrl={message.sender?.profileImageUrl} className="size-9" variant="chat" />
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         {!continued && (
