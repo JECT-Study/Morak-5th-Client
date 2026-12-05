@@ -88,7 +88,9 @@ export default function ChallengeResult() {
   return (
     <main className="flex flex-1 flex-col">
       <div className="flex flex-1 flex-col px-4 pt-4 pb-6">
-        <div className="bg-surface-primary rounded-8 flex flex-col p-5">
+        <div
+          className={`bg-surface-primary rounded-8 flex flex-col p-5 ${kind === "expelled" ? "[&>section:not(:first-of-type)]:mt-2 [&>section:not(:first-of-type)]:pt-2" : "[&>section:not(:first-of-type)]:mt-3"}`}
+        >
           {kind === "completed" && (
             <CompletedResult
               title={title}
@@ -161,7 +163,7 @@ function EarlyEndedResult({ title, mine }: { title: string; mine: MyResult }) {
         <p className="text-body-sm font-body-normal text-fg-secondary">
           {formatCount(mine.totalCount)} 중 {formatCount(mine.approvedCount)} 성공
         </p>
-        <p className="text-body-2xs font-body-normal text-fg-tertiary">
+        <p className="text-body-2xs font-body-normal text-fg-secondary">
           종료 전날까지의 개인 인증 실적을 기준으로 계산해요.
         </p>
       </RateBlock>
@@ -207,11 +209,13 @@ function ExpelledResult({
       <MyCertificationSection mine={mine} />
       {/* 퇴장자는 반환 0, 전액 차감이다(위키 5.12). 포인트를 건 챌린지에서만 보인다. */}
       {pointAmount > 0 && (
-        <Section title="참여 포인트 처리">
-          <div className="text-body-2xs text-fg-tertiary text-right">포인트</div>
-          <dl className="flex flex-col gap-3">
-            <InfoRow label="걸어 둔 포인트" value={formatPoint(pointAmount)} />
-            <div className="border-line flex items-center justify-between border-t border-dashed pt-3">
+        <Section title="참여 포인트 처리" columnTitle="포인트">
+          <dl className="flex flex-col gap-2">
+            <div className="text-body-sm font-body-normal text-fg-secondary flex items-center justify-between">
+              <dt>걸어 둔 포인트</dt>
+              <dd className="w-[55px] text-center">{formatPoint(pointAmount)}</dd>
+            </div>
+            <div className="border-line flex items-center justify-between border-t border-dashed pt-2">
               <dt className="text-body-lg font-body-strong text-fg-neutral">전액 차감</dt>
               <dd className="text-title-0 font-title text-danger w-[55px] text-center">
                 {formatPoint(pointAmount)}
@@ -224,7 +228,9 @@ function ExpelledResult({
         </Section>
       )}
       <Section title="프로필과 기록">
-        <InfoRow label="중도 실패 챌린지 횟수" value="+1회" danger />
+        <dl>
+          <InfoRow label="중도 실패 챌린지 횟수" value="+1회" danger />
+        </dl>
         <Notes
           allSmall
           items={[
@@ -268,7 +274,7 @@ function ResultHeading({
 function MyCertificationSection({ mine }: { mine: MyResult }) {
   return (
     <Section title="내 인증 기록">
-      <dl className="flex flex-col gap-2">
+      <dl className="flex flex-col gap-1">
         <InfoRow label="승인된 인증" value={formatCount(mine.approvedCount)} />
         <InfoRow label="인증 의무 횟수" value={formatCount(mine.totalCount)} />
       </dl>
@@ -278,17 +284,30 @@ function MyCertificationSection({ mine }: { mine: MyResult }) {
 
 function RateBlock({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="mt-6 flex flex-col gap-2">
+    <div className="mt-6 flex flex-col gap-1">
       <h3 className="text-body-lg font-body-strong text-fg-secondary">{title}</h3>
       {children}
     </div>
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({
+  title,
+  children,
+  columnTitle,
+}: {
+  title: string;
+  children: ReactNode;
+  columnTitle?: string;
+}) {
   return (
-    <section className="border-line mt-4 flex flex-col gap-2 border-t pt-4">
-      <h3 className="text-body-lg font-body-strong text-fg-neutral">{title}</h3>
+    <section className="border-line mt-4 flex flex-col gap-2 border-t pt-3 first-of-type:pt-4">
+      <div className={`flex items-end justify-between ${columnTitle ? "-mb-1" : ""}`}>
+        <h3 className="text-body-lg font-body-strong text-fg-neutral">{title}</h3>
+        {columnTitle && (
+          <span className="text-body-2xs text-fg-tertiary w-[55px] text-center">{columnTitle}</span>
+        )}
+      </div>
       {children}
     </section>
   );
@@ -305,7 +324,7 @@ function InfoRow({
 }) {
   return (
     <div className="text-body-sm font-body-normal text-fg-secondary flex items-center justify-between gap-3">
-      <dt>{label}</dt>
+      <dt className={danger ? "text-danger" : undefined}>{label}</dt>
       <dd className={danger ? "text-danger" : undefined}>{value}</dd>
     </div>
   );
@@ -313,13 +332,13 @@ function InfoRow({
 
 function Notes({ items, allSmall = false }: { items: string[]; allSmall?: boolean }) {
   return (
-    <div className="flex flex-col gap-1 break-keep">
+    <div className={`flex flex-col break-keep ${allSmall ? "gap-0" : "gap-2"}`}>
       {items.map((item, index) => (
         <p
           key={item}
           className={
             allSmall || index > 0
-              ? "text-body-2xs font-body-normal text-fg-tertiary"
+              ? `text-body-2xs font-body-normal ${allSmall ? "text-fg-tertiary" : "text-fg-secondary"}`
               : "text-body-sm font-body-normal text-fg-secondary"
           }
         >
