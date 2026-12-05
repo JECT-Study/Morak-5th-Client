@@ -88,7 +88,7 @@ export default function ChallengeResult() {
   return (
     <main className="flex flex-1 flex-col">
       <div className="flex flex-1 flex-col px-4 pt-4 pb-6">
-        <div className="bg-surface-primary rounded-12 flex flex-col gap-6 p-5">
+        <div className="bg-surface-primary rounded-8 flex flex-col p-5">
           {kind === "completed" && (
             <CompletedResult
               title={title}
@@ -108,7 +108,7 @@ export default function ChallengeResult() {
           )}
         </div>
       </div>
-      <div className="bg-background-secondary sticky bottom-0 px-4 pt-2 pb-[calc(var(--safe-area-bottom)+16px)]">
+      <div className="bg-background-secondary sticky bottom-0 px-4 pt-5 pb-[calc(var(--safe-area-bottom)+20px)]">
         <HomeButton />
       </div>
     </main>
@@ -133,14 +133,14 @@ function CompletedResult({
         headline={`${totalDays}일 챌린지를 완주했어요!`}
         lines={["퇴장 없이 예정 기간까지 참여했어요."]}
       />
-      <Section title="최종 팀 달성률">
+      <RateBlock title="최종 팀 달성률">
         <p className="text-title-5 font-title text-fg-brand-strong">
           {formatRate(team.teamAchievementRate)}
         </p>
         <p className="text-body-sm font-body-normal text-fg-secondary">
           {formatCount(team.teamTotalCount)} 중 {formatCount(team.teamApprovedCount)} 성공
         </p>
-      </Section>
+      </RateBlock>
       <MyCertificationSection mine={mine} />
     </>
   );
@@ -154,7 +154,7 @@ function EarlyEndedResult({ title, mine }: { title: string; mine: MyResult }) {
         headline="인원 부족으로 조기 종료됐어요"
         lines={["최소 운영 인원보다 적어 챌린지가 종료됐어요.", "회원님의 실패로 처리되지 않아요."]}
       />
-      <Section title="이 챌린지 성공률로 정산했어요">
+      <RateBlock title="이 챌린지 성공률로 정산했어요">
         <p className="text-title-5 font-title text-fg-neutral">
           {formatRate(mine.achievementRate)}
         </p>
@@ -164,7 +164,7 @@ function EarlyEndedResult({ title, mine }: { title: string; mine: MyResult }) {
         <p className="text-body-2xs font-body-normal text-fg-tertiary">
           종료 전날까지의 개인 인증 실적을 기준으로 계산해요.
         </p>
-      </Section>
+      </RateBlock>
       <Section title="활동 기록">
         <Notes
           items={[
@@ -201,28 +201,36 @@ function ExpelledResult({
       <ResultHeading
         title={title}
         headline="인증 실패 누적으로 퇴장했어요"
+        secondary
         lines={[`예정 기간 ${totalDays}일`]}
       />
       <MyCertificationSection mine={mine} />
       {/* 퇴장자는 반환 0, 전액 차감이다(위키 5.12). 포인트를 건 챌린지에서만 보인다. */}
       {pointAmount > 0 && (
         <Section title="참여 포인트 처리">
-          <dl className="flex flex-col gap-2">
+          <div className="text-body-2xs text-fg-tertiary text-right">포인트</div>
+          <dl className="flex flex-col gap-3">
             <InfoRow label="걸어 둔 포인트" value={formatPoint(pointAmount)} />
-            <InfoRow label="전액 차감" value={formatPoint(pointAmount)} danger />
+            <div className="border-line flex items-center justify-between border-t border-dashed pt-3">
+              <dt className="text-body-lg font-body-strong text-fg-neutral">전액 차감</dt>
+              <dd className="text-title-0 font-title text-danger w-[55px] text-center">
+                {formatPoint(pointAmount)}
+              </dd>
+            </div>
           </dl>
-          <p className="text-body-2xs font-body-normal text-fg-tertiary">
+          <p className="text-caption-xs font-body-normal text-fg-tertiary">
             개인 퇴장 시 팀의 최종 결과와 관계없이 참여 포인트가 전액 차감돼요.
           </p>
         </Section>
       )}
       <Section title="프로필과 기록">
+        <InfoRow label="중도 실패 챌린지 횟수" value="+1회" danger />
         <Notes
+          allSmall
           items={[
-            "중도 실패 챌린지 횟수 +1회",
-            "완주 횟수·완주 메달은 추가되지 않아요.",
-            "퇴장 공지 전까지의 개인 인증 실적은 유지돼요.",
-            "채팅은 실제 퇴장 시점 이전 대화만 열람할 수 있어요.",
+            "완주 횟수와 메달은 추가되지 않아요.",
+            "퇴장 공지 전까지의 인증 실적은 유지돼요.",
+            "채팅은 실제 퇴장 전 대화만 볼 수 있어요.",
           ]}
         />
       </Section>
@@ -234,17 +242,22 @@ function ResultHeading({
   title,
   headline,
   lines,
+  secondary = false,
 }: {
   title: string;
   headline: string;
   lines: string[];
+  secondary?: boolean;
 }) {
   return (
     <header className="flex flex-col gap-1">
-      <p className="text-label-md font-label-normal text-fg-tertiary">{title}</p>
+      <p className="text-body-2xs font-body-strong text-fg-secondary">{title}</p>
       <h2 className="text-title-2-5 font-title text-fg-neutral break-keep">{headline}</h2>
       {lines.map((line) => (
-        <p key={line} className="text-body-sm font-body-normal text-fg-secondary break-keep">
+        <p
+          key={line}
+          className={`text-body-sm font-body-normal break-keep ${secondary ? "text-fg-secondary" : "text-fg-tertiary"}`}
+        >
           {line}
         </p>
       ))}
@@ -263,10 +276,19 @@ function MyCertificationSection({ mine }: { mine: MyResult }) {
   );
 }
 
+function RateBlock({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="mt-6 flex flex-col gap-2">
+      <h3 className="text-body-lg font-body-strong text-fg-secondary">{title}</h3>
+      {children}
+    </div>
+  );
+}
+
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="border-line flex flex-col gap-2 border-b pb-4 last:border-b-0 last:pb-0">
-      <h3 className="text-title-1 font-title text-fg-primary">{title}</h3>
+    <section className="border-line mt-4 flex flex-col gap-2 border-t pt-4">
+      <h3 className="text-body-lg font-body-strong text-fg-neutral">{title}</h3>
       {children}
     </section>
   );
@@ -282,24 +304,29 @@ function InfoRow({
   danger?: boolean;
 }) {
   return (
-    <div className="text-label-md flex items-center justify-between gap-3">
-      <dt className="font-label-normal text-fg-tertiary">{label}</dt>
-      <dd
-        className={danger ? "font-label-strong text-danger" : "font-label-strong text-fg-primary"}
-      >
-        {value}
-      </dd>
+    <div className="text-body-sm font-body-normal text-fg-secondary flex items-center justify-between gap-3">
+      <dt>{label}</dt>
+      <dd className={danger ? "text-danger" : undefined}>{value}</dd>
     </div>
   );
 }
 
-function Notes({ items }: { items: string[] }) {
+function Notes({ items, allSmall = false }: { items: string[]; allSmall?: boolean }) {
   return (
-    <ul className="text-body-sm font-body-normal text-fg-secondary flex list-disc flex-col gap-1 pl-5 break-keep">
-      {items.map((item) => (
-        <li key={item}>{item}</li>
+    <div className="flex flex-col gap-1 break-keep">
+      {items.map((item, index) => (
+        <p
+          key={item}
+          className={
+            allSmall || index > 0
+              ? "text-body-2xs font-body-normal text-fg-tertiary"
+              : "text-body-sm font-body-normal text-fg-secondary"
+          }
+        >
+          {item}
+        </p>
       ))}
-    </ul>
+    </div>
   );
 }
 
