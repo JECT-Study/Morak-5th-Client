@@ -31,7 +31,7 @@ export function Slider({ label, value, onValueChange, disabled = false }: Slider
         <SliderPrimitive.Thumb
           aria-label={label}
           aria-valuetext={`${value.toLocaleString("ko-KR")}포인트`}
-          className="bg-surface-primary shadow-raised focus-visible:ring-line-focus block size-6 rounded-full focus-visible:ring-2 focus-visible:outline-none"
+          className="bg-surface-primary border-line-tertiary shadow-raised focus-visible:ring-line-focus block size-6 rounded-full border focus-visible:ring-2 focus-visible:outline-none"
         />
       </SliderPrimitive.Root>
       <div
