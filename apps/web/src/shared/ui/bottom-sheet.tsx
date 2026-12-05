@@ -17,6 +17,8 @@ type BottomSheetProps = {
   onCloseAutoFocus?: ComponentProps<typeof Drawer.Content>["onCloseAutoFocus"];
   /** 제목 오른쪽 버튼(닫기 등). 넣으면 Figma "bottom_sheet__atomic"처럼 제목이 20px로 커진다. */
   action?: ReactNode;
+  /** 하단 버튼 영역을 지정하면 시안의 푸터 여백을 적용한다. */
+  footer?: ReactNode;
   children: ReactNode;
 };
 
@@ -33,6 +35,7 @@ export default function BottomSheet({
   dismissible = true,
   onCloseAutoFocus,
   action,
+  footer,
   children,
 }: BottomSheetProps) {
   return (
@@ -42,7 +45,7 @@ export default function BottomSheet({
         <Drawer.Content
           aria-describedby={undefined}
           onCloseAutoFocus={onCloseAutoFocus}
-          className="bg-surface-primary border-line-subtle rounded-t-20 max-w-app shadow-sheet fixed inset-x-0 bottom-0 z-50 mx-auto flex w-full flex-col gap-4 border-t px-4 pt-2 pb-[calc(var(--safe-area-bottom)+16px)] outline-none"
+          className="bg-surface-primary rounded-t-20 max-w-app shadow-sheet fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[100dvh] w-full flex-col gap-4 overflow-y-auto px-4 pt-2 pb-[calc(var(--safe-area-bottom)+16px)] outline-none"
         >
           {/* Figma 손잡이(36×4). vaul은 시트 전체를 끌 수 있어 손잡이는 모양만 둔다. */}
           <div
@@ -54,12 +57,19 @@ export default function BottomSheet({
               <Drawer.Title className="text-title-2 font-title text-fg-neutral min-w-0 flex-1">
                 {title}
               </Drawer.Title>
-              {action}
+              <div className="text-fg-neutral flex size-[34px] shrink-0 items-center justify-center">
+                {action}
+              </div>
             </div>
           ) : (
             <Drawer.Title className="text-title-1 font-title text-fg-primary">{title}</Drawer.Title>
           )}
           {children}
+          {footer && (
+            <div className="pt-1 pb-[calc(max(var(--safe-area-bottom),20px)+4px-var(--safe-area-bottom))]">
+              {footer}
+            </div>
+          )}
         </Drawer.Content>
       </Drawer.Portal>
     </Drawer.Root>

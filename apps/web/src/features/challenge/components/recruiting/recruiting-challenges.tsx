@@ -221,6 +221,38 @@ export default function RecruitingChallenges() {
           sheetButtonRef.current?.focus();
         }}
         title={sheet === "all" ? "필터" : sheet === "duration" ? "기간" : "포인트"}
+        footer={
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              onClick={() =>
+                setDraft((prev) =>
+                  sheet === "duration"
+                    ? { ...prev, duration: undefined }
+                    : sheet === "point"
+                      ? { ...prev, maxPoint: undefined }
+                      : { keyword: prev.keyword },
+                )
+              }
+            >
+              초기화
+            </Button>
+            <Button
+              fullWidth
+              disabled={
+                draft.category === filter.category &&
+                draft.duration === filter.duration &&
+                draft.maxPoint === filter.maxPoint
+              }
+              onClick={() => {
+                setFilter(draft);
+                setSheet(null);
+              }}
+            >
+              선택완료
+            </Button>
+          </div>
+        }
         action={
           <button type="button" aria-label="닫기" onClick={() => setSheet(null)}>
             <CloseIcon aria-hidden className="size-6" />
@@ -291,36 +323,6 @@ export default function RecruitingChallenges() {
             </button>
           </section>
         )}
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            onClick={() =>
-              setDraft((prev) =>
-                sheet === "duration"
-                  ? { ...prev, duration: undefined }
-                  : sheet === "point"
-                    ? { ...prev, maxPoint: undefined }
-                    : { keyword: prev.keyword },
-              )
-            }
-          >
-            초기화
-          </Button>
-          <Button
-            fullWidth
-            disabled={
-              draft.category === filter.category &&
-              draft.duration === filter.duration &&
-              draft.maxPoint === filter.maxPoint
-            }
-            onClick={() => {
-              setFilter(draft);
-              setSheet(null);
-            }}
-          >
-            선택완료
-          </Button>
-        </div>
       </BottomSheet>
       <BottomSheet
         open={categoryOpen}
@@ -330,6 +332,18 @@ export default function RecruitingChallenges() {
           categoryButtonRef.current?.focus();
         }}
         title="관심분야"
+        footer={
+          <Button
+            fullWidth
+            disabled={draftCategory === filter.category}
+            onClick={() => {
+              setFilter((prev) => ({ ...prev, category: draftCategory }));
+              setCategoryOpen(false);
+            }}
+          >
+            선택완료
+          </Button>
+        }
         action={
           <button type="button" aria-label="닫기" onClick={() => setCategoryOpen(false)}>
             <CloseIcon aria-hidden className="size-6" />
@@ -351,16 +365,6 @@ export default function RecruitingChallenges() {
             </button>
           ))}
         </div>
-        <Button
-          fullWidth
-          disabled={draftCategory === filter.category}
-          onClick={() => {
-            setFilter((prev) => ({ ...prev, category: draftCategory }));
-            setCategoryOpen(false);
-          }}
-        >
-          선택완료
-        </Button>
       </BottomSheet>
     </main>
   );
