@@ -280,7 +280,7 @@ export default function RecruitingChallenges() {
             </div>
           </section>
         )}
-        {sheet !== "point" && (
+        {sheet === "all" && (
           <section>
             <h3 className="font-title text-fg-neutral mb-2">기간</h3>
             <div className="flex flex-wrap gap-2">
@@ -300,6 +300,22 @@ export default function RecruitingChallenges() {
               ))}
             </div>
           </section>
+        )}
+        {sheet === "duration" && (
+          <SheetOptionList
+            label="기간"
+            options={([7, 14, 30] as const).map((duration) => ({
+              value: duration,
+              label: duration === 30 ? "30일 이상" : `${duration}일`,
+            }))}
+            selected={draft.duration}
+            onSelect={(duration) =>
+              setDraft((prev) => ({
+                ...prev,
+                duration: prev.duration === duration ? undefined : duration,
+              }))
+            }
+          />
         )}
         {sheet !== "duration" && (
           <section>
@@ -350,23 +366,47 @@ export default function RecruitingChallenges() {
           </button>
         }
       >
-        <div role="group" aria-label="관심분야" className="flex flex-col">
-          {FILTER_CATEGORIES.map((category) => (
-            <button
-              key={category}
-              type="button"
-              aria-pressed={draftCategory === category}
-              onClick={() =>
-                setDraftCategory((previous) => (previous === category ? undefined : category))
-              }
-              className="text-body-lg text-fg-neutral aria-pressed:text-fg-brand aria-pressed:font-title focus-visible:ring-line-focus flex h-12 items-center px-4 text-left focus-visible:ring-2"
-            >
-              {CATEGORY_META[category].label}
-            </button>
-          ))}
-        </div>
+        <SheetOptionList
+          label="관심분야"
+          options={FILTER_CATEGORIES.map((category) => ({
+            value: category,
+            label: CATEGORY_META[category].label,
+          }))}
+          selected={draftCategory}
+          onSelect={(category) =>
+            setDraftCategory((previous) => (previous === category ? undefined : category))
+          }
+        />
       </BottomSheet>
     </main>
+  );
+}
+
+function SheetOptionList<T extends string | number>({
+  label,
+  options,
+  selected,
+  onSelect,
+}: {
+  label: string;
+  options: readonly { value: T; label: string }[];
+  selected: T | undefined;
+  onSelect: (value: T) => void;
+}) {
+  return (
+    <div role="group" aria-label={label} className="-mx-4 flex flex-col">
+      {options.map(({ value, label: optionLabel }) => (
+        <button
+          key={value}
+          type="button"
+          aria-pressed={selected === value}
+          onClick={() => onSelect(value)}
+          className="text-body-lg text-fg-neutral aria-pressed:text-fg-brand aria-pressed:font-title focus-visible:ring-line-focus flex h-12 items-center px-4 text-left focus-visible:ring-2 focus-visible:ring-inset"
+        >
+          {optionLabel}
+        </button>
+      ))}
+    </div>
   );
 }
 
