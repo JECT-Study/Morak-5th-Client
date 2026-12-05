@@ -72,8 +72,9 @@ main `e37b096` 기준. 화면 스펙은 [frontend-wiki.md](frontend-wiki.md), �
 
 - NEW_UI 반영: 로그인·공통 UI #187, 약관 #200, 모집 카드·검색·관심 분야·0건 안내 #189·#191·#193·#211, 채팅 입력·헤더·읽기 전용·목록 #196·#198·#213·#207, 역할 배지·실패 안내·답글 인용 #205·#217·#202, 인증 스토리 열람 #209가 머지됐다. 격리 실제 데이터와 제한 사항은 [#203](https://github.com/JECT-Study/Morak-5th-Client/issues/203)에 기록했다.
 - #219 검색 배경은 동일 페이지 계정 전환 후 이전 계정 목록이 남는 검증 실패로 draft 유지. 기간·포인트 필터는 목록 API 지원이 필요하다.
-- #215 채팅 인용 원본 열기·스토리 답장은 draft 유지. Android WebView 뒤로가기와 전송 중 이탈의 안전한 처리 및 기기 검증이 필요하다.
+- #215 채팅 인용 원본 열기·스토리 답장은 draft 유지. 375px 브라우저에서 격리 HTTP·STOMP 모의 서버로 피드와 채팅 인용의 뒤로·앞으로, 닫힌 뒤 지연 응답, 실패 후 같은 ID 재전송을 확인했다. 실제 백엔드 연동과 Android WebView 하드웨어 뒤로가기는 추가 검증이 필요하다.
 - BE #114 채팅방 목록은 진행·종료 전체 목록과 최근 메시지·시각·읽지 않은 수를 제공하고 종료 목록에 완주·퇴장·조기 종료를 포함한다. 페이지 커서는 없으며 실제 계정의 퇴장 후 열람과 읽기 전용 전송 차단은 추가 검증이 남는다.
+
 - iOS 푸시: 위 BE 설정 반영 후 TestFlight에서 확인.
 - Android: Play 개발자 계정 본인 확인(신원·기기) 진행 중 → 끝나면 앱 생성, 내부 테스트에 `.aab` 수동 업로드. 개인 계정은 정식 출시 전 비공개 테스트 12명·14일 필요.
 - Android 내부 테스트 빌드(versionCode 1)가 실행 직후 종료된다. logcat 확인 결과 `androidx.startup`의 WorkManager 초기화에서 `Failed to create an instance of androidx.work.impl.WorkDatabase`(R8 난독화 스택). WorkManager는 AdMob(`play-services-ads`)이 끌어오는 것으로 추정한다. `expo-build-properties`로 릴리스 최소화를 끈 설정(`android.enableMinifyInReleaseBuilds=false`)을 추가했고, 새 EAS Android 빌드로 해결 여부를 확인해야 한다. 안 되면 `extraProguardRules`로 Room keep 규칙 추가.

@@ -2,8 +2,10 @@
 
 import { Camera, ChevronLeft, ChevronRight, Heart, ImageOff, UserRound } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
+import { useChatRoom } from "@/features/chat/use-chat-room";
 import { ApiError } from "@/shared/api/client";
 import { todayKst } from "@/shared/lib/date";
 import { cn } from "@/shared/lib/utils";
@@ -13,7 +15,9 @@ import { Skeleton } from "@/shared/ui/skeleton";
 
 import type { CertificationFeedItem, CertificationStatus } from "../types";
 import { useCertificationFeed, useToggleLike } from "../use-certification";
+import { useStoryHistory } from "../use-story-history";
 import CertificationStory from "./certification-story";
+import { StoryReplyForm, useStoryReply } from "./story-reply-composer";
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -79,10 +83,25 @@ export default function CertificationFeed({
   const lastDate = today < endDate ? today : endDate;
   const [date, setDate] = useState(lastDate);
   const [storyId, setStoryId] = useState<number | null>(null);
+  const history = useStoryHistory<number>();
+  const router = useRouter();
+  const room = useChatRoom(Number(challengeId));
+  const reply = useStoryReply(
+    room,
+    (epoch) => {
+      if (history.storyRef.current !== null && epoch === history.epoch.current) {
+        history.finish();
+        router.push(`/challenges/${challengeId}/chat`);
+      }
+    },
+    history.epoch,
+  );
+  const storyReplyBusy = reply.sentId !== null;
   const storyTriggerRef = useRef<HTMLButtonElement | null>(null);
   const feed = useCertificationFeed(challengeId, date);
   const toggleLike = useToggleLike(challengeId, date);
   const isToday = date === today;
+  const storyItems = feed.data?.items ?? [];
 
   return (
     <div className="flex flex-col">
@@ -144,6 +163,7 @@ export default function CertificationFeed({
                   onOpenStory={(button) => {
                     storyTriggerRef.current = button;
                     setStoryId(item.certificationId);
+                    history.open(item.certificationId);
                   }}
                   onToggleLike={() =>
                     toggleLike.mutate({ certificationId: item.certificationId, like: !item.liked })
@@ -155,10 +175,27 @@ export default function CertificationFeed({
         )}
       </div>
       <CertificationStory
-        items={feed.data?.items ?? []}
-        selectedId={storyId}
+        items={storyItems}
+        selectedId={history.story !== null ? (storyId ?? history.story) : null}
         onSelect={setStoryId}
-        onClose={() => setStoryId(null)}
+        onClose={history.close}
+        locked={storyReplyBusy}
+        footer={
+          (canCertify || storyReplyBusy) &&
+          storyId !== null &&
+          storyItems.some(
+            (item) =>
+              item.certificationId === storyId &&
+              (item.status === "APPROVED" || item.status === "AUTO_APPROVED"),
+          ) ? (
+            <StoryReplyForm
+              room={room}
+              reply={reply}
+              certificationId={storyId}
+              allowSending={canCertify}
+            />
+          ) : null
+        }
         onRetryImage={() => void feed.refetch()}
         onCloseAutoFocus={(event) => {
           event.preventDefault();

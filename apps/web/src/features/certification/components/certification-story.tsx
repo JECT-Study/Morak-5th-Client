@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight, ImageOff, UserRound } from "lucide-react";
 import { Dialog } from "radix-ui";
-import { useState, type ComponentProps } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 
 import AppHeader from "@/shared/layout/app-header";
 import { cn } from "@/shared/lib/utils";
@@ -18,6 +18,10 @@ type Props = {
   onClose: () => void;
   onRetryImage: () => void;
   onCloseAutoFocus: ComponentProps<typeof Dialog.Content>["onCloseAutoFocus"];
+  footer?: ReactNode;
+  loading?: boolean;
+  failed?: boolean;
+  locked?: boolean;
 };
 
 /** 서버가 허용한 같은 날짜의 인증만 순서대로 보여 준다. */
@@ -28,6 +32,10 @@ export default function CertificationStory({
   onClose,
   onRetryImage,
   onCloseAutoFocus,
+  footer,
+  loading = false,
+  failed = false,
+  locked = false,
 }: Props) {
   const index = items.findIndex((item) => item.certificationId === selectedId);
   const item = items[index];
@@ -43,7 +51,14 @@ export default function CertificationStory({
           <Dialog.Description className="sr-only">
             같은 날짜의 인증 사진을 앞뒤로 볼 수 있어요.
           </Dialog.Description>
-          <AppHeader nested centered title="인증 스토리" onBack={onClose} />
+          <AppHeader
+            nested
+            centered
+            title="인증 스토리"
+            onBack={() => {
+              onClose();
+            }}
+          />
           {item ? (
             <>
               <div aria-label={`${index + 1} / ${items.length}`} className="flex gap-1 px-4 py-2">
@@ -89,7 +104,7 @@ export default function CertificationStory({
                 />
                 <IconButton
                   aria-label="이전 인증"
-                  disabled={index === 0}
+                  disabled={locked || index === 0}
                   onClick={() => onSelect(items[index - 1].certificationId)}
                   className="bg-surface-primary/80 absolute left-4"
                 >
@@ -97,14 +112,28 @@ export default function CertificationStory({
                 </IconButton>
                 <IconButton
                   aria-label="다음 인증"
-                  disabled={index === items.length - 1}
+                  disabled={locked || index === items.length - 1}
                   onClick={() => onSelect(items[index + 1].certificationId)}
                   className="bg-surface-primary/80 absolute right-4"
                 >
                   <ChevronRight aria-hidden />
                 </IconButton>
               </div>
+              {footer}
             </>
+          ) : loading ? (
+            <p role="status" className="text-body-md text-fg-tertiary p-4">
+              인증을 불러오는 중이에요.
+            </p>
+          ) : failed ? (
+            <div className="flex flex-col items-center gap-3 p-4">
+              <p role="alert" className="text-body-md text-fg-tertiary">
+                인증을 불러오지 못했어요. 권한과 연결 상태를 확인해 주세요.
+              </p>
+              <Button variant="outline" size="sm" onClick={onRetryImage}>
+                다시 시도
+              </Button>
+            </div>
           ) : (
             <p className="text-body-md text-fg-tertiary p-4">인증을 더 이상 볼 수 없어요.</p>
           )}
