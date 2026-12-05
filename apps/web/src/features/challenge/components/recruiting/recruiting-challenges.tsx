@@ -206,11 +206,14 @@ export default function RecruitingChallenges() {
               setDraft(filter);
               setSheet("all");
             }}
-            className="text-fg-brand relative ml-auto"
+            className="text-fg-brand relative ml-auto flex h-[34px] w-8 shrink-0 items-center justify-start pt-1 pr-3"
           >
             <SlidersHorizontal aria-hidden className="size-5" />
             {activeCount > 0 && (
-              <span className="bg-surface-brand text-fg-inverse absolute -top-2 -right-2 rounded-full px-1 text-xs">
+              <span
+                aria-hidden
+                className="bg-surface-brand text-fg-inverse text-label-sm font-title absolute top-0 right-0 flex size-[18px] items-center justify-center rounded-full"
+              >
                 {activeCount}
               </span>
             )}
