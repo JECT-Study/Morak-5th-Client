@@ -69,6 +69,38 @@ export default function RecruitingChallenges() {
     setFilter((prev) => ({ ...prev, keyword: keyword || undefined }));
   };
 
+  // 0P를 명시적으로 고른 것과 포인트 조건이 없는 것은 다르다.
+  const selectInitialPoint = () => {
+    setDraft((prev) => (prev.maxPoint === undefined ? { ...prev, maxPoint: 0 } : prev));
+  };
+  const pointSlider = (
+    <div
+      onPointerDown={selectInitialPoint}
+      onKeyDown={(event) => {
+        if (
+          [
+            "ArrowLeft",
+            "ArrowRight",
+            "ArrowUp",
+            "ArrowDown",
+            "Home",
+            "End",
+            "PageUp",
+            "PageDown",
+          ].includes(event.key)
+        ) {
+          selectInitialPoint();
+        }
+      }}
+    >
+      <Slider
+        label="최대 포인트"
+        value={draft.maxPoint ?? 0}
+        onValueChange={(maxPoint) => setDraft((prev) => ({ ...prev, maxPoint }))}
+      />
+    </div>
+  );
+
   return (
     <main className="flex flex-1 flex-col">
       <div className="bg-background-primary flex flex-col px-4">
@@ -222,36 +254,20 @@ export default function RecruitingChallenges() {
         }}
         title={sheet === "all" ? "필터" : sheet === "duration" ? "기간" : "포인트"}
         footer={
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              onClick={() =>
-                setDraft((prev) =>
-                  sheet === "duration"
-                    ? { ...prev, duration: undefined }
-                    : sheet === "point"
-                      ? { ...prev, maxPoint: undefined }
-                      : { keyword: prev.keyword },
-                )
-              }
-            >
-              초기화
-            </Button>
-            <Button
-              className="min-w-0 flex-1"
-              disabled={
-                draft.category === filter.category &&
-                draft.duration === filter.duration &&
-                draft.maxPoint === filter.maxPoint
-              }
-              onClick={() => {
-                setFilter(draft);
-                setSheet(null);
-              }}
-            >
-              선택완료
-            </Button>
-          </div>
+          <Button
+            fullWidth
+            disabled={
+              draft.category === filter.category &&
+              draft.duration === filter.duration &&
+              draft.maxPoint === filter.maxPoint
+            }
+            onClick={() => {
+              setFilter(draft);
+              setSheet(null);
+            }}
+          >
+            선택완료
+          </Button>
         }
         action={
           <button type="button" aria-label="닫기" onClick={() => setSheet(null)}>
@@ -260,46 +276,52 @@ export default function RecruitingChallenges() {
         }
       >
         {sheet === "all" && (
-          <section>
-            <h3 className="font-title text-fg-neutral mb-2">관심 분야</h3>
-            <div className="flex flex-wrap gap-2">
-              {FILTER_CATEGORIES.map((category) => (
-                <Chip
-                  key={category}
-                  selected={draft.category === category}
-                  onClick={() =>
-                    setDraft((prev) => ({
-                      ...prev,
-                      category: prev.category === category ? undefined : category,
-                    }))
-                  }
-                >
-                  {CATEGORY_META[category].label}
-                </Chip>
-              ))}
-            </div>
-          </section>
-        )}
-        {sheet === "all" && (
-          <section>
-            <h3 className="font-title text-fg-neutral mb-2">기간</h3>
-            <div className="flex flex-wrap gap-2">
-              {([7, 14, 30] as const).map((duration) => (
-                <Chip
-                  key={duration}
-                  selected={draft.duration === duration}
-                  onClick={() =>
-                    setDraft((prev) => ({
-                      ...prev,
-                      duration: prev.duration === duration ? undefined : duration,
-                    }))
-                  }
-                >
-                  {duration === 30 ? "30일 이상" : `${duration}일`}
-                </Chip>
-              ))}
-            </div>
-          </section>
+          <div className="flex flex-col gap-6 py-6">
+            <section>
+              <h3 className="text-label-md font-title text-fg-neutral mb-2">관심 분야</h3>
+              <div className="flex flex-wrap gap-2">
+                {FILTER_CATEGORIES.map((category) => (
+                  <Chip
+                    key={category}
+                    size="lg"
+                    selected={draft.category === category}
+                    onClick={() =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        category: prev.category === category ? undefined : category,
+                      }))
+                    }
+                  >
+                    {CATEGORY_META[category].label}
+                  </Chip>
+                ))}
+              </div>
+            </section>
+            <section>
+              <h3 className="text-label-md font-title text-fg-neutral mb-2">기간</h3>
+              <div className="flex flex-wrap gap-2">
+                {([7, 14, 30] as const).map((duration) => (
+                  <Chip
+                    key={duration}
+                    size="lg"
+                    selected={draft.duration === duration}
+                    onClick={() =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        duration: prev.duration === duration ? undefined : duration,
+                      }))
+                    }
+                  >
+                    {duration === 30 ? "30일 이상" : `${duration}일`}
+                  </Chip>
+                ))}
+              </div>
+            </section>
+            <section>
+              <h3 className="text-label-md font-title text-fg-neutral mb-2">포인트</h3>
+              {pointSlider}
+            </section>
+          </div>
         )}
         {sheet === "duration" && (
           <SheetOptionList
@@ -317,28 +339,7 @@ export default function RecruitingChallenges() {
             }
           />
         )}
-        {sheet !== "duration" && (
-          <section>
-            <h3 className="font-title text-fg-neutral mb-2">포인트</h3>
-            <Slider
-              label="최대 포인트"
-              value={draft.maxPoint ?? 0}
-              onValueChange={(maxPoint) => setDraft((prev) => ({ ...prev, maxPoint }))}
-            />
-            <button
-              type="button"
-              className="text-fg-brand text-sm"
-              onClick={() =>
-                setDraft((prev) => ({
-                  ...prev,
-                  maxPoint: prev.maxPoint === undefined ? 0 : undefined,
-                }))
-              }
-            >
-              {draft.maxPoint === undefined ? "0P 이하 선택" : "포인트 조건 해제"}
-            </button>
-          </section>
-        )}
+        {sheet === "point" && <div className="py-6">{pointSlider}</div>}
       </BottomSheet>
       <BottomSheet
         open={categoryOpen}
