@@ -140,6 +140,8 @@
   --color-surface-secondary-hover: #ececec;
   --color-surface-secondary-pressed: #e0e0e0;
   --color-surface-tertiary: #ececec;
+  /* Figma Surface-neutral-strong. 토글 스위치 꺼짐 면 */
+  --color-surface-strong: #cfcfd0;
   --color-surface-inverse: #1b1c21;
   --color-surface-inverse-pressed: #2f3036;
   --color-surface-kakao: #fee500;
