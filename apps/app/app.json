@@ -20,9 +20,8 @@
       "package": "kr.ject.morak",
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
-        "backgroundColor": "#FFF8EF",
+        "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
@@ -32,14 +31,14 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#FFF8EF",
-          "image": "./assets/splash-current.png",
-          "imageWidth": 120
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180
         }
       ],
       [
         "expo-notifications",
         {
-          "icon": "./assets/android-icon-monochrome.png",
+          "icon": "./assets/notification-icon.png",
           "color": "#FF633A",
           "defaultChannel": "default"
         }
