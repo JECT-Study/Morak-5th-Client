@@ -39,11 +39,15 @@ export default function MembersTab({ members, memberCount }: MembersTabProps) {
       </p>
 
       <div className="p-4">
-        <ul className="bg-surface-primary flex flex-col gap-4">
-          {members.map((member) => (
-            <MemberRow key={member.id} {...member} />
-          ))}
-        </ul>
+        {members.length === 0 ? (
+          <p className="text-fg-tertiary py-12 text-center">표시할 팀원이 없어요.</p>
+        ) : (
+          <ul className="bg-surface-primary flex flex-col gap-4">
+            {members.map((member) => (
+              <MemberRow key={member.id} {...member} />
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );

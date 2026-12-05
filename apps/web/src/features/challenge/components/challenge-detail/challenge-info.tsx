@@ -3,16 +3,20 @@ import Image from "next/image";
 import { Badge } from "@/shared/ui/badge";
 import { formatPeriodWithDuration } from "../../utils";
 
-type Props = {
+type ChallengeInfoProps = {
   title: string;
+  /** 표지 사진. 없으면 기본 이미지 표시를 보여준다. */
   coverImageUrl?: string | null;
   isPrivate: boolean;
+  /** 챌린지 기간("YYYY-MM-DD"). */
   startDate: string;
   endDate: string;
   memberCount: number;
   capacity: number;
+  /** 1인당 참여 포인트. 0이면 표시하지 않는다. */
   pointAmount: number;
 };
+/** 챌린지 상세 상단의 제목, 기간, 인원, 포인트와 썸네일. */
 export default function ChallengeInfo({
   title,
   coverImageUrl,
@@ -22,21 +26,25 @@ export default function ChallengeInfo({
   memberCount,
   capacity,
   pointAmount,
-}: Props) {
+}: ChallengeInfoProps) {
   return (
-    <article className="bg-surface-primary flex items-center gap-4 px-4 py-4">
-      <div className="min-w-0 flex-1 space-y-1">
+    <article className="bg-surface-primary flex items-center gap-4 px-4 py-2">
+      <div className="min-w-0 flex-1">
         {isPrivate && (
-          <Badge variant="neutral" size="sm">
+          <Badge
+            variant="neutral"
+            size="sm"
+            className="bg-surface-secondary text-fg-neutral font-title mb-2"
+          >
             비공개
           </Badge>
         )}
         <h2 className="text-title-2-5 font-title text-fg-neutral break-words">{title}</h2>
-        <div className="text-body-md text-fg-secondary flex items-center gap-1">
+        <div className="text-body-md text-fg-secondary mt-3 flex items-center gap-1">
           <CalendarDays aria-hidden className="text-icon-sub size-4 shrink-0" />
           {formatPeriodWithDuration(startDate, endDate)}
         </div>
-        <div className="text-body-md text-fg-secondary flex flex-wrap gap-3">
+        <div className="text-body-md text-fg-secondary mt-2 flex flex-wrap gap-2">
           <span className="flex items-center gap-1">
             <Users aria-hidden className="text-icon-sub size-4" />
             {memberCount}/{capacity}명

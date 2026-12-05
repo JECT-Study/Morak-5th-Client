@@ -26,12 +26,6 @@ const CLOSED_STATUSES = ["ENDED", "DISCARDED"];
 /** 결과 행이 생기는 내 참가 상태(완주·퇴장·조기 종료). 종료된 챌린지에서 결과 보기를 연다. */
 const RESULT_MY_STATUSES = ["COMPLETED", "EXPELLED", "EARLY_ENDED"];
 
-const toLines = (text: string) =>
-  text
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
-
 const errorMessage = (error: Error) => {
   if (error instanceof ApiError && error.status === 403) return "비공개 챌린지라 볼 수 없어요.";
   if (error instanceof ApiError && error.status === 404) return "챌린지를 찾을 수 없어요.";
@@ -129,7 +123,6 @@ export default function ChallengeDetail() {
           capacity: challenge.capacity,
           memberCount: challenge.currentCount,
           pointAmount: challenge.pointAmount,
-          rules: toLines(challenge.verificationRules),
         }}
       />
       <ApplyBar challenge={challenge} />

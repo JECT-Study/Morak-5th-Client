@@ -4,15 +4,19 @@ import type { ReactNode } from "react";
 import { formatPeriodWithDuration } from "../../utils";
 
 export type ChallengeIntroData = {
+  /** 챌린지 소개. 없으면 소개 섹션을 생략한다. */
   description: string | null;
+  /** 챌린지 기간("YYYY-MM-DD"). */
   startDate: string;
   endDate: string;
+  /** 매일 인증 마감 시각. */
   certificationTime: string;
+  /** 방장이 입력한 공동 미션. */
   commonMission: string;
   capacity: number;
   memberCount: number;
+  /** 1인당 참여 포인트. 0이면 표시하지 않는다. */
   pointAmount: number;
-  rules: string[];
 };
 
 const REFUND_RULES = [
@@ -27,6 +31,7 @@ const NOTICES = [
   "시작 이후 중도 포기 시 보증금은 환급되지 않아요",
 ];
 
+/** 챌린지 상세 소개 탭. 소개와 기본 정보, 시안의 규칙과 유의사항을 보여준다. */
 export default function IntroTab({
   description,
   startDate,
@@ -36,13 +41,12 @@ export default function IntroTab({
   capacity,
   memberCount,
   pointAmount,
-  rules,
 }: ChallengeIntroData) {
   return (
-    <div className="bg-surface-secondary flex flex-col gap-3">
+    <div className="bg-surface-secondary flex flex-col">
       {description && (
-        <Section title="챌린지 소개">
-          <p className="text-body-md text-fg-secondary break-keep whitespace-pre-line">
+        <Section title="챌린지 소개" className="border-line-subtle border-b-2">
+          <p className="text-body-lg font-body-normal text-fg-secondary break-keep whitespace-pre-line">
             {description}
           </p>
         </Section>
@@ -68,24 +72,27 @@ export default function IntroTab({
           )}
         </dl>
       </Section>
-      {rules.length > 0 && (
-        <Section title="방장이 정한 인증 규칙">
-          <BulletList items={rules} />
-        </Section>
-      )}
-      <Section title="인증 및 환급 규칙">
+      <Section title="인증 및 환급 규칙" className="mt-3">
         <BulletList items={REFUND_RULES} />
       </Section>
-      <Section title="참여 시 유의사항">
+      <Section title="참여 시 유의사항" className="mt-3">
         <BulletList items={NOTICES} />
       </Section>
     </div>
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({
+  title,
+  children,
+  className = "",
+}: {
+  title: string;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <section className="bg-surface-primary flex flex-col gap-3 px-4 py-5">
+    <section className={`bg-surface-primary flex flex-col gap-3 px-4 py-5 ${className}`}>
       <h3 className="text-title-1 font-title text-fg-neutral">{title}</h3>
       {children}
     </section>
@@ -102,7 +109,7 @@ function InfoRow({
   children: ReactNode;
 }) {
   return (
-    <div className="text-body-md flex items-start gap-1">
+    <div className="text-body-lg font-body-strong flex items-start gap-1">
       <span aria-hidden className="text-icon-sub mt-0.5 [&_svg]:size-4">
         {icon}
       </span>
