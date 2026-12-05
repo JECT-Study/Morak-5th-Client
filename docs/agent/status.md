@@ -88,4 +88,4 @@ main `e37b096` 기준. 화면 스펙은 [frontend-wiki.md](frontend-wiki.md), �
   - 시안의 초대 링크 경로는 `/join/{code}`, 현재 FE는 `/invite/{code}`. OneLink는 앱이 `/invite/{code}`로 바꿔 열므로 공유 링크에는 영향이 없다(웹 주소를 직접 열 때만 해당).
 - NEW_UI "해야할 부분 1"(챌린지 다이어리 홈, 초대 코드 바텀시트)과 개설 완료 팝업.
 
-- #225 Android 채팅: 시스템 탐색 바와 프로필 실패 처리 및 전송 포커스를 개선했다. Android 새 EAS 빌드와 실기기 확인이 필요하다.
+- #225 채팅: 전송 포커스 유지, 입력 영역 밖 터치 시 닫기와 프로필 이미지 실패 대체를 반영했다. 헤더의 나가기 아이콘은 MVP에서 제외했다. Android 탐색 바 변경에는 새 EAS 빌드가 필요하며 Android WebView와 iOS WKWebView 실기기 검증은 남아 있다.
