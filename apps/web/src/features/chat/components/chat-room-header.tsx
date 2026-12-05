@@ -1,50 +1,37 @@
-"use client";
-
-import { LockKeyhole, LockKeyholeOpen } from "lucide-react";
-import { useParams } from "next/navigation";
-
+import type { ChallengeView } from "@/features/challenge/types";
 import AppHeader from "@/shared/layout/app-header";
+import { LockIcon, UnlockIcon } from "@/shared/ui/icons";
 
-import { useChatChallenge, useChatRoomIdentity } from "../use-chat-list";
-
-/** 상세 응답이 없을 때는 기본 제목을 유지한다. */
-export default function ChatRoomHeader() {
-  const { id } = useParams<{ id: string }>();
-  const identity = useChatRoomIdentity();
-  if (
-    !/^\d+$/.test(id) ||
-    Number(id) <= 0 ||
-    identity.isError ||
-    !identity.verified ||
-    !identity.data
-  )
-    return <AppHeader nested centered title="채팅" />;
-  return <ChallengeChatHeader id={id} userId={identity.data.userId} />;
-}
-
-function ChallengeChatHeader({ id, userId }: { id: string; userId: number }) {
-  const { data: challenge } = useChatChallenge(userId, id);
-
+/**
+ * 채팅방 헤더(Figma Header/notification Type=Chating). 1줄은 제목(말줄임)과 인원 수,
+ * 2줄은 공개 여부다. 챌린지 정보가 없으면 기본 제목만 보인다.
+ */
+export default function ChatRoomHeader({
+  challenge,
+}: {
+  challenge?: Pick<ChallengeView, "title" | "currentCount" | "visibility">;
+}) {
+  if (!challenge) return <AppHeader nested centered title="채팅" />;
+  const isPrivate = challenge.visibility === "PRIVATE";
+  const showVisibility = isPrivate || challenge.visibility === "PUBLIC";
   return (
-    <div className="bg-background-primary sticky top-0 z-10">
-      <AppHeader
-        nested
-        centered
-        title={challenge?.title ?? "채팅"}
-        titleSuffix={
-          challenge && <span className="text-fg-secondary shrink-0">{challenge.currentCount}</span>
-        }
-      />
-      {challenge && (challenge.visibility === "PRIVATE" || challenge.visibility === "PUBLIC") && (
-        <p className="text-label-xs text-fg-secondary flex items-center justify-center gap-1 pb-2">
-          {challenge.visibility === "PRIVATE" ? (
-            <LockKeyhole aria-hidden className="size-3" />
-          ) : (
-            <LockKeyholeOpen aria-hidden className="size-3" />
-          )}
-          {challenge.visibility === "PRIVATE" ? "비공개" : "공개"}
-        </p>
-      )}
-    </div>
+    <AppHeader
+      nested
+      centered
+      title={challenge.title}
+      titleSuffix={<span className="text-fg-secondary shrink-0">{challenge.currentCount}</span>}
+      subtitle={
+        showVisibility && (
+          <p className="text-label-sm font-label-normal text-fg-secondary flex items-center gap-1">
+            {isPrivate ? (
+              <LockIcon aria-hidden className="text-icon-sub size-3.5 shrink-0" />
+            ) : (
+              <UnlockIcon aria-hidden className="text-icon-sub size-3.5 shrink-0" />
+            )}
+            {isPrivate ? "비공개" : "공개"}
+          </p>
+        )
+      }
+    />
   );
 }
