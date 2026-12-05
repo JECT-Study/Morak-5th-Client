@@ -9,8 +9,8 @@ const MESSAGE: Record<string, string> = {
 
 /** 로그인 실패(login_failed) 때 백엔드 오류 코드별 안내(AuthErrorCode) */
 const REASON_MESSAGE: Record<string, string> = {
-  AUTH_001: "카카오 인증이 만료됐어요. 다시 시도해 주세요.",
-  AUTH_002: "카카오 로그인 처리 중 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.",
+  AUTH_001: "소셜 인증이 만료됐어요. 다시 시도해 주세요.",
+  AUTH_002: "소셜 로그인 처리 중 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.",
   AUTH_003: "탈퇴한 계정이라 로그인할 수 없어요.",
 };
 
