@@ -7,9 +7,12 @@ import { Fragment, useEffect, useRef, useState } from "react";
 
 import LoginPrompt from "@/features/auth/components/login-prompt";
 import CertificationStory from "@/features/certification/components/certification-story";
-import { StoryReplyForm } from "@/features/certification/components/story-reply-composer";
-import type { CertificationFeedItem } from "@/features/certification/types";
+import {
+  StoryReplyForm,
+  useStoryReply,
+} from "@/features/certification/components/story-reply-composer";
 import { useCertificationFeed } from "@/features/certification/use-certification";
+import { useStoryHistory } from "@/features/certification/use-story-history";
 import { useChallenge } from "@/features/challenge/use-challenge";
 import { ApiError } from "@/shared/api/client";
 import { todayKst } from "@/shared/lib/date";
@@ -137,24 +140,28 @@ function ChatRoom({
     today !== null &&
     !readOnly &&
     challenge.data.myParticipationStatus === "ACTIVE";
-  const [story, setStory] = useState<ChatReply | null>(null);
-  const storyOpenRef = useRef(false);
+  const history = useStoryHistory<ChatReply>();
+  const replyState = useStoryReply(
+    room,
+    (epoch) => {
+      if (history.storyRef.current && epoch === history.epoch.current) history.close();
+    },
+    history.epoch,
+  );
   const storyTrigger = useRef<HTMLButtonElement | null>(null);
   const openReply = (reply: ChatReply, button: HTMLButtonElement) => {
     if (!reply.certDate) return;
     storyTrigger.current = button;
-    storyOpenRef.current = true;
-    setStory(reply);
+    history.open(reply);
   };
-
 
   // 새 메시지가 아래에 붙을 때만 맨 아래로 내린다(이전 메시지를 불러올 때는 그대로).
   // 보내기에 실패하면 아래에 "재 전송" 버튼이 생겨 높이가 늘어나므로 그때도 내린다.
   const lastId = room.messages.at(-1)?.id;
   const failedCount = room.pending.filter((item) => item.status === "failed").length;
   useEffect(() => {
-    if (!storyOpenRef.current) scrollToBottom();
-  }, [lastId, room.pending.length, failedCount]);
+    if (!history.storyRef.current) scrollToBottom();
+  }, [lastId, room.pending.length, failedCount, history.storyRef]);
 
   // 내가 보내면 바로 맨 아래로 내린다. 그려진 다음에 내려야 새 말풍선까지 보인다.
   const send = (text: string) => {
@@ -258,17 +265,15 @@ function ChatRoom({
       ) : (
         <ChatInput onSend={send} disabled={!canSend} />
       )}
-      {story?.certDate && (
+      {history.story?.certDate && (
         <ChatReplyStory
           challengeId={challengeId}
-          reply={story}
-          date={story.certDate}
+          reply={history.story}
+          date={history.story.certDate}
           room={room}
+          replyState={replyState}
           readOnly={Boolean(readOnly)}
-          onClose={() => {
-            storyOpenRef.current = false;
-            setStory(null);
-          }}
+          onClose={history.close}
           restoreFocus={() => storyTrigger.current?.focus()}
         />
       )}
@@ -281,6 +286,7 @@ function ChatReplyStory({
   reply,
   date,
   room,
+  replyState,
   readOnly,
   onClose,
   restoreFocus,
@@ -289,6 +295,7 @@ function ChatReplyStory({
   reply: ChatReply;
   date: string;
   room: ReturnType<typeof useChatRoom>;
+  replyState: ReturnType<typeof useStoryReply>;
   readOnly: boolean;
   onClose: () => void;
   restoreFocus: () => void;
@@ -296,9 +303,8 @@ function ChatReplyStory({
   const feed = useCertificationFeed(String(challengeId), date, true);
   const challenge = useChallenge(String(challengeId));
   const [selectedId, setSelectedId] = useState(reply.certificationId);
-  const [busy, setBusy] = useState(false);
-  const [lockedItems, setLockedItems] = useState<CertificationFeedItem[] | null>(null);
-  const items = lockedItems ?? (feed.isError || feed.isFetching ? [] : (feed.data?.items ?? []));
+  const busy = replyState.sentId !== null;
+  const items = feed.data?.items ?? [];
   const selected = items.find((item) => item.certificationId === selectedId);
   const allowSending =
     !readOnly &&
@@ -323,17 +329,9 @@ function ChatReplyStory({
           <StoryReplyForm
             key={selectedId}
             room={room}
+            reply={replyState}
             certificationId={selectedId}
             allowSending={Boolean(allowSending)}
-            onBusyChange={(next) => {
-              setBusy(next);
-              setLockedItems(next ? items : null);
-            }}
-            onSent={() => {
-              setBusy(false);
-              setLockedItems(null);
-              onClose();
-            }}
           />
         ) : null
       }

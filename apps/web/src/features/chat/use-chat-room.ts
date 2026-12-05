@@ -46,10 +46,12 @@ export function useChatRoom(challengeId: number) {
   const lastIdRef = useRef<number | null>(null);
   /** clientMessageId → 10초 응답 대기 타이머 */
   const timersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const publishingRef = useRef(new Set<string>());
 
   const clearTimer = useCallback((clientMessageId: string) => {
     clearTimeout(timersRef.current.get(clientMessageId));
     timersRef.current.delete(clientMessageId);
+    publishingRef.current.delete(clientMessageId);
   }, []);
 
   /** 받은 메시지를 합치고, 그중 내가 보낸 것(pending에 있는 clientMessageId)은 성공 처리한다 */
@@ -88,6 +90,7 @@ export function useChatRoom(challengeId: number) {
   const failAllSending = useCallback((errorMessage: string) => {
     timersRef.current.forEach(clearTimeout);
     timersRef.current.clear();
+    publishingRef.current.clear();
     setPending((prev) => {
       if (![...prev.values()].some((item) => item.status === "sending")) return prev;
       const next = new Map(prev);
@@ -184,6 +187,8 @@ export function useChatRoom(challengeId: number) {
   /** 실제 전송. 보내기와 다시 보내기가 같이 쓴다 */
   const publish = (message: SendChatMessage) => {
     const { clientMessageId } = message;
+    if (publishingRef.current.has(clientMessageId)) return;
+    publishingRef.current.add(clientMessageId);
     setPending((prev) => new Map(prev).set(clientMessageId, { ...message, status: "sending" }));
 
     const client = clientRef.current;

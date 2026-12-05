@@ -40,7 +40,7 @@ export default function CertificationStory({
   const index = items.findIndex((item) => item.certificationId === selectedId);
   const item = items[index];
   return (
-    <Dialog.Root open={selectedId !== null} onOpenChange={(open) => !open && !locked && onClose()}>
+    <Dialog.Root open={selectedId !== null} onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="bg-surface-inverse/60 fixed inset-0 z-40" />
         <Dialog.Content
@@ -56,7 +56,7 @@ export default function CertificationStory({
             centered
             title="인증 스토리"
             onBack={() => {
-              if (!locked) onClose();
+              onClose();
             }}
           />
           {item ? (

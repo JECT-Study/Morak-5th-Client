@@ -1,67 +1,68 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type FormEvent } from "react";
 
 import { CONNECTION_FAILED, useChatRoom } from "@/features/chat/use-chat-room";
 import { Button } from "@/shared/ui/button";
 
-/** 서버가 같은 clientMessageId로 확인한 뒤에만 채팅방으로 이동한다. */
-export default function StoryReplyComposer({
-  challengeId,
-  ...props
-}: StoryReplyProps & { challengeId: number }) {
-  const router = useRouter();
-  const room = useChatRoom(challengeId);
-  return (
-    <StoryReplyForm
-      {...props}
-      room={room}
-      onSent={() => {
-        props.onSent();
-        router.push(`/challenges/${challengeId}/chat`);
-      }}
-    />
-  );
-}
-
-type StoryReplyProps = {
-  certificationId: number;
-  allowSending: boolean;
-  onBusyChange: (busy: boolean) => void;
-  onSent: () => void;
-};
-
-export function StoryReplyForm({
-  certificationId,
-  allowSending,
-  onBusyChange,
-  onSent,
-  room,
-}: StoryReplyProps & { room: ReturnType<typeof useChatRoom> }) {
+export function useStoryReply(
+  room: ReturnType<typeof useChatRoom>,
+  onSent: (epoch: number) => void,
+  epoch: React.RefObject<number>,
+) {
   const [text, setText] = useState("");
   const [sentId, setSentId] = useState<string | null>(null);
   const sendingRef = useRef(false);
-  const completedRef = useRef(false);
+  const sentEpoch = useRef(0);
+  const handleSent = useEffectEvent(onSent);
   const pending = room.pending.find((item) => item.clientMessageId === sentId);
   const acknowledged =
     sentId !== null && room.messages.some((message) => message.clientMessageId === sentId);
 
   useEffect(() => {
-    if (acknowledged && !completedRef.current) {
-      completedRef.current = true;
-      onSent();
+    if (acknowledged) {
+      sendingRef.current = false;
+      // 서버 확인을 받은 요청만 비워 다음 답장을 허용한다.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSentId(null);
+      setText("");
+      handleSent(sentEpoch.current);
     }
-  }, [acknowledged, onSent]);
+  }, [acknowledged]);
+
+  return {
+    text,
+    setText,
+    sentId,
+    setSentId,
+    sendingRef,
+    pending,
+    epochRef: epoch,
+    sentEpochRef: sentEpoch,
+  };
+}
+
+export function StoryReplyForm({
+  certificationId,
+  allowSending,
+  room,
+  reply,
+}: {
+  certificationId: number;
+  allowSending: boolean;
+  room: ReturnType<typeof useChatRoom>;
+  reply: ReturnType<typeof useStoryReply>;
+}) {
+  const { text, setText, sentId, setSentId, sendingRef, pending, epochRef, sentEpochRef } = reply;
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!allowSending || room.status !== "connected" || sendingRef.current) return;
     const id = room.sendTracked(text, certificationId);
     if (id) {
+      sentEpochRef.current = epochRef.current;
       sendingRef.current = true;
       setSentId(id);
-      onBusyChange(true);
     }
   };
 
@@ -129,7 +130,6 @@ export function StoryReplyForm({
               room.discard(sentId);
               sendingRef.current = false;
               setSentId(null);
-              onBusyChange(false);
             }}
           >
             전송 취소
