@@ -115,3 +115,9 @@ main `e37b096` 기준. 화면 스펙은 [frontend-wiki.md](frontend-wiki.md), �
   - [ ] BE `PROD_ENV`의 `GOOGLE_CLIENT_ID`·`GOOGLE_CLIENT_SECRET`·`GOOGLE_REDIRECT_URI`가 FE와 같은 클라이언트 ID·redirect URI인지 확인.
   - [ ] Google Cloud OAuth 클라이언트의 승인된 리디렉션 URI에 같은 redirect URI 등록.
   - 앱 WebView 안 구글 로그인은 범위 밖이라 버튼을 숨긴다.
+
+### #87 챌린지 상세 시안
+
+- 소개·인증·팀원 탭과 상단 카드, 헤더, 참여 버튼을 시안에 맞췄다. 기존 공유·관리자 메뉴와 포인트 참여 절차를 유지한다.
+- BE #119는 미병합이므로 `participants`가 없는 기존 응답에서는 팀원 준비 중 안내를 유지한다. 인증 피드는 BE의 ACTIVE·COMPLETED·EARLY_ENDED 권한과 동일하게 제한한다.
+- 오너 결정에 따라 시안의 인증·환급 문구를 그대로 표시한다. 이 문구는 현재 위키와 BE 정산 로직에 없는 내용이므로 정책 확인이 필요하다.

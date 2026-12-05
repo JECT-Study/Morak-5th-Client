@@ -4,15 +4,11 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import { ApiError } from "@/shared/api/client";
-import { todayKst } from "@/shared/lib/date";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-import type { ChallengeView } from "../../types";
 import { useChallenge } from "../../use-challenge";
 import { useStartHeldInfo } from "../../use-start-held";
-import { countDays, formatDDay } from "../../utils";
-import { CATEGORY_META } from "../category-picker";
 import ApplyBar from "./apply-bar";
 import ChallengeDetailTabs from "./challenge-detail-tabs";
 import ChallengeInfo from "./challenge-info";
@@ -20,12 +16,6 @@ import StartHeldNotice from "./start-held-notice";
 
 /** 인증 마감(위키 1. 서비스 요약). 모든 챌린지가 같다. */
 const CERTIFICATION_TIME = "매일 23:59까지";
-
-/** 위키에 [확정]으로 적힌 규칙만 안내한다. */
-const NOTICES = [
-  "인증은 매일 23:59까지 할 수 있어요. 시간이 지나면 그날 인증은 할 수 없어요.",
-  "승인된 인증 사진만 팀원에게 보여요.",
-];
 
 /** 시작 전 상태. 인증 탭에 시작 후 열린다는 안내를 보여 준다. */
 const NOT_STARTED_STATUSES = ["RECRUITING", "START_HELD"];
@@ -36,32 +26,6 @@ const CLOSED_STATUSES = ["ENDED", "DISCARDED"];
 /** 결과 행이 생기는 내 참가 상태(완주·퇴장·조기 종료). 종료된 챌린지에서 결과 보기를 연다. */
 const RESULT_MY_STATUSES = ["COMPLETED", "EXPELLED", "EARLY_ENDED"];
 
-/**
- * 표지 배지 문구(위키 4.1).
- * 모집 중이면 시작까지, 진행 중이면 종료까지 남은 일수. 나머지는 상태 이름.
- */
-const toBadgeLabel = ({ status, startDate, endDate, currentCount, capacity }: ChallengeView) => {
-  const today = todayKst();
-  switch (status) {
-    case "RECRUITING":
-      if (currentCount >= capacity) return "모집 마감";
-      return today < startDate ? formatDDay(countDays(today, startDate) - 1) : "시작 대기";
-    case "START_HELD":
-      return "시작 보류";
-    case "IN_PROGRESS":
-      return formatDDay(Math.max(countDays(today, endDate) - 1, 0));
-    case "FINALIZING":
-      return "결과 집계 중";
-    case "ENDED":
-      return "종료";
-    case "DISCARDED":
-      return "폐기됨";
-    default:
-      return "";
-  }
-};
-
-/** 인증 규칙은 여러 줄로 입력될 수 있어 줄마다 한 항목으로 나눈다. */
 const toLines = (text: string) =>
   text
     .split("\n")
@@ -130,11 +94,8 @@ export default function ChallengeDetail() {
       )}
       <ChallengeInfo
         title={challenge.title}
-        category={CATEGORY_META[challenge.category].label}
         coverImageUrl={challenge.coverImageUrl}
-        dDayLabel={toBadgeLabel(challenge)}
         isPrivate={challenge.visibility === "PRIVATE"}
-        verificationLabel="사진 인증"
         startDate={challenge.startDate}
         endDate={challenge.endDate}
         memberCount={challenge.currentCount}
@@ -143,6 +104,15 @@ export default function ChallengeDetail() {
       />
       <ChallengeDetailTabs
         notStarted={NOT_STARTED_STATUSES.includes(challenge.status)}
+        isParticipant={["ACTIVE", "COMPLETED", "EARLY_ENDED"].includes(
+          challenge.myParticipationStatus ?? "",
+        )}
+        members={challenge.participants?.map((member) => ({
+          id: member.userId,
+          nickname: member.nickname ?? "알 수 없는 사용자",
+          imageUrl: member.profileImageUrl,
+          role: member.role === "HOST" ? "owner" : member.role === "DEPUTY" ? "subOwner" : "member",
+        }))}
         certification={{
           challengeId: id,
           canCertify:
@@ -155,13 +125,11 @@ export default function ChallengeDetail() {
           startDate: challenge.startDate,
           endDate: challenge.endDate,
           certificationTime: CERTIFICATION_TIME,
-          verificationMethod: "사진 인증",
           commonMission: challenge.commonMission,
           capacity: challenge.capacity,
           memberCount: challenge.currentCount,
           pointAmount: challenge.pointAmount,
           rules: toLines(challenge.verificationRules),
-          notices: NOTICES,
         }}
       />
       <ApplyBar challenge={challenge} />
@@ -173,7 +141,7 @@ export default function ChallengeDetail() {
 function ChallengeDetailSkeleton() {
   return (
     <div aria-busy="true" aria-label="챌린지 정보를 불러오는 중" className="flex flex-col">
-      <Skeleton className="h-[281px] rounded-none" />
+      <Skeleton className="h-32 rounded-none" />
       <div className="flex flex-col gap-3 p-4">
         <Skeleton className="h-6 w-2/3" />
         <Skeleton className="h-5 w-1/2" />
