@@ -1,4 +1,4 @@
-import type { CHALLENGE_CATEGORIES } from "./create-schema";
+﻿import type { CHALLENGE_CATEGORIES } from "./create-schema";
 
 /** GET /challenges 목록 한 줄 (Swagger ChallengeListItem) */
 export type ChallengeListItem = {
@@ -28,4 +28,6 @@ export type ChallengePage = {
 export type RecruitingFilter = {
   category?: ChallengeListItem["category"];
   keyword?: string;
+  duration?: 7 | 14 | 30;
+  maxPoint?: number;
 };

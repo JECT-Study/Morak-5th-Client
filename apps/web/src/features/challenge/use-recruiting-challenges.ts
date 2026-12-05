@@ -1,24 +1,42 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
-
+﻿import { useQuery } from "@tanstack/react-query";
 import { request } from "@/shared/api/client";
-
 import type { ChallengePage, RecruitingFilter } from "./recruiting-types";
 
 const PAGE_SIZE = 20;
+const MAX_PAGES = 20;
 
-const fetchRecruitingChallenges = (filter: RecruitingFilter, cursor: number | null) => {
-  const query = new URLSearchParams({ size: String(PAGE_SIZE) });
-  if (filter.category) query.set("category", filter.category);
-  if (filter.keyword) query.set("keyword", filter.keyword);
-  if (cursor !== null) query.set("cursor", String(cursor));
-  return request<ChallengePage>(`/api/challenges?${query}`);
-};
+/** BE가 필터·정렬·총 개수를 제공할 때까지 최대 20페이지의 일부 결과를 사용한다. */
+export async function collectRecruitingChallenges(filter: RecruitingFilter, signal: AbortSignal) {
+  const items: ChallengePage["items"] = [];
+  const seenCursors = new Set<number>();
+  const seenIds = new Set<number>();
+  let cursor: number | null = null;
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const query = new URLSearchParams({ size: String(PAGE_SIZE) });
+    if (filter.category) query.set("category", filter.category);
+    if (filter.keyword) query.set("keyword", filter.keyword);
+    if (cursor !== null) query.set("cursor", String(cursor));
+    const result = await request<ChallengePage>(`/api/challenges?${query}`, { signal });
+    for (const item of result.items)
+      if (!seenIds.has(item.id)) {
+        seenIds.add(item.id);
+        items.push(item);
+      }
+    if (!result.hasNext) return { items, partial: false };
+    if (result.nextCursor === null || seenCursors.has(result.nextCursor))
+      throw new Error("잘못된 페이지 커서");
+    seenCursors.add(result.nextCursor);
+    cursor = result.nextCursor;
+  }
+  return { items, partial: true };
+}
 
-/** 모집 중인 공개 챌린지 목록(커서 페이지). 검색 조건이 바뀌면 처음부터 다시 불러온다. */
-export const useRecruitingChallenges = (filter: RecruitingFilter) =>
-  useInfiniteQuery({
-    queryKey: ["challenges", "recruiting", filter],
-    queryFn: ({ pageParam }) => fetchRecruitingChallenges(filter, pageParam),
-    initialPageParam: null as number | null,
-    getNextPageParam: (last) => (last.hasNext ? last.nextCursor : undefined),
+export const recruitingQueryKey = (filter: RecruitingFilter, userId: number | undefined) =>
+  ["challenges", "recruiting", userId, filter.category, filter.keyword] as const;
+
+export const useRecruitingChallenges = (filter: RecruitingFilter, userId: number | undefined) =>
+  useQuery({
+    queryKey: recruitingQueryKey(filter, userId),
+    queryFn: ({ signal }) => collectRecruitingChallenges(filter, signal),
+    enabled: userId !== undefined,
   });
