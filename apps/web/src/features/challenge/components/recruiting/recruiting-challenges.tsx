@@ -69,7 +69,7 @@ export default function RecruitingChallenges() {
     setFilter((prev) => ({ ...prev, keyword: keyword || undefined }));
   };
 
-  // Explicit zero differs from an unset point filter.
+  // 0P를 명시적으로 고른 것과 포인트 조건이 없는 것은 다르다.
   const selectInitialPoint = () => {
     setDraft((prev) => (prev.maxPoint === undefined ? { ...prev, maxPoint: 0 } : prev));
   };
