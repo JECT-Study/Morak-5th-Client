@@ -50,13 +50,13 @@ const PREV_STEP: Partial<Record<Step, Step>> = {
  * - 이용 안내는 모든 항목을 확인해야 '확인했어요'를 누를 수 있다.
  */
 export default function OnboardingFlow() {
-  const { data: me, isError, refetch, isRefetching } = useMyInfo();
+  const { data: me, isError, refetch, isRefetching, isFetchedAfterMount } = useMyInfo(true);
   const hydrated = useSyncExternalStore(
     subscribe,
     () => true,
     () => false,
   );
-  const currentUser = hydrated ? me : undefined;
+  const currentUser = hydrated && isFetchedAfterMount && !isError ? me : undefined;
   if (!currentUser) {
     return (
       <div className="bg-background-primary flex flex-1 flex-col">
