@@ -79,12 +79,18 @@ export default function ChatRoomScreen({ readOnly }: { readOnly?: ReadOnlyReason
   );
 }
 
-/** 채팅방 첫 화면에 필요한 데이터를 기다리는 동안 화면 가운데에 스피너만 보인다. */
+/**
+ * 채팅방 첫 화면에 필요한 데이터를 기다리는 동안 기본 헤더(뒤로가기)와 가운데 스피너만 보인다.
+ * 연결이 오래 걸려도 나갈 수 있게 헤더는 남긴다.
+ */
 function ChatRoomLoading() {
   return (
-    <div className="flex flex-1 items-center justify-center">
-      <Spinner size={48} label="채팅방을 불러오는 중" />
-    </div>
+    <>
+      <ChatRoomHeader />
+      <div className="flex flex-1 items-center justify-center">
+        <Spinner size={48} label="채팅방을 불러오는 중" />
+      </div>
+    </>
   );
 }
 
