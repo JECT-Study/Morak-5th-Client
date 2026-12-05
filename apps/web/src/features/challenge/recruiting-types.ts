@@ -28,4 +28,6 @@ export type ChallengePage = {
 export type RecruitingFilter = {
   category?: ChallengeListItem["category"];
   keyword?: string;
+  duration?: 7 | 14 | 30;
+  maxPoint?: number;
 };

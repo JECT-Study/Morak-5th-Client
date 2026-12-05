@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Search, XCircle } from "lucide-react";
+import { ChevronDown, RotateCcw, Search, SlidersHorizontal, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
@@ -14,8 +14,9 @@ import { Chip } from "@/shared/ui/chip";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { CloseIcon } from "@/shared/ui/icons";
 import { Skeleton } from "@/shared/ui/skeleton";
-import { Spinner } from "@/shared/ui/spinner";
+import { Slider } from "@/shared/ui/slider";
 
+import { filterAndSortChallenges, type RecruitingSort } from "../../recruiting-filter";
 import type { RecruitingFilter } from "../../recruiting-types";
 import { useRecruitingChallenges } from "../../use-recruiting-challenges";
 import { CATEGORY_META } from "../category-picker";
@@ -26,16 +27,25 @@ const FILTER_CATEGORIES = ["STUDY", "EXERCISE", "CAREER", "LIFESTYLE", "READING"
 /**
  * 모집중 탭(위키 5.2): 검색창 + 카테고리 칩 + 모집 중인 공개 챌린지 목록.
  * 검색은 서버 검색이라 입력할 때마다가 아니라 제출(엔터·검색 버튼)할 때 보낸다.
- * 목록 끝이 보이면 다음 페이지를 불러온다.
+ * 서버 검색 결과를 수집한 뒤 기간과 포인트를 적용한다.
  */
 export default function RecruitingChallenges() {
   const [filter, setFilter] = useState<RecruitingFilter>({});
   const [keywordInput, setKeywordInput] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const categoryButtonRef = useRef<HTMLButtonElement>(null);
+  const sheetButtonRef = useRef<HTMLButtonElement | null>(null);
   const [searchFocused, setSearchFocused] = useState(false);
   const [overlayTop, setOverlayTop] = useState(0);
   const [categoryOpen, setCategoryOpen] = useState(false);
+  const [sheet, setSheet] = useState<"all" | "duration" | "point" | null>(null);
+  const [draft, setDraft] = useState<RecruitingFilter>({});
+  const [sort, setSort] = useState<RecruitingSort>("deadline");
+  const activeCount =
+    Number(filter.category !== undefined) +
+    Number(filter.duration !== undefined) +
+    Number(filter.maxPoint !== undefined);
   const [draftCategory, setDraftCategory] = useState<RecruitingFilter["category"]>();
 
   useEffect(() => {
@@ -107,11 +117,22 @@ export default function RecruitingChallenges() {
         </form>
 
         <div
-          className="border-line-subtle flex gap-2 border-b pt-1 pb-2"
+          className="border-line-subtle flex gap-2 overflow-x-auto border-b pt-1 pb-2"
           aria-label="필터"
           inert={searchFocused}
         >
+          {activeCount > 0 && (
+            <button
+              type="button"
+              aria-label="필터 초기화"
+              onClick={() => setFilter({ keyword: filter.keyword })}
+              className="border-line-subtle rounded-16 border px-3"
+            >
+              <RotateCcw aria-hidden className="size-4" />
+            </button>
+          )}
           <Chip
+            ref={categoryButtonRef}
             selected={Boolean(filter.category)}
             variant="outlinedSolidBrand"
             className="font-title aria-pressed:font-title h-[34px] rounded-full"
@@ -122,6 +143,45 @@ export default function RecruitingChallenges() {
           >
             관심분야 <ChevronDown aria-hidden className="size-4" />
           </Chip>
+          {(
+            [
+              ["duration", "기간"],
+              ["point", "포인트"],
+            ] as const
+          ).map(([key, label]) => (
+            <Chip
+              key={key}
+              selected={
+                key === "duration" ? filter.duration !== undefined : filter.maxPoint !== undefined
+              }
+              variant="outlinedSolidBrand"
+              className="font-title h-[34px] rounded-full"
+              onClick={(event) => {
+                sheetButtonRef.current = event.currentTarget;
+                setDraft(filter);
+                setSheet(key);
+              }}
+            >
+              {label} <ChevronDown aria-hidden className="size-4" />
+            </Chip>
+          ))}
+          <button
+            type="button"
+            aria-label={`통합 필터${activeCount ? ` ${activeCount}개 적용됨` : ""}`}
+            onClick={(event) => {
+              sheetButtonRef.current = event.currentTarget;
+              setDraft(filter);
+              setSheet("all");
+            }}
+            className="text-fg-brand relative ml-auto"
+          >
+            <SlidersHorizontal aria-hidden className="size-5" />
+            {activeCount > 0 && (
+              <span className="bg-surface-brand text-fg-inverse absolute -top-2 -right-2 rounded-full px-1 text-xs">
+                {activeCount}
+              </span>
+            )}
+          </button>
         </div>
       </div>
 
@@ -142,6 +202,8 @@ export default function RecruitingChallenges() {
       >
         <RecruitingList
           filter={filter}
+          sort={sort}
+          onSortChange={setSort}
           onSearchAgain={() => {
             setKeywordInput("");
             setFilter((prev) => ({ ...prev, keyword: undefined }));
@@ -150,8 +212,123 @@ export default function RecruitingChallenges() {
         />
       </div>
       <BottomSheet
+        open={sheet !== null}
+        onOpenChange={(open) => {
+          if (!open) setSheet(null);
+        }}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          sheetButtonRef.current?.focus();
+        }}
+        title={sheet === "all" ? "필터" : sheet === "duration" ? "기간" : "포인트"}
+        action={
+          <button type="button" aria-label="닫기" onClick={() => setSheet(null)}>
+            <CloseIcon aria-hidden className="size-6" />
+          </button>
+        }
+      >
+        {sheet === "all" && (
+          <section>
+            <h3 className="font-title text-fg-neutral mb-2">관심 분야</h3>
+            <div className="flex flex-wrap gap-2">
+              {FILTER_CATEGORIES.map((category) => (
+                <Chip
+                  key={category}
+                  selected={draft.category === category}
+                  onClick={() =>
+                    setDraft((prev) => ({
+                      ...prev,
+                      category: prev.category === category ? undefined : category,
+                    }))
+                  }
+                >
+                  {CATEGORY_META[category].label}
+                </Chip>
+              ))}
+            </div>
+          </section>
+        )}
+        {sheet !== "point" && (
+          <section>
+            <h3 className="font-title text-fg-neutral mb-2">기간</h3>
+            <div className="flex flex-wrap gap-2">
+              {([7, 14, 30] as const).map((duration) => (
+                <Chip
+                  key={duration}
+                  selected={draft.duration === duration}
+                  onClick={() =>
+                    setDraft((prev) => ({
+                      ...prev,
+                      duration: prev.duration === duration ? undefined : duration,
+                    }))
+                  }
+                >
+                  {duration === 30 ? "30일 이상" : `${duration}일`}
+                </Chip>
+              ))}
+            </div>
+          </section>
+        )}
+        {sheet !== "duration" && (
+          <section>
+            <h3 className="font-title text-fg-neutral mb-2">포인트</h3>
+            <Slider
+              label="최대 포인트"
+              value={draft.maxPoint ?? 0}
+              onValueChange={(maxPoint) => setDraft((prev) => ({ ...prev, maxPoint }))}
+            />
+            <button
+              type="button"
+              className="text-fg-brand text-sm"
+              onClick={() =>
+                setDraft((prev) => ({
+                  ...prev,
+                  maxPoint: prev.maxPoint === undefined ? 0 : undefined,
+                }))
+              }
+            >
+              {draft.maxPoint === undefined ? "0P 이하 선택" : "포인트 조건 해제"}
+            </button>
+          </section>
+        )}
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            onClick={() =>
+              setDraft((prev) =>
+                sheet === "duration"
+                  ? { ...prev, duration: undefined }
+                  : sheet === "point"
+                    ? { ...prev, maxPoint: undefined }
+                    : { keyword: prev.keyword },
+              )
+            }
+          >
+            초기화
+          </Button>
+          <Button
+            fullWidth
+            disabled={
+              draft.category === filter.category &&
+              draft.duration === filter.duration &&
+              draft.maxPoint === filter.maxPoint
+            }
+            onClick={() => {
+              setFilter(draft);
+              setSheet(null);
+            }}
+          >
+            선택완료
+          </Button>
+        </div>
+      </BottomSheet>
+      <BottomSheet
         open={categoryOpen}
         onOpenChange={setCategoryOpen}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          categoryButtonRef.current?.focus();
+        }}
         title="관심분야"
         action={
           <button type="button" aria-label="닫기" onClick={() => setCategoryOpen(false)}>
@@ -193,38 +370,18 @@ function RecruitingList({
   filter,
   onSearchAgain,
   onRestoreSearchFocus,
+  sort,
+  onSortChange,
 }: {
   filter: RecruitingFilter;
+  sort: RecruitingSort;
+  onSortChange: (sort: RecruitingSort) => void;
   onSearchAgain: () => void;
   onRestoreSearchFocus: () => void;
 }) {
   const router = useRouter();
   const { error: myInfoError } = useMyInfo();
-  const {
-    data,
-    error,
-    isPending,
-    refetch,
-    isRefetching,
-    hasNextPage,
-    fetchNextPage,
-    isFetchingNextPage,
-  } = useRecruitingChallenges(filter);
-  const sentinelRef = useRef<HTMLDivElement>(null);
-
-  // 목록 끝(sentinel)이 화면에 들어오면 다음 페이지를 부른다.
-  useEffect(() => {
-    const sentinel = sentinelRef.current;
-    if (!sentinel || !hasNextPage) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !isFetchingNextPage) fetchNextPage();
-      },
-      { rootMargin: "200px" },
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  const { data, error, isPending, refetch, isRefetching } = useRecruitingChallenges(filter);
 
   if (isPending) {
     return (
@@ -262,19 +419,28 @@ function RecruitingList({
     );
   }
 
-  const challenges = data.pages.flatMap((page) => page.items);
+  if (!data) return null;
+  const challenges = filterAndSortChallenges(data.items, filter, sort);
   if (challenges.length === 0) {
-    const filtered = Boolean(filter.category || filter.keyword);
+    const filtered = Boolean(
+      filter.category || filter.keyword || filter.duration || filter.maxPoint !== undefined,
+    );
     return (
       <>
         <ListMessage
-          message={filtered ? "조건에 맞는 챌린지가 없어요." : "지금 모집 중인 챌린지가 없어요."}
+          message={
+            data.partial
+              ? "최대 20페이지에서 조건에 맞는 챌린지가 없어요. 더 많은 결과가 있을 수 있어요."
+              : filtered
+                ? "조건에 맞는 챌린지가 없어요."
+                : "지금 모집 중인 챌린지가 없어요."
+          }
         >
           <Button asChild size="md">
             <LoginRequiredLink href="/challenges/new/daily">챌린지 만들기</LoginRequiredLink>
           </Button>
         </ListMessage>
-        {filter.keyword && (
+        {filter.keyword && !data.partial && (
           <ConfirmDialog
             open
             onOpenChange={(open) => !open && onSearchAgain()}
@@ -301,6 +467,25 @@ function RecruitingList({
 
   return (
     <>
+      <div className="flex items-center justify-between px-4">
+        <span>
+          {data.partial
+            ? `일부 결과 ${challenges.length}개 (최대 20페이지 수집)`
+            : `총 ${challenges.length}개`}
+        </span>
+        <label>
+          정렬{" "}
+          <select
+            aria-label="정렬"
+            value={sort}
+            onChange={(event) => onSortChange(event.target.value as RecruitingSort)}
+          >
+            <option value="deadline">마감 임박순</option>
+            <option value="latest">최신순</option>
+            <option value="remaining">남은 자리순</option>
+          </select>
+        </label>
+      </div>
       <ul className="flex flex-col gap-4 px-4">
         {challenges.map((challenge) => (
           <li key={challenge.id}>
@@ -308,20 +493,6 @@ function RecruitingList({
           </li>
         ))}
       </ul>
-      <div ref={sentinelRef} aria-hidden />
-      {isFetchingNextPage && (
-        <div className="flex justify-center">
-          <Spinner size={32} />
-        </div>
-      )}
-      {/* 다음 페이지 요청이 실패하면 자동으로 다시 부르지 않으므로 직접 다시 시도할 수 있게 한다. */}
-      {hasNextPage && !isFetchingNextPage && (
-        <div className="flex justify-center">
-          <Button variant="outline" size="sm" onClick={() => fetchNextPage()}>
-            더 보기
-          </Button>
-        </div>
-      )}
     </>
   );
 }
