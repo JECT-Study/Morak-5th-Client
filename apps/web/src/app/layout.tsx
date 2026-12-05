@@ -4,8 +4,14 @@ import "./globals.css";
 import Providers from "./providers";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://morak-web.vercel.app"),
   title: "모락",
   description: "모두 모이면 즐겁다, 함께하는 자기계발 챌린지",
+  icons: { icon: { url: "/favicon.svg", type: "image/svg+xml" } },
+  openGraph: {
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "모락" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/og-image.png"] },
 };
 
 // viewport-fit=cover여야 노치·홈 인디케이터 영역에 env(safe-area-inset-*) 값이 들어온다(쓸 때는 globals.css의 --safe-area-* 변수).
