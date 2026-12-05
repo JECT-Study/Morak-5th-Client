@@ -1,4 +1,5 @@
-﻿import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { MyUserInfo } from "@/features/auth/types";
 import { request } from "@/shared/api/client";
 import type { ChallengePage, RecruitingFilter } from "./recruiting-types";
 
@@ -34,9 +35,34 @@ export async function collectRecruitingChallenges(filter: RecruitingFilter, sign
 export const recruitingQueryKey = (filter: RecruitingFilter, userId: number | undefined) =>
   ["challenges", "recruiting", userId, filter.category, filter.keyword] as const;
 
-export const useRecruitingChallenges = (filter: RecruitingFilter, userId: number | undefined) =>
-  useQuery({
+export async function collectVerifiedRecruitingChallenges(
+  filter: RecruitingFilter,
+  userId: number | undefined,
+  signal: AbortSignal,
+  refreshIdentity: () => void,
+) {
+  const result = await collectRecruitingChallenges(filter, signal);
+  try {
+    const current = await request<MyUserInfo>("/api/users/me", { signal });
+    if (current.userId === userId) return result;
+  } catch (error) {
+    if (signal.aborted) throw error;
+    refreshIdentity();
+    throw error;
+  }
+  refreshIdentity();
+  throw new Error("Account changed while loading challenges");
+}
+
+export const useRecruitingChallenges = (filter: RecruitingFilter, userId: number | undefined) => {
+  const queryClient = useQueryClient();
+  return useQuery({
     queryKey: recruitingQueryKey(filter, userId),
-    queryFn: ({ signal }) => collectRecruitingChallenges(filter, signal),
+    queryFn: ({ signal }) =>
+      collectVerifiedRecruitingChallenges(filter, userId, signal, () => {
+        void queryClient.invalidateQueries({ queryKey: ["chat", "identity"] });
+      }),
     enabled: userId !== undefined,
+    retry: false,
   });
+};

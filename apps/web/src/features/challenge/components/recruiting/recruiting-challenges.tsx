@@ -34,6 +34,8 @@ export default function RecruitingChallenges() {
   const [keywordInput, setKeywordInput] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const categoryButtonRef = useRef<HTMLButtonElement>(null);
+  const sheetButtonRef = useRef<HTMLButtonElement | null>(null);
   const [searchFocused, setSearchFocused] = useState(false);
   const [overlayTop, setOverlayTop] = useState(0);
   const [categoryOpen, setCategoryOpen] = useState(false);
@@ -130,6 +132,7 @@ export default function RecruitingChallenges() {
             </button>
           )}
           <Chip
+            ref={categoryButtonRef}
             selected={Boolean(filter.category)}
             variant="outlinedSolidBrand"
             className="font-title aria-pressed:font-title h-[34px] rounded-full"
@@ -153,7 +156,8 @@ export default function RecruitingChallenges() {
               }
               variant="outlinedSolidBrand"
               className="font-title h-[34px] rounded-full"
-              onClick={() => {
+              onClick={(event) => {
+                sheetButtonRef.current = event.currentTarget;
                 setDraft(filter);
                 setSheet(key);
               }}
@@ -164,7 +168,8 @@ export default function RecruitingChallenges() {
           <button
             type="button"
             aria-label={`통합 필터${activeCount ? ` ${activeCount}개 적용됨` : ""}`}
-            onClick={() => {
+            onClick={(event) => {
+              sheetButtonRef.current = event.currentTarget;
               setDraft(filter);
               setSheet("all");
             }}
@@ -210,6 +215,10 @@ export default function RecruitingChallenges() {
         open={sheet !== null}
         onOpenChange={(open) => {
           if (!open) setSheet(null);
+        }}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          sheetButtonRef.current?.focus();
         }}
         title={sheet === "all" ? "필터" : sheet === "duration" ? "기간" : "포인트"}
         action={
@@ -283,7 +292,18 @@ export default function RecruitingChallenges() {
           </section>
         )}
         <div className="flex gap-2">
-          <Button variant="outline" onClick={() => setDraft({ keyword: filter.keyword })}>
+          <Button
+            variant="outline"
+            onClick={() =>
+              setDraft((prev) =>
+                sheet === "duration"
+                  ? { ...prev, duration: undefined }
+                  : sheet === "point"
+                    ? { ...prev, maxPoint: undefined }
+                    : { keyword: prev.keyword },
+              )
+            }
+          >
             초기화
           </Button>
           <Button
@@ -305,6 +325,10 @@ export default function RecruitingChallenges() {
       <BottomSheet
         open={categoryOpen}
         onOpenChange={setCategoryOpen}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          categoryButtonRef.current?.focus();
+        }}
         title="관심분야"
         action={
           <button type="button" aria-label="닫기" onClick={() => setCategoryOpen(false)}>
@@ -459,7 +483,7 @@ function RecruitingList({
       <div className="flex items-center justify-between px-4">
         <span>
           {data.partial
-            ? `수집한 결과 중 ${challenges.length}개 (최대 20페이지)`
+            ? `일부 결과 ${challenges.length}개 (최대 20페이지 수집)`
             : `총 ${challenges.length}개`}
         </span>
         <label>
