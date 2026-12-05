@@ -3,6 +3,7 @@
 import { ChevronDown, RotateCcw, Search, SlidersHorizontal, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { DropdownMenu } from "radix-ui";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import LoginRequiredLink from "@/features/auth/components/login-required-link";
@@ -12,7 +13,7 @@ import { Button } from "@/shared/ui/button";
 import BottomSheet from "@/shared/ui/bottom-sheet";
 import { Chip } from "@/shared/ui/chip";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
-import { CloseIcon } from "@/shared/ui/icons";
+import { ArrowDownIcon, CloseIcon } from "@/shared/ui/icons";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Slider } from "@/shared/ui/slider";
 
@@ -513,23 +514,12 @@ function RecruitingList({
   return (
     <>
       <div className="flex items-center justify-between px-4">
-        <span>
+        <span className="text-body-lg font-body-strong text-fg-neutral">
           {data.partial
             ? `일부 결과 ${challenges.length}개 (최대 20페이지 수집)`
             : `총 ${challenges.length}개`}
         </span>
-        <label>
-          정렬{" "}
-          <select
-            aria-label="정렬"
-            value={sort}
-            onChange={(event) => onSortChange(event.target.value as RecruitingSort)}
-          >
-            <option value="deadline">마감 임박순</option>
-            <option value="latest">최신순</option>
-            <option value="remaining">남은 자리순</option>
-          </select>
-        </label>
+        <SortDropdown sort={sort} onSortChange={onSortChange} />
       </div>
       <ul className="flex flex-col gap-4 px-4">
         {challenges.map((challenge) => (
@@ -539,6 +529,67 @@ function RecruitingList({
         ))}
       </ul>
     </>
+  );
+}
+
+const SORT_OPTIONS: { value: RecruitingSort; label: string }[] = [
+  { value: "deadline", label: "마감 임박순" },
+  { value: "latest", label: "최신순" },
+  { value: "remaining", label: "남은 자리순" },
+];
+
+/**
+ * 정렬 드롭다운(Figma Sort Dropdown 3178:11662).
+ * 버튼: 14 Regular fg-secondary + 16px 화살표. 목록: 폭 129, 흰 카드 radius 12, shadow-raised,
+ * 위아래 12·항목 간격 8, 항목 px16 py8 14 Medium.
+ */
+function SortDropdown({
+  sort,
+  onSortChange,
+}: {
+  sort: RecruitingSort;
+  onSortChange: (sort: RecruitingSort) => void;
+}) {
+  const label = SORT_OPTIONS.find((option) => option.value === sort)?.label;
+  return (
+    <DropdownMenu.Root modal={false}>
+      <DropdownMenu.Trigger asChild>
+        <button
+          type="button"
+          aria-label={`정렬: ${label}`}
+          className="group text-body-sm font-body-normal text-fg-secondary rounded-8 focus-visible:ring-line-focus flex h-7 items-center gap-2 py-1 focus-visible:ring-2 focus-visible:outline-none"
+        >
+          {label}
+          <ArrowDownIcon
+            aria-hidden
+            className="text-icon-sub shrink-0 transition-transform group-data-[state=open]:rotate-180"
+          />
+        </button>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content
+          align="end"
+          sideOffset={4}
+          className="bg-surface-primary rounded-12 shadow-raised motion-safe:data-[state=open]:animate-dropdown-in motion-safe:data-[state=closed]:animate-dropdown-out z-20 w-[129px] origin-(--radix-dropdown-menu-content-transform-origin) py-3"
+        >
+          <DropdownMenu.RadioGroup
+            value={sort}
+            onValueChange={(value) => onSortChange(value as RecruitingSort)}
+            className="flex flex-col gap-2"
+          >
+            {SORT_OPTIONS.map((option) => (
+              <DropdownMenu.RadioItem
+                key={option.value}
+                value={option.value}
+                className="text-body-sm font-body-strong text-fg-secondary data-[highlighted]:bg-surface-secondary data-[state=checked]:text-fg-neutral cursor-pointer px-4 py-2 outline-none"
+              >
+                {option.label}
+              </DropdownMenu.RadioItem>
+            ))}
+          </DropdownMenu.RadioGroup>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
   );
 }
 
