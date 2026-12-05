@@ -47,13 +47,13 @@ type GuideStepProps = {
 export default function GuideStep({ confirmed, onConfirmChange }: GuideStepProps) {
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1">
         <h2 className="text-title-2-5 font-title text-fg-neutral">
           함께 도전하기 전,
           <br />
           <span className="text-fg-brand">이용방법을</span> 확인해 주세요!
         </h2>
-        <p className="text-body-sm font-body-normal text-fg-secondary">
+        <p className="text-body-lg font-body-normal text-fg-secondary">
           각 항목을 모두 체크해야 다음으로 넘어갈 수 있어요.
         </p>
       </div>

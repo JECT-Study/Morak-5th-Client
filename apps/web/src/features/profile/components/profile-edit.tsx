@@ -41,8 +41,10 @@ export default function ProfileEdit() {
     error: meError,
     refetch: refetchMe,
     isRefetching: isRefetchingMe,
-  } = useMyInfo();
-  const { data: profile, error, refetch, isRefetching } = useUserProfile(me?.userId);
+    isFetchedAfterMount,
+  } = useMyInfo(true);
+  const verifiedMe = isFetchedAfterMount && !meError && !isRefetchingMe ? me : undefined;
+  const { data: profile, error, refetch, isRefetching } = useUserProfile(verifiedMe?.userId);
 
   if (meError || error) {
     return (
@@ -65,7 +67,7 @@ export default function ProfileEdit() {
     );
   }
 
-  if (!me || !profile || profile.userId !== me.userId) {
+  if (!verifiedMe || !profile || profile.userId !== verifiedMe.userId) {
     return (
       <>
         <AppHeader nested centered title="정보 수정" backHref="/my" />
@@ -79,14 +81,16 @@ export default function ProfileEdit() {
   }
 
   // 프로필이 온 뒤에 폼을 만들어야 처음 값이 채워진다.
-  return <ProfileEditForm key={me.userId} profile={profile} nickname={me.nickname} />;
+  return (
+    <ProfileEditForm key={verifiedMe.userId} profile={profile} nickname={verifiedMe.nickname} />
+  );
 }
 
 function ProfileEditForm({ profile, nickname }: { profile: UserProfile; nickname: string | null }) {
   const router = useRouter();
   const setFlash = useSetFlash();
   const [initial] = useState(() => ({ ...toForm(profile), nickname: nickname ?? "" }));
-  const { form, errors, updateForm, validate, setFieldError } = useProfileForm(nickname, initial);
+  const { form, errors, updateForm, validate, setFieldError } = useProfileForm(undefined, initial);
   const { save, isPending, errorMessage } = useUpdateProfile({
     userId: profile.userId,
     onNicknameTaken: () => setFieldError("nickname", NICKNAME_TAKEN),
@@ -98,15 +102,12 @@ function ProfileEditForm({ profile, nickname }: { profile: UserProfile; nickname
 
   const submit = () => {
     if (!validate()) return;
-    save(
-      { ...toOnboardingRequest(form), nickname: nickname || form.nickname.trim() },
-      {
-        onSuccess: () => {
-          setFlash("변경 사항이 저장되었어요.");
-          goMyPage();
-        },
+    save(toOnboardingRequest(form), {
+      onSuccess: () => {
+        setFlash("변경 사항이 저장되었어요.");
+        goMyPage();
       },
-    );
+    });
   };
 
   return (
@@ -118,12 +119,7 @@ function ProfileEditForm({ profile, nickname }: { profile: UserProfile; nickname
         onBack={() => (dirty ? setLeaving(true) : goMyPage())}
       />
       <main className="flex flex-1 flex-col gap-6 px-4 pt-4">
-        <ProfileFields
-          form={form}
-          errors={errors}
-          onChange={updateForm}
-          nicknameLocked={!!nickname}
-        />
+        <ProfileFields form={form} errors={errors} onChange={updateForm} nicknameLocked={false} />
       </main>
       <div className="bg-background-primary sticky bottom-0 flex flex-col gap-2 px-4 pt-3 pb-[calc(var(--safe-area-bottom)+16px)]">
         {errorMessage && (
