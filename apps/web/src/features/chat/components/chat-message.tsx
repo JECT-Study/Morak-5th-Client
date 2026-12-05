@@ -74,9 +74,9 @@ export function IncomingMessage({
     // 이어 보낸 메시지는 목록 간격(24px)을 줄여 8px만 띄운다.
     <li className={`flex items-start gap-3 ${continued ? "-mt-4" : ""}`}>
       {continued ? (
-        <span aria-hidden className="w-12 shrink-0" />
+        <span aria-hidden className="w-9 shrink-0" />
       ) : (
-        <Avatar imageUrl={message.sender?.profileImageUrl} className="size-12" />
+        <Avatar imageUrl={message.sender?.profileImageUrl} className="size-9" variant="chat" />
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         {!continued && (
