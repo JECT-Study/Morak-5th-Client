@@ -45,31 +45,35 @@ export default function BottomSheet({
         <Drawer.Content
           aria-describedby={undefined}
           onCloseAutoFocus={onCloseAutoFocus}
-          className="bg-surface-primary rounded-t-20 max-w-app shadow-sheet fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[100dvh] w-full flex-col gap-4 overflow-y-auto px-4 pt-2 pb-[calc(var(--safe-area-bottom)+16px)] outline-none"
+          className="bg-surface-primary rounded-t-20 max-w-app shadow-sheet fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[100dvh] w-full flex-col outline-none"
         >
-          {/* Figma 손잡이(36×4). vaul은 시트 전체를 끌 수 있어 손잡이는 모양만 둔다. */}
-          <div
-            aria-hidden
-            className="rounded-max bg-surface-secondary-pressed mx-auto h-1 w-9 shrink-0"
-          />
-          {action ? (
-            <div className="flex items-center gap-4 pt-4">
-              <Drawer.Title className="text-title-2 font-title text-fg-neutral min-w-0 flex-1">
+          <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-4 pt-2 pb-[calc(var(--safe-area-bottom)+16px)]">
+            {/* Figma 손잡이(36×4). vaul은 시트 전체를 끌 수 있어 손잡이는 모양만 둔다. */}
+            <div
+              aria-hidden
+              className="rounded-max bg-surface-secondary-pressed mx-auto h-1 w-9 shrink-0"
+            />
+            {action ? (
+              <div className="flex items-center gap-4 pt-4">
+                <Drawer.Title className="text-title-2 font-title text-fg-neutral min-w-0 flex-1">
+                  {title}
+                </Drawer.Title>
+                <div className="text-fg-neutral flex size-[34px] shrink-0 items-center justify-center">
+                  {action}
+                </div>
+              </div>
+            ) : (
+              <Drawer.Title className="text-title-1 font-title text-fg-primary">
                 {title}
               </Drawer.Title>
-              <div className="text-fg-neutral flex size-[34px] shrink-0 items-center justify-center">
-                {action}
+            )}
+            {children}
+            {footer && (
+              <div className="pt-1 pb-[calc(max(var(--safe-area-bottom),20px)+4px-var(--safe-area-bottom))]">
+                {footer}
               </div>
-            </div>
-          ) : (
-            <Drawer.Title className="text-title-1 font-title text-fg-primary">{title}</Drawer.Title>
-          )}
-          {children}
-          {footer && (
-            <div className="pt-1 pb-[calc(max(var(--safe-area-bottom),20px)+4px-var(--safe-area-bottom))]">
-              {footer}
-            </div>
-          )}
+            )}
+          </div>
         </Drawer.Content>
       </Drawer.Portal>
     </Drawer.Root>

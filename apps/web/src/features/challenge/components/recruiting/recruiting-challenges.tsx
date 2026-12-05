@@ -238,7 +238,7 @@ export default function RecruitingChallenges() {
               초기화
             </Button>
             <Button
-              fullWidth
+              className="min-w-0 flex-1"
               disabled={
                 draft.category === filter.category &&
                 draft.duration === filter.duration &&
