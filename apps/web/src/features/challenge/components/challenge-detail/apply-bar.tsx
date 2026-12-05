@@ -92,7 +92,7 @@ function ApplySheet({ open, onOpenChange, challenge }: ApplySheetProps) {
   const [confirm, setConfirm] = useState(false);
   const apply = useApplyChallenge(String(challenge.id));
   const usesPoint = challenge.pointAmount > 0;
-  const { data: ledger } = usePointLedger();
+  const { data: ledger, isError: ledgerError, refetch: refetchLedger } = usePointLedger();
   const balance = ledger?.pages[0]?.balance;
   const short = usesPoint && balance !== undefined && balance < challenge.pointAmount;
 
@@ -106,6 +106,9 @@ function ApplySheet({ open, onOpenChange, challenge }: ApplySheetProps) {
         onSuccess: () => {
           setConfirm(false);
           onOpenChange(false);
+        },
+        onError: (error) => {
+          if (error instanceof ApiError && error.code === "POINT_002") void refetchLedger();
         },
       },
     );
@@ -169,21 +172,21 @@ function ApplySheet({ open, onOpenChange, challenge }: ApplySheetProps) {
         <div className="flex flex-col py-3">
           <div className="flex h-12 items-center justify-between">
             <span className="text-body-lg text-fg-neutral">걸어야 할 포인트</span>
-            <strong className="text-title-0 text-fg-secondary">
+            <strong className="text-title-0 font-title text-fg-secondary">
               {formatPoint(challenge.pointAmount)}
             </strong>
           </div>
           <div className="flex h-12 items-center justify-between">
             <span className="text-body-lg text-fg-neutral">내 포인트</span>
-            <strong className="text-title-0 text-fg-secondary">
+            <strong className="text-title-0 font-title text-fg-secondary">
               {balance === undefined ? "확인 중" : formatPoint(balance)}
             </strong>
           </div>
           <div className="flex h-12 items-center justify-between">
-            <strong className="text-title-1 text-fg-neutral">
+            <strong className="text-title-1 font-title text-fg-neutral">
               {short ? "부족" : "지원 후 잔액"}
             </strong>
-            <strong className="text-title-3 text-fg-brand">
+            <strong className="text-title-3 font-title text-fg-brand">
               {balance === undefined ? "-" : formatPoint(Math.abs(balance - challenge.pointAmount))}
             </strong>
           </div>
@@ -192,6 +195,15 @@ function ApplySheet({ open, onOpenChange, challenge }: ApplySheetProps) {
           <p role="alert" className="text-label-sm text-danger">
             {applyErrorMessage(apply.error)}
           </p>
+        )}
+        {ledgerError && balance === undefined && (
+          <button
+            type="button"
+            className="text-body-sm text-fg-secondary underline"
+            onClick={() => void refetchLedger()}
+          >
+            포인트를 불러오지 못했어요. 다시 시도하기
+          </button>
         )}
       </BottomSheet>
     );

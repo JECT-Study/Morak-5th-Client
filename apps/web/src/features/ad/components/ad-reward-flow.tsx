@@ -13,9 +13,10 @@ import { toRewardErrorMessage, toRewardMessage } from "../messages";
 type Props = {
   children: (open: () => void, pending: boolean) => ReactNode;
   unavailable?: ReactNode;
+  onRewarded?: () => void;
 };
 
-export function AdRewardFlow({ children, unavailable = null }: Props) {
+export function AdRewardFlow({ children, unavailable = null, onRewarded }: Props) {
   const { available, show, isPending } = useRewardedAd();
   const [dialog, setDialog] = useState<"confirm" | "limit" | "success" | null>(null);
   const [gained, setGained] = useState(0);
@@ -25,6 +26,7 @@ export function AdRewardFlow({ children, unavailable = null }: Props) {
     setMessage(null);
     try {
       const result = await show();
+      if (result.status === "rewarded") onRewarded?.();
       if (result.status === "rewarded" && result.credited) {
         setGained(result.gained);
         setDialog("success");
@@ -113,7 +115,13 @@ export function AdRewardFlow({ children, unavailable = null }: Props) {
                 disabled={isPending}
                 onClick={() => (dialog === "confirm" ? void watch() : setDialog(null))}
               >
-                {dialog === "confirm" ? "광고 보기" : "완료"}
+                <span aria-live="polite">
+                  {isPending
+                    ? "광고 보상을 확인하고 있어요"
+                    : dialog === "confirm"
+                      ? "광고 보기"
+                      : "완료"}
+                </span>
               </Button>
             </div>
           </AlertDialog.Content>
