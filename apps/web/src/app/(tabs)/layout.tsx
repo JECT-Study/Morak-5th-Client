@@ -11,7 +11,7 @@ import TabTransition from "@/shared/layout/tab-transition";
 export default function TabsLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <div className="flex flex-1 flex-col overflow-x-clip bg-inherit pb-[calc(70px+env(safe-area-inset-bottom))]">
+      <div className="flex flex-1 flex-col overflow-x-clip bg-inherit pb-[calc(70px+var(--safe-area-bottom))]">
         <TabTransition>{children}</TabTransition>
       </div>
       <TabBar />

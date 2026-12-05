@@ -23,7 +23,7 @@ export default function WithdrawalForm() {
   const { withdraw, isPending, errorMessage } = useWithdraw();
 
   return (
-    <main className="flex flex-1 flex-col gap-6 px-4 pt-4 pb-[calc(24px+env(safe-area-inset-bottom))]">
+    <main className="flex flex-1 flex-col gap-6 px-4 pt-4 pb-[calc(24px+var(--safe-area-bottom))]">
       <section className="flex flex-col gap-3">
         <h2 className="text-title-2 font-title text-fg-primary">탈퇴하기 전에 확인해 주세요</h2>
         <ul className="text-body-md font-body-normal text-fg-secondary flex list-disc flex-col gap-2 pl-5">

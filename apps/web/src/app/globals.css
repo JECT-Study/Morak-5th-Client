@@ -5,6 +5,20 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /*
+ * 안전 영역(노치·홈 인디케이터·시스템 바) 여백. env()를 직접 쓰지 말고 이 변수를 쓴다.
+ * Android 앱은 네이티브(SafeAreaView)가 이미 여백을 넣는데 WebView의 env()에도 값이 들어와 두 번 적용되므로 0으로 둔다.
+ */
+:root {
+  --safe-area-top: env(safe-area-inset-top);
+  --safe-area-bottom: env(safe-area-inset-bottom);
+}
+
+:root[data-android-app] {
+  --safe-area-top: 0px;
+  --safe-area-bottom: 0px;
+}
+
+/*
  * 모락 디자인 시스템 토큰을 Tailwind 유틸리티로 노출한다.
  * 예) text-fg-primary, bg-surface-brand, border-line, rounded-8, text-label-md font-label-strong
  */

@@ -42,7 +42,7 @@ export default function BottomSheet({
         <Drawer.Content
           aria-describedby={undefined}
           onCloseAutoFocus={onCloseAutoFocus}
-          className="bg-surface-primary border-line-subtle rounded-t-20 max-w-app shadow-sheet fixed inset-x-0 bottom-0 z-50 mx-auto flex w-full flex-col gap-4 border-t px-4 pt-2 pb-[calc(env(safe-area-inset-bottom)+16px)] outline-none"
+          className="bg-surface-primary border-line-subtle rounded-t-20 max-w-app shadow-sheet fixed inset-x-0 bottom-0 z-50 mx-auto flex w-full flex-col gap-4 border-t px-4 pt-2 pb-[calc(var(--safe-area-bottom)+16px)] outline-none"
         >
           {/* Figma 손잡이(36×4). vaul은 시트 전체를 끌 수 있어 손잡이는 모양만 둔다. */}
           <div

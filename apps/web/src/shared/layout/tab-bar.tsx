@@ -38,7 +38,7 @@ export default function TabBar() {
   return (
     <nav
       aria-label="주요 메뉴"
-      className="max-w-app border-line-subtle bg-background-primary fixed inset-x-0 bottom-0 z-10 mx-auto border-t pb-[env(safe-area-inset-bottom)]"
+      className="max-w-app border-line-subtle bg-background-primary fixed inset-x-0 bottom-0 z-10 mx-auto border-t pb-[var(--safe-area-bottom)]"
     >
       <ul className="flex">
         {TABS.map(({ href, label, icon }) => {

@@ -58,7 +58,7 @@ export default function AppHeader({
   if (nested || centered) {
     return (
       <header
-        className={`sticky top-0 z-10 bg-inherit pt-[env(safe-area-inset-top)] ${nested ? "border-line-subtle border-b" : ""}`}
+        className={`sticky top-0 z-10 bg-inherit pt-[var(--safe-area-top)] ${nested ? "border-line-subtle border-b" : ""}`}
       >
         <div className="grid h-12 grid-cols-[3rem_minmax(0,1fr)_3rem] items-center">
           <div className="flex items-center">
@@ -79,7 +79,7 @@ export default function AppHeader({
   }
 
   return (
-    <header className="sticky top-0 z-10 bg-inherit pt-[env(safe-area-inset-top)]">
+    <header className="sticky top-0 z-10 bg-inherit pt-[var(--safe-area-top)]">
       <div className="flex h-12 items-center pl-4">
         <h1 className="text-title-3 font-title text-fg-primary min-w-0 flex-1 truncate">{title}</h1>
         {suffixAction && <div className={ACTIONS_CLASS}>{suffixAction}</div>}
