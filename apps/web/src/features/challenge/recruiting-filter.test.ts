@@ -47,6 +47,16 @@ describe("모집 필터", () => {
     expect(filterAndSortChallenges(items, {}, "deadline").map((x) => x.id)).toEqual([3, 1]);
     expect(filterAndSortChallenges(items, {}, "remaining").map((x) => x.id)).toEqual([3, 1]);
   });
+  it("마감일, 최신 ID, 남은 자리 순으로 결과를 정렬한다", () => {
+    const items = [
+      { ...item(2, "2026-01-07"), startDate: "2026-01-03", currentCount: 3 },
+      { ...item(3, "2026-01-07"), startDate: "2026-01-02", currentCount: 1 },
+      { ...item(1, "2026-01-07"), startDate: "2026-01-01", currentCount: 4 },
+    ];
+    expect(filterAndSortChallenges(items, {}, "deadline").map((x) => x.id)).toEqual([1, 3, 2]);
+    expect(filterAndSortChallenges(items, {}, "latest").map((x) => x.id)).toEqual([3, 2, 1]);
+    expect(filterAndSortChallenges(items, {}, "remaining").map((x) => x.id)).toEqual([1, 2, 3]);
+  });
 });
 describe("페이지 수집", () => {
   it("페이지 경계를 끝까지 수집하고 중복 항목을 제거한다", async () => {

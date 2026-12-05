@@ -3,6 +3,7 @@
 import { ChevronDown, RotateCcw, Search, SlidersHorizontal, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { DropdownMenu } from "radix-ui";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import LoginRequiredLink from "@/features/auth/components/login-required-link";
@@ -23,6 +24,11 @@ import { CATEGORY_META } from "../category-picker";
 import RecruitingCard from "./recruiting-card";
 
 const FILTER_CATEGORIES = ["STUDY", "EXERCISE", "CAREER", "LIFESTYLE", "READING"] as const;
+const SORT_OPTIONS: { value: RecruitingSort; label: string }[] = [
+  { value: "deadline", label: "마감 임박순" },
+  { value: "latest", label: "최신순" },
+  { value: "remaining", label: "남은 자리순" },
+];
 
 /**
  * 모집중 탭(위키 5.2): 검색창 + 카테고리 칩 + 모집 중인 공개 챌린지 목록.
@@ -517,18 +523,40 @@ function RecruitingList({
             ? `일부 결과 ${challenges.length}개 (최대 20페이지 수집)`
             : `총 ${challenges.length}개`}
         </span>
-        <label>
-          정렬{" "}
-          <select
-            aria-label="정렬"
-            value={sort}
-            onChange={(event) => onSortChange(event.target.value as RecruitingSort)}
-          >
-            <option value="deadline">마감 임박순</option>
-            <option value="latest">최신순</option>
-            <option value="remaining">남은 자리순</option>
-          </select>
-        </label>
+        <DropdownMenu.Root modal={false}>
+          <DropdownMenu.Trigger asChild>
+            <button
+              type="button"
+              aria-label={`정렬: ${SORT_OPTIONS.find((option) => option.value === sort)?.label}`}
+              className="text-label-md font-title text-fg-secondary focus-visible:ring-line-focus rounded-8 flex items-center gap-1 px-2 py-2 focus-visible:ring-2 focus-visible:outline-none"
+            >
+              {SORT_OPTIONS.find((option) => option.value === sort)?.label}
+              <ChevronDown aria-hidden className="size-4" />
+            </button>
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Portal>
+            <DropdownMenu.Content
+              align="end"
+              sideOffset={4}
+              className="bg-surface-primary border-line-subtle rounded-16 shadow-raised motion-safe:data-[state=open]:animate-dropdown-in motion-safe:data-[state=closed]:animate-dropdown-out z-20 min-w-36 origin-(--radix-dropdown-menu-content-transform-origin) border p-2"
+            >
+              <DropdownMenu.RadioGroup
+                value={sort}
+                onValueChange={(value) => onSortChange(value as RecruitingSort)}
+              >
+                {SORT_OPTIONS.map((option) => (
+                  <DropdownMenu.RadioItem
+                    key={option.value}
+                    value={option.value}
+                    className="text-body-md text-fg-neutral data-[state=checked]:text-fg-brand data-[state=checked]:font-title data-[highlighted]:bg-surface-secondary rounded-8 cursor-pointer px-3 py-2 outline-none"
+                  >
+                    {option.label}
+                  </DropdownMenu.RadioItem>
+                ))}
+              </DropdownMenu.RadioGroup>
+            </DropdownMenu.Content>
+          </DropdownMenu.Portal>
+        </DropdownMenu.Root>
       </div>
       <ul className="flex flex-col gap-4 px-4">
         {challenges.map((challenge) => (
