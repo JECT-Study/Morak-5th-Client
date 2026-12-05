@@ -45,7 +45,10 @@ export default function IntroTab({
   return (
     <div className="bg-surface-secondary flex flex-col">
       {description && (
-        <Section title="챌린지 소개" className="border-line-subtle border-b-2">
+        <Section
+          title="챌린지 소개"
+          className="after:bg-surface-secondary relative after:absolute after:inset-x-4 after:bottom-0 after:h-0.5"
+        >
           <p className="text-body-lg font-body-normal text-fg-secondary break-keep whitespace-pre-line">
             {description}
           </p>
