@@ -150,7 +150,7 @@ export default function RecruitingChallenges() {
         </form>
 
         <div
-          className="border-line-subtle flex items-center gap-2 border-b pt-2 pb-2"
+          className="border-line-subtle flex h-[47px] items-center gap-2 border-b"
           aria-label="필터"
           inert={searchFocused}
         >
@@ -159,7 +159,7 @@ export default function RecruitingChallenges() {
               type="button"
               aria-label="필터 초기화"
               onClick={() => setFilter({ keyword: filter.keyword })}
-              className="border-line-subtle rounded-16 flex size-8 shrink-0 items-center justify-center border"
+              className="border-line-subtle rounded-16 mr-1 flex h-8 w-[38px] shrink-0 items-center justify-center border"
             >
               <RotateCcw aria-hidden className="size-4" />
             </button>
@@ -214,7 +214,7 @@ export default function RecruitingChallenges() {
             {activeCount > 0 && (
               <span
                 aria-hidden
-                className="bg-surface-brand text-fg-inverse text-label-sm font-title absolute -top-[6px] -right-[5px] flex size-[18px] items-center justify-center rounded-full"
+                className="bg-surface-brand text-fg-inverse text-label-sm font-title absolute -top-[5px] -right-[4px] flex size-[18px] items-center justify-center rounded-full"
               >
                 {activeCount}
               </span>
