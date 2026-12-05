@@ -167,7 +167,7 @@ function EarlyEndedResult({ title, mine }: { title: string; mine: MyResult }) {
           종료 전날까지의 개인 인증 실적을 기준으로 계산해요.
         </p>
       </RateBlock>
-      <Section title="활동 기록">
+      <Section title="활동 기록" firstCompact>
         <Notes
           items={[
             "이번 챌린지는 완주 횟수·메달·중도 실패 횟수에 추가되지 않아요.",
@@ -228,17 +228,19 @@ function ExpelledResult({
         </Section>
       )}
       <Section title="프로필과 기록">
-        <dl>
-          <InfoRow label="중도 실패 챌린지 횟수" value="+1회" danger />
-        </dl>
-        <Notes
-          allSmall
-          items={[
-            "완주 횟수와 메달은 추가되지 않아요.",
-            "퇴장 공지 전까지의 인증 실적은 유지돼요.",
-            "채팅은 실제 퇴장 전 대화만 볼 수 있어요.",
-          ]}
-        />
+        <div className="flex flex-col gap-1">
+          <dl>
+            <InfoRow label="중도 실패 챌린지 횟수" value="+1회" danger />
+          </dl>
+          <Notes
+            allSmall
+            items={[
+              "완주 횟수와 메달은 추가되지 않아요.",
+              "퇴장 공지 전까지의 인증 실적은 유지돼요.",
+              "채팅은 실제 퇴장 전 대화만 볼 수 있어요.",
+            ]}
+          />
+        </div>
       </Section>
     </>
   );
@@ -295,13 +297,17 @@ function Section({
   title,
   children,
   columnTitle,
+  firstCompact = false,
 }: {
   title: string;
   children: ReactNode;
   columnTitle?: string;
+  firstCompact?: boolean;
 }) {
   return (
-    <section className="border-line mt-4 flex flex-col gap-2 border-t pt-3 first-of-type:pt-4">
+    <section
+      className={`border-line mt-4 flex flex-col gap-2 border-t pt-3 ${firstCompact ? "first-of-type:pt-3" : "first-of-type:pt-4"}`}
+    >
       <div className={`flex items-end justify-between ${columnTitle ? "-mb-1" : ""}`}>
         <h3 className="text-body-lg font-body-strong text-fg-neutral">{title}</h3>
         {columnTitle && (
