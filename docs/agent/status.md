@@ -99,3 +99,9 @@ main `e37b096` 기준. 화면 스펙은 [frontend-wiki.md](frontend-wiki.md), �
 ## Google 로그인 (#272)
 
 - BE 인가 코드 교환을 확인했다. 운영 자격 증명·redirect URI 설정과 실제 Google 로그인 검증, 앱용 외부 브라우저 또는 네이티브 세션 흐름은 후속이다. 네이티브 변경에는 새 EAS 빌드가 필요하다.
+- 로고는 Figma 내보내기 SVG가 `<foreignObject>` 그라데이션이라 WebKit에서 다르게 그려질 수 있어 Figma PNG(`public/images/google-g.png`, 20x20 표시)로 바꿨다.
+- 운영 활성화 체크리스트
+  - [ ] Vercel 운영 환경 변수 `GOOGLE_CLIENT_ID`, `GOOGLE_REDIRECT_URI`(`https://morak-web.vercel.app/api/auth/callback/google`) 추가 후 재배포. 로그인 화면이 정적 셸로 빌드되므로 값을 바꾸면 다시 배포해야 버튼이 보인다.
+  - [ ] BE `PROD_ENV`의 `GOOGLE_CLIENT_ID`·`GOOGLE_CLIENT_SECRET`·`GOOGLE_REDIRECT_URI`가 FE와 같은 클라이언트 ID·redirect URI인지 확인.
+  - [ ] Google Cloud OAuth 클라이언트의 승인된 리디렉션 URI에 같은 redirect URI 등록.
+  - 앱 WebView 안 구글 로그인은 범위 밖이라 버튼을 숨긴다.

@@ -67,7 +67,7 @@ export default function SocialLoginButton({ provider, disabled = false }: Social
   const content = (
     <>
       {provider === "google" ? (
-        <Image src="/images/google-g.svg" alt="" width={20} height={20} />
+        <Image src="/images/google-g.png" alt="" width={20} height={20} />
       ) : (
         <Logo className="text-base" />
       )}
