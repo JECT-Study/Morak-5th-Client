@@ -1,8 +1,16 @@
 "use client";
 
-import { useEffect, useState, type ComponentType, type SVGProps } from "react";
+import {
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type ComponentType,
+  type SVGProps,
+} from "react";
+import Image from "next/image";
 
 import { Spinner } from "@/shared/ui/spinner";
+import { isApp } from "@/shared/native/bridge";
 
 import { GoogleLogo, KakaoLogo } from "./social-logos";
 
@@ -40,6 +48,11 @@ const PROVIDER_STYLES: Record<
 export default function SocialLoginButton({ provider, disabled = false }: SocialLoginButtonProps) {
   const { label, Logo, className: providerClassName } = PROVIDER_STYLES[provider];
   const [pending, setPending] = useState(false);
+  const browserAvailable = useSyncExternalStore(
+    subscribe,
+    () => !isApp(),
+    () => false,
+  );
 
   // 뒤로가기로 이 화면이 캐시에서 다시 보이면(bfcache) 로딩 상태를 푼다.
   useEffect(() => {
@@ -50,14 +63,19 @@ export default function SocialLoginButton({ provider, disabled = false }: Social
     return () => window.removeEventListener("pageshow", reset);
   }, []);
 
-  const className = `${providerClassName} text-title-0 font-title rounded-8 relative flex h-[50px] w-full items-center justify-center gap-1 overflow-hidden px-5 after:pointer-events-none after:absolute after:inset-0 after:bg-static-black after:opacity-0 after:transition-opacity after:duration-150 transition-[scale,opacity] duration-150 motion-safe:active:scale-98 hover:after:opacity-8 active:after:opacity-12 disabled:cursor-not-allowed disabled:opacity-40 disabled:after:hidden aria-disabled:pointer-events-none aria-disabled:opacity-60`;
+  const className = `${providerClassName} text-title-0 font-title rounded-8 relative flex h-[50px] w-full items-center justify-center ${provider === "google" ? "gap-2" : "gap-1"} overflow-hidden px-5 after:pointer-events-none after:absolute after:inset-0 after:bg-static-black after:opacity-0 after:transition-opacity after:duration-150 transition-[scale,opacity] duration-150 motion-safe:active:scale-98 hover:after:opacity-8 active:after:opacity-12 disabled:cursor-not-allowed disabled:opacity-40 disabled:after:hidden aria-disabled:pointer-events-none aria-disabled:opacity-60`;
   const content = (
     <>
-      <Logo className="text-base" />
+      {provider === "google" ? (
+        <Image src="/images/google-g.png" alt="" width={20} height={20} />
+      ) : (
+        <Logo className="text-base" />
+      )}
       {label}
     </>
   );
 
+  if (provider === "google" && !browserAvailable) return null;
   if (disabled) {
     return (
       <button type="button" disabled className={className}>
@@ -90,4 +108,8 @@ export default function SocialLoginButton({ provider, disabled = false }: Social
       )}
     </>
   );
+}
+
+function subscribe() {
+  return () => {};
 }

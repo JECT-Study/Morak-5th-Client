@@ -51,3 +51,9 @@
 
 - EC2(Ubuntu) `~/morak`에서 docker compose. 컨테이너 `morak-app`(Spring), `morak-redis`.
 - 환경 변수는 BE 저장소 GitHub Secret `PROD_ENV`를 CD가 `~/morak/.env`로 덮어쓴다. 서버에서 `.env`를 고쳐도 다음 배포 때 사라지므로 `PROD_ENV`에 넣어야 한다.
+
+## Google 로그인 조사 (BE main 54ffd11ef74c7d8e4d5041b81e00cf573bba7587)
+
+- `AuthController`의 `POST /auth/login/google`은 `{ "code": "인가 코드" }`를 받는다. `GoogleOAuthClient`는 인가 코드를 Google 토큰 엔드포인트에서 교환하고 access token으로 userinfo를 조회한다. ID 토큰 입력 계약은 없다. 검증된 이메일만 저장한다. 카카오와 동일한 `CompleteSocialLoginService`가 서비스 토큰을 발급하며 BFF가 httpOnly 쿠키를 설정한다.
+- BE `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` 설정이 필요하다. 기본 redirect URI는 `http://localhost:3000/api/auth/callback/google`이다. FE에도 같은 클라이언트 ID와 redirect URI를 설정하고 Google Cloud 승인 URI와 정확히 일치시켜야 한다. 운영 설정과 자격 증명 준비 여부는 확인되지 않았다.
+- [Google OAuth 정책](https://developers.google.com/identity/protocols/oauth2/policies)은 앱이 제어하는 내장 WebView 인증을 금지한다. 앱 로그인에는 외부 브라우저 또는 네이티브 인증과 앱 세션 전달 설계가 필요하다. 네이티브 변경 시 새 EAS 빌드가 필요하다.

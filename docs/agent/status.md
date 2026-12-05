@@ -95,3 +95,13 @@ main `e37b096` 기준. 화면 스펙은 [frontend-wiki.md](frontend-wiki.md), �
 - NEW_UI "해야할 부분 1"(챌린지 다이어리 홈, 초대 코드 바텀시트)과 개설 완료 팝업.
 
 - #225 채팅: 전송 포커스 유지, 입력 영역 밖 터치 시 닫기와 프로필 이미지 실패 대체를 반영했다. 채팅 아바타는 시안의 둥근 사각형과 모락이 기본 이미지로 맞췄고 헤더 나가기 아이콘은 MVP에서 제외했다. Android 탐색 바 변경에는 새 EAS 빌드가 필요하며 Android WebView와 iOS WKWebView 실기기 검증은 남아 있다.
+
+## Google 로그인 (#272)
+
+- BE 인가 코드 교환을 확인했다. 운영 자격 증명·redirect URI 설정과 실제 Google 로그인 검증, 앱용 외부 브라우저 또는 네이티브 세션 흐름은 후속이다. 네이티브 변경에는 새 EAS 빌드가 필요하다.
+- 로고는 Figma 내보내기 SVG가 `<foreignObject>` 그라데이션이라 WebKit에서 다르게 그려질 수 있어 Figma PNG(`public/images/google-g.png`, 20x20 표시)로 바꿨다.
+- 운영 활성화 체크리스트
+  - [ ] Vercel 운영 환경 변수 `GOOGLE_CLIENT_ID`, `GOOGLE_REDIRECT_URI`(`https://morak-web.vercel.app/api/auth/callback/google`) 추가 후 재배포. 로그인 화면이 정적 셸로 빌드되므로 값을 바꾸면 다시 배포해야 버튼이 보인다.
+  - [ ] BE `PROD_ENV`의 `GOOGLE_CLIENT_ID`·`GOOGLE_CLIENT_SECRET`·`GOOGLE_REDIRECT_URI`가 FE와 같은 클라이언트 ID·redirect URI인지 확인.
+  - [ ] Google Cloud OAuth 클라이언트의 승인된 리디렉션 URI에 같은 redirect URI 등록.
+  - 앱 WebView 안 구글 로그인은 범위 밖이라 버튼을 숨긴다.

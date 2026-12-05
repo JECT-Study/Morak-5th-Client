@@ -1,5 +1,5 @@
-/** 백엔드가 지원하는 소셜 로그인 제공자. 현재 kakao만 지원한다. */
-export type SocialProvider = "kakao";
+/** 백엔드가 지원하는 소셜 로그인 제공자. */
+export type SocialProvider = "kakao" | "google";
 
 /** POST /auth/login/{provider} 요청 (Swagger SocialLoginRequest) */
 export type SocialLoginRequest = {
