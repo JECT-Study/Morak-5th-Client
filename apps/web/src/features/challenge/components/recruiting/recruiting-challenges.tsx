@@ -150,7 +150,7 @@ export default function RecruitingChallenges() {
         </form>
 
         <div
-          className="border-line-subtle flex gap-2 overflow-x-auto border-b pt-1 pb-2"
+          className="border-line-subtle flex h-[47px] items-center gap-2 border-b"
           aria-label="필터"
           inert={searchFocused}
         >
@@ -159,45 +159,47 @@ export default function RecruitingChallenges() {
               type="button"
               aria-label="필터 초기화"
               onClick={() => setFilter({ keyword: filter.keyword })}
-              className="border-line-subtle rounded-16 border px-3"
+              className="border-line-subtle rounded-16 mr-1 flex h-8 w-[38px] shrink-0 items-center justify-center border"
             >
               <RotateCcw aria-hidden className="size-4" />
             </button>
           )}
-          <Chip
-            ref={categoryButtonRef}
-            selected={Boolean(filter.category)}
-            variant="outlinedSolidBrand"
-            className="font-title aria-pressed:font-title h-[34px] rounded-full"
-            onClick={() => {
-              setDraftCategory(filter.category);
-              setCategoryOpen(true);
-            }}
-          >
-            관심분야 <ChevronDown aria-hidden className="size-4" />
-          </Chip>
-          {(
-            [
-              ["duration", "기간"],
-              ["point", "포인트"],
-            ] as const
-          ).map(([key, label]) => (
+          <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto">
             <Chip
-              key={key}
-              selected={
-                key === "duration" ? filter.duration !== undefined : filter.maxPoint !== undefined
-              }
+              ref={categoryButtonRef}
+              selected={Boolean(filter.category)}
               variant="outlinedSolidBrand"
-              className="font-title h-[34px] rounded-full"
-              onClick={(event) => {
-                sheetButtonRef.current = event.currentTarget;
-                setDraft(filter);
-                setSheet(key);
+              className="font-title aria-pressed:font-title h-[34px] rounded-full"
+              onClick={() => {
+                setDraftCategory(filter.category);
+                setCategoryOpen(true);
               }}
             >
-              {label} <ChevronDown aria-hidden className="size-4" />
+              관심분야 <ChevronDown aria-hidden className="size-4" />
             </Chip>
-          ))}
+            {(
+              [
+                ["duration", "기간"],
+                ["point", "포인트"],
+              ] as const
+            ).map(([key, label]) => (
+              <Chip
+                key={key}
+                selected={
+                  key === "duration" ? filter.duration !== undefined : filter.maxPoint !== undefined
+                }
+                variant="outlinedSolidBrand"
+                className="font-title h-[34px] rounded-full"
+                onClick={(event) => {
+                  sheetButtonRef.current = event.currentTarget;
+                  setDraft(filter);
+                  setSheet(key);
+                }}
+              >
+                {label} <ChevronDown aria-hidden className="size-4" />
+              </Chip>
+            ))}
+          </div>
           <button
             type="button"
             aria-label={`통합 필터${activeCount ? ` ${activeCount}개 적용됨` : ""}`}
@@ -206,11 +208,14 @@ export default function RecruitingChallenges() {
               setDraft(filter);
               setSheet("all");
             }}
-            className="text-fg-brand relative ml-auto"
+            className={`relative flex size-8 shrink-0 items-center justify-center rounded-full border ${activeCount > 0 ? "border-line-brand bg-surface-brand-subtle text-fg-brand" : "border-line-subtle text-fg-neutral"}`}
           >
-            <SlidersHorizontal aria-hidden className="size-5" />
+            <SlidersHorizontal aria-hidden className="size-4" />
             {activeCount > 0 && (
-              <span className="bg-surface-brand text-fg-inverse absolute -top-2 -right-2 rounded-full px-1 text-xs">
+              <span
+                aria-hidden
+                className="bg-surface-brand text-fg-inverse text-label-sm font-title absolute -top-[5px] -right-[4px] flex size-[18px] items-center justify-center rounded-full"
+              >
                 {activeCount}
               </span>
             )}
