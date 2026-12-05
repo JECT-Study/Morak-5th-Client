@@ -43,7 +43,7 @@ export default function ProfileEdit() {
     isRefetching: isRefetchingMe,
     isFetchedAfterMount,
   } = useMyInfo(true);
-  const verifiedMe = isFetchedAfterMount && !meError && !isRefetchingMe ? me : undefined;
+  const verifiedMe = isFetchedAfterMount && !meError ? me : undefined;
   const { data: profile, error, refetch, isRefetching } = useUserProfile(verifiedMe?.userId);
 
   if (meError || error) {

@@ -56,7 +56,7 @@ export default function OnboardingFlow() {
     () => true,
     () => false,
   );
-  const currentUser = hydrated && isFetchedAfterMount && !isError && !isRefetching ? me : undefined;
+  const currentUser = hydrated && isFetchedAfterMount && !isError ? me : undefined;
   if (!currentUser) {
     return (
       <div className="bg-background-primary flex flex-1 flex-col">
