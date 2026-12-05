@@ -32,7 +32,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
   return (
     <form
       onSubmit={submit}
-      className="bg-background-primary sticky bottom-0 px-4 pt-2.5 pb-[calc(env(safe-area-inset-bottom)+10px)]"
+      className="bg-background-primary sticky bottom-0 px-4 pt-2.5 pb-[calc(var(--safe-area-bottom)+10px)]"
     >
       <div className="bg-surface-secondary rounded-12 focus-within:ring-line-focus flex h-12 items-center gap-2 px-3 focus-within:ring-2">
         <input
@@ -76,7 +76,7 @@ export type ReadOnlyReason = keyof typeof READ_ONLY_TEXT;
 /** 읽기 전용 안내(Figma "Chat Notice"). 입력창 자리에 보여준다. */
 export function ChatReadOnlyNotice({ reason }: { reason: ReadOnlyReason }) {
   return (
-    <div className="bg-surface-secondary sticky bottom-0 flex items-center justify-center gap-2 p-2.5 pb-[calc(env(safe-area-inset-bottom)+24px)]">
+    <div className="bg-surface-secondary sticky bottom-0 flex items-center justify-center gap-2 p-2.5 pb-[calc(var(--safe-area-bottom)+24px)]">
       <LockKeyhole aria-hidden className="text-fg-secondary size-5" />
       <p role="status" className="text-body-lg font-body-strong text-fg-secondary">
         {READ_ONLY_TEXT[reason]}

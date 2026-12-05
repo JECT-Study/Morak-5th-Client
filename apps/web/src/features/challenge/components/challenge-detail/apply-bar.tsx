@@ -63,7 +63,7 @@ export default function ApplyBar({ challenge }: { challenge: ChallengeView }) {
 
   return (
     <>
-      <div className="bg-background-primary sticky bottom-0 mt-auto px-6 pt-3 pb-[calc(env(safe-area-inset-bottom)+12px)]">
+      <div className="bg-background-primary sticky bottom-0 mt-auto px-6 pt-3 pb-[calc(var(--safe-area-bottom)+12px)]">
         <Button size="md" fullWidth disabled={button.disabled} onClick={button.onClick}>
           {button.label}
         </Button>

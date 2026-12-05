@@ -125,7 +125,7 @@ function ProfileEditForm({ profile, nickname }: { profile: UserProfile; nickname
           nicknameLocked={!!nickname}
         />
       </main>
-      <div className="bg-background-primary sticky bottom-0 flex flex-col gap-2 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+16px)]">
+      <div className="bg-background-primary sticky bottom-0 flex flex-col gap-2 px-4 pt-3 pb-[calc(var(--safe-area-bottom)+16px)]">
         {errorMessage && (
           <p role="alert" className="text-label-sm font-label-normal text-danger text-center">
             {errorMessage}

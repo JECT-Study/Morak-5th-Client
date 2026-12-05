@@ -202,7 +202,7 @@ function OnboardingForm({ me }: { me: MyUserInfo }) {
           {step === "done" && <DoneStep />}
         </main>
       </DirectionalTransition>
-      <div className="bg-background-primary sticky bottom-0 flex flex-col gap-2 p-4 pb-[calc(env(safe-area-inset-bottom)+16px)]">
+      <div className="bg-background-primary sticky bottom-0 flex flex-col gap-2 p-4 pb-[calc(var(--safe-area-bottom)+16px)]">
         {onboarding.errorMessage && (
           <p role="alert" className="text-label-sm font-label-normal text-danger">
             {onboarding.errorMessage}

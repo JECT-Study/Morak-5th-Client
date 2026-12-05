@@ -82,7 +82,7 @@ export function InviteCodeForm() {
           </TextField.Footer>
         )}
       </TextField>
-      <div className="mt-auto pb-[calc(env(safe-area-inset-bottom)+16px)]">
+      <div className="mt-auto pb-[calc(var(--safe-area-bottom)+16px)]">
         <Button type="submit" fullWidth disabled={!trimmed || busy}>
           {busy ? "찾는 중이에요" : "확인"}
         </Button>

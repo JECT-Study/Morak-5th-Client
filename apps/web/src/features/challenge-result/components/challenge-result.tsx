@@ -108,7 +108,7 @@ export default function ChallengeResult() {
           )}
         </div>
       </div>
-      <div className="bg-background-secondary sticky bottom-0 px-4 pt-2 pb-[calc(env(safe-area-inset-bottom)+16px)]">
+      <div className="bg-background-secondary sticky bottom-0 px-4 pt-2 pb-[calc(var(--safe-area-bottom)+16px)]">
         <HomeButton />
       </div>
     </main>

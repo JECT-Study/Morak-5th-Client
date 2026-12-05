@@ -190,7 +190,7 @@ export default function CertificationSubmit() {
       </div>
 
       {canSubmit && (
-        <div className="bg-background-primary sticky bottom-0 flex flex-wrap gap-2 px-4 pt-2 pb-[calc(env(safe-area-inset-bottom)+16px)]">
+        <div className="bg-background-primary sticky bottom-0 flex flex-wrap gap-2 px-4 pt-2 pb-[calc(var(--safe-area-bottom)+16px)]">
           {photo ? (
             <>
               <Button
