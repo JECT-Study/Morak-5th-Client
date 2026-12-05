@@ -9,9 +9,9 @@ import IntroTab, { type ChallengeIntroData } from "./intro-tab";
 import MembersTab, { type ChallengeMember } from "./members-tab";
 
 const TABS = [
+  { value: "intro", label: "소개" },
   { value: "certification", label: "인증" },
   { value: "members", label: "팀원" },
-  { value: "intro", label: "소개" },
 ] as const;
 
 type ChallengeDetailTabsProps = {
@@ -20,6 +20,7 @@ type ChallengeDetailTabsProps = {
   members?: ChallengeMember[];
   /** 시작 전(모집 중·시작 보류)이면 true. 인증 탭에 시작 후 열린다는 안내를 보여 준다. */
   notStarted?: boolean;
+  isParticipant: boolean;
   /** 시작 후 인증 탭(인증 피드)에 필요한 값 */
   certification: {
     challengeId: string;
@@ -31,27 +32,34 @@ type ChallengeDetailTabsProps = {
 };
 
 /**
- * 챌린지 상세 하단 탭(Figma "Tabs": 인증 · 팀원 · 소개). 탭을 누르면 아래 내용이 바뀐다.
+ * 챌린지 상세 하단 탭(Figma "Tabs": 소개 · 인증 · 팀원). 탭을 누르면 아래 내용이 바뀐다.
  * radix Tabs라 방향키 이동·스크린리더 탭 안내가 기본으로 된다.
  */
 export default function ChallengeDetailTabs({
   intro,
   members,
   notStarted = false,
+  isParticipant,
   certification,
 }: ChallengeDetailTabsProps) {
   return (
-    <Tabs defaultValue="certification">
-      <TabsList>
+    <Tabs defaultValue="intro">
+      <TabsList className="bg-surface-primary border-line sticky top-[calc(var(--safe-area-top)+48px)] z-10 px-4">
         {TABS.map(({ value, label }) => (
-          <TabsTrigger key={value} value={value}>
+          <TabsTrigger
+            key={value}
+            value={value}
+            className="text-title-0 font-title text-fg-neutral data-[state=active]:border-line-brand data-[state=active]:text-fg-brand data-[state=active]:font-title border-b-[2.5px]"
+          >
             {label}
           </TabsTrigger>
         ))}
       </TabsList>
 
       <TabsContent value="certification">
-        {notStarted ? (
+        {!isParticipant ? (
+          <p className="text-fg-tertiary py-16 text-center">참여하면 팀원의 인증을 볼 수 있어요.</p>
+        ) : notStarted ? (
           <CertificationLocked startDate={intro.startDate} />
         ) : (
           <CertificationFeed
@@ -63,7 +71,7 @@ export default function ChallengeDetailTabs({
       </TabsContent>
       <TabsContent value="members">
         {members ? (
-          <MembersTab members={members} memberCount={intro.memberCount} capacity={intro.capacity} />
+          <MembersTab members={members} memberCount={members.length} />
         ) : (
           <TabPlaceholder name="팀원" />
         )}

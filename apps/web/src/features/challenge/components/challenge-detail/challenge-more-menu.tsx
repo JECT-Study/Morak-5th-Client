@@ -64,56 +64,59 @@ export default function ChallengeMoreMenu() {
   };
 
   return (
-    <DropdownMenu.Root modal={false}>
-      <DropdownMenu.Trigger asChild>
-        <IconButton aria-label="더보기">
-          <Ellipsis aria-hidden />
+    <>
+      {myStatus === "ACTIVE" && (
+        <IconButton asChild aria-label="채팅방 이동">
+          <Link href={`/challenges/${id}/chat`}>
+            <MessageSquareMore aria-hidden />
+          </Link>
         </IconButton>
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content
-          align="end"
-          sideOffset={4}
-          // 누른 버튼 쪽(Radix가 계산한 transform-origin)에서 펼쳐진다.
-          className="bg-surface-primary border-line-subtle rounded-16 shadow-raised motion-safe:data-[state=open]:animate-dropdown-in motion-safe:data-[state=closed]:animate-dropdown-out z-20 flex w-[216px] origin-(--radix-dropdown-menu-content-transform-origin) flex-col border px-4 py-2"
-        >
-          {/* 채팅은 참여가 확정된(ACTIVE) 뒤부터 들어갈 수 있다(위키 7절) */}
-          {myStatus === "ACTIVE" && (
-            <MenuLink icon={MessageSquareMore} href={`/challenges/${id}/chat`}>
-              채팅방 이동
-            </MenuLink>
-          )}
-          <MenuItem icon={Share2} onSelect={share} disabled={!shareContent}>
-            공유하기
-          </MenuItem>
-          {canJudge && (
-            <DropdownMenu.Group>
-              <DropdownMenu.Label className="text-label-xs font-label-normal text-fg-tertiary">
-                관리자 메뉴
-              </DropdownMenu.Label>
-              {isHost && (
-                <>
-                  {/* TODO: 챌린지 설정 화면이 정해지면 연결한다 */}
-                  <MenuItem icon={Settings} disabled>
-                    챌린지 설정
-                  </MenuItem>
-                  <MenuLink
-                    icon={UserPlus}
-                    href={`/challenges/${id}/manage/requests`}
-                    count={pendingCount}
-                  >
-                    참여 신청 관리
-                  </MenuLink>
-                </>
-              )}
-              <MenuLink icon={CircleCheck} href={`/challenges/${id}/manage/certifications`}>
-                인증 관리
-              </MenuLink>
-            </DropdownMenu.Group>
-          )}
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
+      )}
+      <DropdownMenu.Root modal={false}>
+        <DropdownMenu.Trigger asChild>
+          <IconButton aria-label="더보기">
+            <Ellipsis aria-hidden />
+          </IconButton>
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Portal>
+          <DropdownMenu.Content
+            align="end"
+            sideOffset={4}
+            // 누른 버튼 쪽(Radix가 계산한 transform-origin)에서 펼쳐진다.
+            className="bg-surface-primary border-line-subtle rounded-16 shadow-raised motion-safe:data-[state=open]:animate-dropdown-in motion-safe:data-[state=closed]:animate-dropdown-out z-20 flex w-[216px] origin-(--radix-dropdown-menu-content-transform-origin) flex-col border px-4 py-2"
+          >
+            <MenuItem icon={Share2} onSelect={share} disabled={!shareContent}>
+              공유하기
+            </MenuItem>
+            {canJudge && (
+              <DropdownMenu.Group>
+                <DropdownMenu.Label className="text-label-xs font-label-normal text-fg-tertiary">
+                  관리자 메뉴
+                </DropdownMenu.Label>
+                {isHost && (
+                  <>
+                    {/* TODO: 챌린지 설정 화면이 정해지면 연결한다 */}
+                    <MenuItem icon={Settings} disabled>
+                      챌린지 설정
+                    </MenuItem>
+                    <MenuLink
+                      icon={UserPlus}
+                      href={`/challenges/${id}/manage/requests`}
+                      count={pendingCount}
+                    >
+                      참여 신청 관리
+                    </MenuLink>
+                  </>
+                )}
+                <MenuLink icon={CircleCheck} href={`/challenges/${id}/manage/certifications`}>
+                  인증 관리
+                </MenuLink>
+              </DropdownMenu.Group>
+            )}
+          </DropdownMenu.Content>
+        </DropdownMenu.Portal>
+      </DropdownMenu.Root>
+    </>
   );
 }
 

@@ -1,120 +1,107 @@
-import {
-  CalendarDays,
-  Camera,
-  CircleCheck,
-  Clock3,
-  Coins,
-  Info,
-  Target,
-  Users,
-} from "lucide-react";
+import { CalendarDays, Camera, Clock3, Coins, Info, Users } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { formatPeriodWithDuration } from "../../utils";
 
 export type ChallengeIntroData = {
-  /** 챌린지 소개(본문). 없으면 카드를 그리지 않는다. */
+  /** 챌린지 소개. 없으면 소개 섹션을 생략한다. */
   description: string | null;
-  /** "YYYY-MM-DD" */
+  /** 챌린지 기간("YYYY-MM-DD"). */
   startDate: string;
   endDate: string;
-  /** 인증 시간. 예) "매일 05:00 ~ 06:00" */
+  /** 매일 인증 마감 시각. */
   certificationTime: string;
-  /** 인증 방식. 예) "사진 인증" */
-  verificationMethod: string;
-  /** 공동 미션. 예) "매일 10쪽 읽기" */
+  /** 방장이 입력한 공동 미션. */
   commonMission: string;
   capacity: number;
   memberCount: number;
-  /** 1인당 참여 포인트. 0이면 포인트 없는 챌린지 */
+  /** 1인당 참여 포인트. 0이면 표시하지 않는다. */
   pointAmount: number;
-  /** 인증 규칙(판정 기준) */
-  rules: string[];
-  /** 참여 시 유의사항 */
-  notices: string[];
 };
 
-/** 챌린지 상세 "소개" 탭(Figma "intro body"). 소개·기본 정보·규칙·유의사항 카드를 세로로 쌓는다. */
+const REFUND_RULES = [
+  "인증률 80% 이상 · 보증금 전액 환급",
+  "인증률 60% 이상 · 보증금 50% 환급",
+  "인증률 60% 미만 · 환급 불가",
+];
+const NOTICES = [
+  "인증 사진에는 기상 직후 시간이 보여야 해요",
+  "허위 및 중복 사진은 반려 될 수 있어요",
+  "방장 및 부방장이 승인한 인증만 인증률에 반영돼요",
+  "시작 이후 중도 포기 시 보증금은 환급되지 않아요",
+];
+
+/** 챌린지 상세 소개 탭. 소개와 기본 정보, 시안의 규칙과 유의사항을 보여준다. */
 export default function IntroTab({
   description,
   startDate,
   endDate,
   certificationTime,
-  verificationMethod,
   commonMission,
   capacity,
   memberCount,
   pointAmount,
-  rules,
-  notices,
 }: ChallengeIntroData) {
   return (
-    <div className="bg-surface-secondary flex flex-col gap-3 p-4">
+    <div className="bg-surface-secondary flex flex-col">
       {description && (
-        <IntroCard title="챌린지 소개">
-          <p className="text-body-sm font-body-normal text-fg-primary break-keep whitespace-pre-line">
+        <Section
+          title="챌린지 소개"
+          className="after:bg-surface-secondary relative after:absolute after:inset-x-4 after:bottom-0 after:h-0.5"
+        >
+          <p className="text-body-lg font-body-normal text-fg-secondary break-keep whitespace-pre-line">
             {description}
           </p>
-        </IntroCard>
+        </Section>
       )}
-
-      <IntroCard title="기본 정보">
+      <Section title="기본 정보">
         <dl className="flex flex-col gap-3">
-          <InfoRow icon={<CalendarDays className="size-5" />} title="진행 기간">
+          <InfoRow icon={<CalendarDays />} title="기간">
             {formatPeriodWithDuration(startDate, endDate)}
           </InfoRow>
-          <InfoRow icon={<Target className="size-5" />} title="공동 미션">
-            {commonMission}
-          </InfoRow>
-          <InfoRow icon={<Clock3 className="size-5" />} title="인증 시간">
+          <InfoRow icon={<Clock3 />} title="시간">
             {certificationTime}
           </InfoRow>
-          <InfoRow icon={<Camera className="size-5" />} title="인증 방식">
-            {verificationMethod}
+          <InfoRow icon={<Camera />} title="인증">
+            {commonMission}
           </InfoRow>
-          <InfoRow icon={<Users className="size-5" />} title="모집 인원">
-            최대 {capacity}명 (현재 {memberCount}명)
+          <InfoRow icon={<Users />} title="인원수">
+            {memberCount}/{capacity}명
           </InfoRow>
           {pointAmount > 0 && (
-            // Figma 문구는 "보증금"이지만 위키 규칙상 "참여 포인트"로 쓴다.
-            <InfoRow icon={<Coins className="size-5" />} title="참여 포인트">
-              {pointAmount.toLocaleString("ko-KR")}P (완주 시 반환 규칙 적용)
+            <InfoRow icon={<Coins />} title="포인트">
+              {pointAmount.toLocaleString("ko-KR")}P
             </InfoRow>
           )}
         </dl>
-      </IntroCard>
-
-      {/* TODO: 판정 방식·퇴장 기준·포인트 반환 규칙(위키 5.3)은 상세 API에 없어 나오면 추가한다. */}
-      <IntroCard title="인증 규칙">
-        <BulletList
-          items={rules}
-          icon={<CircleCheck className="size-5" />}
-          iconClassName="text-success"
-        />
-      </IntroCard>
-
-      <IntroCard title="참여 시 유의사항">
-        <BulletList
-          items={notices}
-          icon={<Info className="size-5" />}
-          iconClassName="text-fg-tertiary"
-        />
-      </IntroCard>
+      </Section>
+      <Section title="인증 및 환급 규칙" className="mt-3">
+        <BulletList items={REFUND_RULES} />
+      </Section>
+      <Section title="참여 시 유의사항" className="mt-3">
+        <BulletList items={NOTICES} />
+      </Section>
     </div>
   );
 }
 
-/** 흰 카드 + 제목 */
-function IntroCard({ title, children }: { title: string; children: ReactNode }) {
+function Section({
+  title,
+  children,
+  className = "",
+}: {
+  title: string;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <section className="bg-surface-primary rounded-12 flex flex-col gap-3 p-4">
-      <h3 className="text-label-lg font-label-strong text-fg-primary">{title}</h3>
+    <section className={`bg-surface-primary flex flex-col gap-3 px-4 py-5 ${className}`}>
+      <h3 className="text-title-1 font-title text-fg-neutral">{title}</h3>
       {children}
     </section>
   );
 }
 
-/** 아이콘 + 작은 제목 + 값 (Figma "Info row") */
 function InfoRow({
   icon,
   title,
@@ -125,44 +112,23 @@ function InfoRow({
   children: ReactNode;
 }) {
   return (
-    <div className="flex items-start gap-3">
-      <span
-        aria-hidden
-        className="text-fg-tertiary flex size-5 shrink-0 items-center justify-center"
-      >
+    <div className="text-body-lg font-body-strong flex items-start gap-1">
+      <span aria-hidden className="text-icon-sub mt-0.5 [&_svg]:size-4">
         {icon}
       </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <dt className="text-label-sm font-label-normal text-fg-tertiary">{title}</dt>
-        <dd className="text-body-sm font-body-normal text-fg-primary">{children}</dd>
-      </div>
+      <dt className="text-fg-secondary w-[74px] shrink-0">{title}</dt>
+      <dd className="text-fg-neutral min-w-0">{children}</dd>
     </div>
   );
 }
 
-/** 아이콘 불릿 목록 (Figma "bullet") */
-function BulletList({
-  items,
-  icon,
-  iconClassName,
-}: {
-  items: string[];
-  icon: ReactNode;
-  iconClassName: string;
-}) {
+function BulletList({ items }: { items: string[] }) {
   return (
-    <ul className="flex flex-col gap-3">
+    <ul>
       {items.map((item) => (
-        <li key={item} className="flex items-center gap-2">
-          <span
-            aria-hidden
-            className={`flex size-5 shrink-0 items-center justify-center ${iconClassName}`}
-          >
-            {icon}
-          </span>
-          <span className="text-body-sm font-body-normal text-fg-primary min-w-0 flex-1">
-            {item}
-          </span>
+        <li key={item} className="text-body-md text-fg-secondary flex items-start gap-1 py-2">
+          <Info aria-hidden className="text-icon-sub mt-0.5 size-4 shrink-0" />
+          {item}
         </li>
       ))}
     </ul>

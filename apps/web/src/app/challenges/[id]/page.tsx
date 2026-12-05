@@ -10,6 +10,7 @@ export default function ChallengeDetailPage() {
       {/* 만들기·초대 링크 등 어디서 들어왔든 뒤로가기는 챌린지 목록으로 보낸다 */}
       <AppHeader
         nested
+        minimal
         title="챌린지 상세"
         backHref="/challenges"
         suffixAction={

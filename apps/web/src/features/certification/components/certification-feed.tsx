@@ -132,7 +132,7 @@ export default function CertificationFeed({
         </IconButton>
       </div>
 
-      <div className="flex flex-col gap-3 px-4 pb-6">
+      <div className="flex flex-col gap-4 px-4 pb-6">
         {isToday && canCertify && !feed.isPending && !feed.error && (
           <MyTodayCard
             challengeId={challengeId}
@@ -153,7 +153,7 @@ export default function CertificationFeed({
             아직 올라온 인증이 없어요.
           </p>
         ) : (
-          <ul aria-label={`${formatDate(date)} 인증`} className="flex flex-col gap-3">
+          <ul aria-label={`${formatDate(date)} 인증`} className="flex flex-col gap-4">
             {feed.data.items.map((item) => (
               <li key={item.certificationId}>
                 <FeedCard
@@ -257,9 +257,9 @@ function FeedCard({
   const name = item.nickname ?? "알 수 없음";
   const approved = item.status === "APPROVED" || item.status === "AUTO_APPROVED";
   return (
-    <article className="border-line rounded-12 bg-surface-primary flex flex-col gap-3 border p-4">
-      <header className="flex items-center gap-3">
-        <span className="bg-surface-secondary text-fg-tertiary relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full">
+    <article className="bg-surface-primary flex flex-col gap-3 py-2">
+      <header className="flex items-center gap-2">
+        <span className="bg-surface-tertiary text-icon-sub rounded-12 relative flex size-10 shrink-0 items-center justify-center overflow-hidden">
           {item.profileImageUrl ? (
             // 프로필 사진 저장소 주소라 최적화하지 않는다
             // eslint-disable-next-line @next/next/no-img-element
@@ -269,11 +269,11 @@ function FeedCard({
           )}
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-label-lg font-label-normal text-fg-primary truncate">
+          <span className="text-title-0 font-title text-fg-neutral truncate">
             {name}
             {item.mine && <span className="text-fg-tertiary"> (나)</span>}
           </span>
-          <span className="text-label-xs text-fg-tertiary">
+          <span className="text-body-md text-fg-tertiary">
             {isToday ? "오늘 " : ""}
             {formatTime(item.submittedAt)}
           </span>
@@ -289,7 +289,7 @@ function FeedCard({
           type="button"
           onClick={(event) => onOpenStory(event.currentTarget)}
           aria-label={`${name}의 인증 스토리 보기`}
-          className="rounded-8 focus-visible:ring-line-focus block w-full overflow-hidden focus-visible:ring-2 focus-visible:outline-none"
+          className="rounded-12 focus-visible:ring-line-focus relative block w-full overflow-hidden focus-visible:ring-2 focus-visible:outline-none"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -298,10 +298,14 @@ function FeedCard({
             loading="lazy"
             className={cn("bg-surface-secondary aspect-[4/3] w-full object-cover")}
           />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"
+          />
         </button>
       ) : (
         // 서명에 실패하면 주소가 null로 온다
-        <div className="rounded-8 bg-surface-secondary text-fg-tertiary flex aspect-[4/3] w-full flex-col items-center justify-center gap-2">
+        <div className="rounded-12 bg-surface-secondary text-fg-tertiary flex aspect-[4/3] w-full flex-col items-center justify-center gap-2">
           <ImageOff aria-hidden className="size-8" />
           <p className="text-body-sm font-body-normal">사진을 불러오지 못했어요</p>
         </div>
@@ -313,9 +317,9 @@ function FeedCard({
           aria-pressed={item.liked}
           aria-label={item.liked ? "좋아요 취소" : "좋아요"}
           onClick={onToggleLike}
-          className="text-label-md font-label-normal text-fg-secondary focus-visible:ring-line-focus rounded-8 -ml-1 flex items-center gap-1 self-start px-1 py-0.5 focus-visible:ring-2 focus-visible:outline-none"
+          className="text-body-md font-title bg-surface-brand-subtle text-danger focus-visible:ring-line-focus rounded-max flex min-h-[34px] items-center gap-1 self-start px-3 focus-visible:ring-2 focus-visible:outline-none"
         >
-          <Heart aria-hidden className={cn("size-5", item.liked && "fill-danger text-danger")} />
+          <Heart aria-hidden className={cn("size-4", item.liked && "fill-danger")} />
           {item.likeCount}
         </button>
       )}

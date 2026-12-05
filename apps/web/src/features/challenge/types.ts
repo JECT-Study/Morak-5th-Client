@@ -125,6 +125,12 @@ export type ChallengeView = {
   myParticipationStatus: string | null;
   canApply: boolean;
   coverImageUrl: string | null;
+  participants?: {
+    userId: number;
+    nickname: string | null;
+    profileImageUrl: string | null;
+    role: "HOST" | "DEPUTY" | "MEMBER";
+  }[];
 };
 
 /** POST /challenges/{id}/reschedule 응답 data. 재설정되면 모집 중(RECRUITING)으로 돌아간다. */

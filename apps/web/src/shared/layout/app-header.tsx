@@ -29,6 +29,8 @@ type AppHeaderProps = {
   backHref?: string;
   /** 오른쪽 아이콘 버튼. 한 칸은 48×48(Figma icon 슬롯)이다. */
   suffixAction?: ReactNode;
+  /** 제목을 시각적으로 감추고 구분선을 제거하는 상세 화면 헤더 */
+  minimal?: boolean;
 };
 
 /** 오른쪽 아이콘 칸. 아이콘 버튼을 Figma 슬롯 크기(48×48, 아이콘 24)로 맞춘다. */
@@ -49,6 +51,7 @@ export default function AppHeader({
   onBack,
   backHref,
   suffixAction,
+  minimal = false,
 }: AppHeaderProps) {
   const router = useRouter();
 
@@ -64,10 +67,10 @@ export default function AppHeader({
   if (nested || centered) {
     return (
       <header
-        className={`sticky top-0 z-10 bg-inherit pt-[var(--safe-area-top)] ${nested ? "border-line-subtle border-b" : ""}`}
+        className={`sticky top-0 z-10 bg-inherit pt-[var(--safe-area-top)] ${nested && !minimal ? "border-line-subtle border-b" : ""}`}
       >
         <div
-          className={`grid h-12 grid-cols-[3rem_minmax(0,1fr)_3rem] items-center ${subtitle ? "box-content px-1 py-2" : ""}`}
+          className={`grid h-12 items-center ${minimal ? "grid-cols-[3rem_minmax(0,1fr)_auto] px-1" : "grid-cols-[3rem_minmax(0,1fr)_3rem]"} ${subtitle ? "box-content px-1 py-2" : ""}`}
         >
           <div className="flex items-center">
             {nested && (
@@ -77,7 +80,13 @@ export default function AppHeader({
             )}
           </div>
           <div className="flex min-w-0 flex-col items-center gap-1">
-            <h1 className="text-title-1 font-title text-fg-neutral flex w-full min-w-0 items-center justify-center gap-1">
+            <h1
+              className={
+                minimal
+                  ? "sr-only"
+                  : "text-title-1 font-title text-fg-neutral flex w-full min-w-0 items-center justify-center gap-1"
+              }
+            >
               <span className="truncate">{title}</span>
               {titleSuffix}
             </h1>
