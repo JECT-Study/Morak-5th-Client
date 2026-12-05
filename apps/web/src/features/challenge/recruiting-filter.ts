@@ -1,4 +1,4 @@
-﻿import type { ChallengeListItem, RecruitingFilter } from "./recruiting-types";
+import type { ChallengeListItem, RecruitingFilter } from "./recruiting-types";
 import { countDays } from "./utils";
 
 export type RecruitingSort = "deadline" | "latest" | "remaining";

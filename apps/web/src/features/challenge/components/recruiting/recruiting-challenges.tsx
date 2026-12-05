@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import LoginRequiredLink from "@/features/auth/components/login-required-link";
-import { useChatIdentity } from "@/features/chat/use-chat-list";
+import { useMyInfo } from "@/features/auth/use-my-info";
 import { ApiError } from "@/shared/api/client";
 import { Button } from "@/shared/ui/button";
 import BottomSheet from "@/shared/ui/bottom-sheet";
@@ -380,15 +380,10 @@ function RecruitingList({
   onRestoreSearchFocus: () => void;
 }) {
   const router = useRouter();
-  const identity = useChatIdentity();
-  const userId =
-    identity.isFetchedAfterMount && !identity.isFetching && !identity.error
-      ? identity.data?.userId
-      : undefined;
-  const { data, error, isPending, refetch, isRefetching } = useRecruitingChallenges(filter, userId);
-  const myInfoError = identity.error;
+  const { error: myInfoError } = useMyInfo();
+  const { data, error, isPending, refetch, isRefetching } = useRecruitingChallenges(filter);
 
-  if (identity.isPending || identity.isFetching || (userId !== undefined && isPending)) {
+  if (isPending) {
     return (
       <ul
         aria-busy="true"
@@ -404,12 +399,9 @@ function RecruitingList({
     );
   }
 
-  if (error || identity.error) {
+  if (error) {
     // TODO: 비로그인 모집중 탭 범위(FE-O2)가 정해지면 401 화면을 맞춘다.
-    if (
-      (error instanceof ApiError && error.status === 401) ||
-      (identity.error instanceof ApiError && identity.error.status === 401)
-    ) {
+    if (error instanceof ApiError && error.status === 401) {
       return (
         <ListMessage message="로그인하고 함께할 챌린지를 찾아보세요.">
           <Button asChild variant="outline" size="md">
@@ -420,12 +412,7 @@ function RecruitingList({
     }
     return (
       <ListMessage message="정보를 불러오지 못했어요.">
-        <Button
-          variant="outline"
-          size="md"
-          onClick={() => (identity.error ? identity.refetch() : refetch())}
-          disabled={isRefetching}
-        >
+        <Button variant="outline" size="md" onClick={() => refetch()} disabled={isRefetching}>
           다시 시도
         </Button>
       </ListMessage>

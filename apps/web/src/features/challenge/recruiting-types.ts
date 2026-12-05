@@ -1,4 +1,4 @@
-﻿import type { CHALLENGE_CATEGORIES } from "./create-schema";
+import type { CHALLENGE_CATEGORIES } from "./create-schema";
 
 /** GET /challenges 목록 한 줄 (Swagger ChallengeListItem) */
 export type ChallengeListItem = {
