@@ -8,6 +8,7 @@ export const formatPointChange = (amount: number) =>
   `${amount > 0 ? "+" : amount < 0 ? "-" : ""}${formatPoint(Math.abs(amount))}`;
 
 const REASON_LABEL: Record<string, string> = {
+  AD_REWARD: "광고 보상",
   SIGNUP_GIFT: "가입 축하 포인트",
 };
 

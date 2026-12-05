@@ -108,3 +108,5 @@ main `e37b096` 기준. 화면 스펙은 [frontend-wiki.md](frontend-wiki.md), �
   - [ ] BE `PROD_ENV`의 `GOOGLE_CLIENT_ID`·`GOOGLE_CLIENT_SECRET`·`GOOGLE_REDIRECT_URI`가 FE와 같은 클라이언트 ID·redirect URI인지 확인.
   - [ ] Google Cloud OAuth 클라이언트의 승인된 리디렉션 URI에 같은 redirect URI 등록.
   - 앱 WebView 안 구글 로그인은 범위 밖이라 버튼을 숨긴다.
+
+- 포인트 챌린지 참여 확인과 광고 보상 모달을 연결했다. 광고 잔여 횟수 조회 API와 최종 보상 그래픽은 BE·디자인 확인 대기이며, 지급 확인이 늦으면 안내 문구를 표시한다.

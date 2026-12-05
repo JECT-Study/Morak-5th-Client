@@ -3,12 +3,14 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { AdRewardFlow } from "@/features/ad/components/ad-reward-flow";
 import { useMyInfo } from "@/features/auth/use-my-info";
 import { formatPoint } from "@/features/point/format";
 import { usePointLedger } from "@/features/point/use-point-ledger";
 import { ApiError } from "@/shared/api/client";
 import BottomSheet from "@/shared/ui/bottom-sheet";
 import { Button } from "@/shared/ui/button";
+import { CloseIcon } from "@/shared/ui/icons";
 import FormTextarea from "@/shared/ui/form-textarea";
 
 import type { ChallengeView } from "../../types";
@@ -87,6 +89,7 @@ type ApplySheetProps = {
  */
 function ApplySheet({ open, onOpenChange, challenge }: ApplySheetProps) {
   const [message, setMessage] = useState("");
+  const [confirm, setConfirm] = useState(false);
   const apply = useApplyChallenge(String(challenge.id));
   const usesPoint = challenge.pointAmount > 0;
   const { data: ledger } = usePointLedger();
@@ -99,9 +102,99 @@ function ApplySheet({ open, onOpenChange, challenge }: ApplySheetProps) {
     const inviteCode = getInviteCode(String(challenge.id));
     apply.mutate(
       { ...(trimmed && { message: trimmed }), ...(inviteCode && { inviteCode }) },
-      { onSuccess: () => onOpenChange(false) },
+      {
+        onSuccess: () => {
+          setConfirm(false);
+          onOpenChange(false);
+        },
+      },
     );
   };
+
+  if (confirm && usesPoint)
+    return (
+      <BottomSheet
+        open={open}
+        onOpenChange={(next) => {
+          if (!apply.isPending) {
+            onOpenChange(next);
+            if (!next) setConfirm(false);
+          }
+        }}
+        title="참여 확인"
+        action={
+          <button
+            type="button"
+            aria-label="닫기"
+            onClick={() => {
+              setConfirm(false);
+              onOpenChange(false);
+            }}
+          >
+            <CloseIcon />
+          </button>
+        }
+        footer={
+          <div className="flex flex-col gap-2">
+            <AdRewardFlow
+              unavailable={
+                short ? (
+                  <p className="text-body-sm text-fg-tertiary">
+                    출석으로도 포인트를 받을 수 있어요.
+                  </p>
+                ) : null
+              }
+            >
+              {(show, pending) =>
+                short ? (
+                  <Button fullWidth disabled={pending} onClick={show}>
+                    광고 보고 500P 받기
+                  </Button>
+                ) : null
+              }
+            </AdRewardFlow>
+            <Button
+              fullWidth
+              variant={short ? "neutral" : "primary"}
+              disabled={apply.isPending || balance === undefined || short}
+              onClick={submit}
+            >
+              {short
+                ? "포인트 걸고 지원하기"
+                : `${formatPoint(challenge.pointAmount)} 걸고 지원하기`}
+            </Button>
+          </div>
+        }
+      >
+        <div className="flex flex-col py-3">
+          <div className="flex h-12 items-center justify-between">
+            <span className="text-body-lg text-fg-neutral">걸어야 할 포인트</span>
+            <strong className="text-title-0 text-fg-secondary">
+              {formatPoint(challenge.pointAmount)}
+            </strong>
+          </div>
+          <div className="flex h-12 items-center justify-between">
+            <span className="text-body-lg text-fg-neutral">내 포인트</span>
+            <strong className="text-title-0 text-fg-secondary">
+              {balance === undefined ? "확인 중" : formatPoint(balance)}
+            </strong>
+          </div>
+          <div className="flex h-12 items-center justify-between">
+            <strong className="text-title-1 text-fg-neutral">
+              {short ? "부족" : "지원 후 잔액"}
+            </strong>
+            <strong className="text-title-3 text-fg-brand">
+              {balance === undefined ? "-" : formatPoint(Math.abs(balance - challenge.pointAmount))}
+            </strong>
+          </div>
+        </div>
+        {apply.isError && (
+          <p role="alert" className="text-label-sm text-danger">
+            {applyErrorMessage(apply.error)}
+          </p>
+        )}
+      </BottomSheet>
+    );
 
   return (
     <BottomSheet
@@ -118,31 +211,18 @@ function ApplySheet({ open, onOpenChange, challenge }: ApplySheetProps) {
         onChange={(event) => setMessage(event.target.value)}
       />
 
-      {usesPoint && (
-        <div className="bg-surface-secondary rounded-12 flex flex-col gap-1 p-4">
-          <p className="text-body-sm font-body-normal text-fg-primary">
-            참여 포인트 {formatPoint(challenge.pointAmount)}를 걸고 신청해요.
-          </p>
-          <p className="text-label-sm text-fg-tertiary">
-            {balance !== undefined && `보유 ${formatPoint(balance)} · `}승인되지 않으면 전액
-            돌려드려요.
-          </p>
-          {short && (
-            <p className="text-label-sm text-danger">
-              포인트가 부족해요. 포인트를 모은 뒤 다시 신청해 주세요.
-            </p>
-          )}
-        </div>
-      )}
-
       {apply.isError && (
         <p role="alert" className="text-label-sm text-danger">
           {applyErrorMessage(apply.error)}
         </p>
       )}
 
-      <Button fullWidth disabled={apply.isPending || short} onClick={submit}>
-        {usesPoint ? "포인트를 걸고 신청" : "신청하기"}
+      <Button
+        fullWidth
+        disabled={apply.isPending}
+        onClick={usesPoint ? () => setConfirm(true) : submit}
+      >
+        {usesPoint ? "다음" : "신청하기"}
       </Button>
     </BottomSheet>
   );
