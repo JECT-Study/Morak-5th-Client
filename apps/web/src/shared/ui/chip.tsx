@@ -7,7 +7,7 @@ import { cn } from "@/shared/lib/utils";
  * 필터·카테고리 선택용 칩(Figma "Chip"). 예) 진행 중, 운동, 독서.
  * 켜고 끄는 버튼이라 선택 상태를 aria-pressed로 알린다.
  * 여러 개 중 하나만 고르는 경우에는 SegmentedControl(radio)을 쓴다.
- * 크기 md 32 / sm 24, 좌우 여백 12 / 8, 모서리 16 / 12.
+ * 크기 lg 34 / md 32 / sm 24, 좌우 여백 12 / 12 / 8.
  */
 const chipVariants = cva(
   [
@@ -34,6 +34,7 @@ const chipVariants = cva(
           "bg-surface-primary border-line-tertiary text-fg-neutral aria-pressed:border-line-focus aria-pressed:text-fg-primary aria-pressed:font-label-strong",
       },
       size: {
+        lg: "text-label-md font-title aria-pressed:font-title h-[34px] rounded-full px-3",
         md: "text-label-md h-8 rounded-16 px-3",
         sm: "text-label-sm h-6 rounded-12 px-2",
       },

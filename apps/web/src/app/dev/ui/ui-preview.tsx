@@ -123,6 +123,14 @@ export default function UiPreview() {
 
       <Section title="Chip">
         <div className="flex flex-wrap gap-2">
+          <Chip size="lg" selected={chips.includes("큰 칩")} onClick={() => toggleChip("큰 칩")}>
+            큰 칩
+          </Chip>
+          <Chip size="lg" disabled>
+            비활성 큰 칩
+          </Chip>
+        </div>
+        <div className="flex flex-wrap gap-2">
           {["진행 중", "운동", "독서"].map((label) => (
             <Chip key={label} selected={chips.includes(label)} onClick={() => toggleChip(label)}>
               {label}
