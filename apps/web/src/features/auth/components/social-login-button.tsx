@@ -48,10 +48,11 @@ const PROVIDER_STYLES: Record<
 export default function SocialLoginButton({ provider, disabled = false }: SocialLoginButtonProps) {
   const { label, Logo, className: providerClassName } = PROVIDER_STYLES[provider];
   const [pending, setPending] = useState(false);
-  const browserAvailable = useSyncExternalStore(
+  // 서버·hydration 전에는 앱인지 알 수 없어서 null. 구글 버튼은 이때 자리만 잡아 두어 hydration 뒤 카카오 버튼이 밀리지 않게 한다.
+  const browserAvailable = useSyncExternalStore<boolean | null>(
     subscribe,
     () => !isApp(),
-    () => false,
+    () => null,
   );
 
   // 뒤로가기로 이 화면이 캐시에서 다시 보이면(bfcache) 로딩 상태를 푼다.
@@ -63,19 +64,26 @@ export default function SocialLoginButton({ provider, disabled = false }: Social
     return () => window.removeEventListener("pageshow", reset);
   }, []);
 
-  const className = `${providerClassName} text-title-0 font-title rounded-8 relative flex h-[50px] w-full items-center justify-center ${provider === "google" ? "gap-2" : "gap-1"} overflow-hidden px-5 after:pointer-events-none after:absolute after:inset-0 after:bg-static-black after:opacity-0 after:transition-opacity after:duration-150 transition-[scale,opacity] duration-150 motion-safe:active:scale-98 hover:after:opacity-8 active:after:opacity-12 disabled:cursor-not-allowed disabled:opacity-40 disabled:after:hidden aria-disabled:pointer-events-none aria-disabled:opacity-60`;
+  const className = `${providerClassName} text-title-0 font-title rounded-8 relative flex h-[50px] w-full items-center justify-center gap-2 overflow-hidden px-5 after:pointer-events-none after:absolute after:inset-0 after:bg-static-black after:opacity-0 after:transition-opacity after:duration-150 transition-[scale,opacity] duration-150 motion-safe:active:scale-98 hover:after:opacity-8 active:after:opacity-12 disabled:cursor-not-allowed disabled:opacity-40 disabled:after:hidden aria-disabled:pointer-events-none aria-disabled:opacity-60`;
   const content = (
     <>
       {provider === "google" ? (
         <Image src="/images/google-g.png" alt="" width={20} height={20} />
       ) : (
-        <Logo className="text-base" />
+        <Logo className="size-5" />
       )}
       {label}
     </>
   );
 
-  if (provider === "google" && !browserAvailable) return null;
+  if (provider === "google" && browserAvailable === false) return null;
+  if (provider === "google" && browserAvailable === null) {
+    return (
+      <div aria-hidden className={`${className} invisible`}>
+        {content}
+      </div>
+    );
+  }
   if (disabled) {
     return (
       <button type="button" disabled className={className}>
