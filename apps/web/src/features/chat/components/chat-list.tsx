@@ -49,7 +49,7 @@ export default function ChatList() {
         <ArrowLeft aria-hidden />
       </IconButton>
       <div className="bg-surface-secondary rounded-12 mr-3 flex h-11 min-w-0 flex-1 items-center gap-2 px-3">
-        <Search aria-hidden className="text-icon-tertiary size-5 shrink-0" />
+        <Search aria-hidden className="text-fg-tertiary size-5 shrink-0" />
         <input
           ref={inputRef}
           autoFocus
