@@ -1,12 +1,12 @@
 "use client";
 
-import { Info } from "lucide-react";
+import { ArrowRight, Info } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Popover } from "radix-ui";
 import type { ReactNode } from "react";
 
-import { useChatChallenge } from "@/features/chat/use-chat-list";
+import { useAccountChallenge } from "@/features/challenge/use-challenge";
 import { AccountGate } from "@/features/records/components/account-gate";
 import { ApiError } from "@/shared/api/client";
 import { todayKst } from "@/shared/lib/date";
@@ -52,7 +52,7 @@ export default function MyCertificationRecordScreen() {
 
 function Record({ userId, challengeId }: { userId: number; challengeId: string }) {
   const record = useMyCertificationRecord(userId, challengeId);
-  const challenge = useChatChallenge(userId, challengeId);
+  const challenge = useAccountChallenge(userId, challengeId);
   if (record.isPending || challenge.isPending) return <Spinner label="인증 기록을 불러오는 중" />;
   if (record.isError || challenge.isError || !record.data || !challenge.data) {
     const error = record.error ?? challenge.error;
@@ -97,13 +97,16 @@ function Record({ userId, challengeId }: { userId: number; challengeId: string }
         : "공개 그룹";
   return (
     <main className="flex flex-col px-4 pt-2 pb-8">
-      <section aria-label="챌린지 인증 현황" className="border-line rounded-12 border p-4">
+      <section
+        aria-label="챌린지 인증 현황"
+        className="border-line rounded-12 min-h-[158px] border p-4"
+      >
         <h2 className="text-title-0 font-title text-fg-neutral">{challenge.data.title}</h2>
         <p className="text-body-sm font-body-normal text-fg-secondary mt-1">
           {total}일 중 {progress}일 째 · {group}
         </p>
-        <div className="border-line mt-4 grid grid-cols-2 border-t pt-3">
-          <div className="border-line border-r pr-3">
+        <div className="border-line mt-3 flex items-center justify-between border-t pt-3">
+          <div className="w-[116px] shrink-0">
             <InfoTip label="내 인증률" title="내 인증률이란?">
               해야 했던 인증 중 승인된 비율이에요! 미제출은 포함하고 면제일은 빼요. 팀 달성률과는
               달라요!
@@ -112,7 +115,8 @@ function Record({ userId, challengeId }: { userId: number; challengeId: string }
               {data.certificationRate === null ? "-" : `${data.certificationRate}%`}
             </p>
           </div>
-          <div className="pl-6">
+          <div aria-hidden className="bg-line h-12 w-px shrink-0" />
+          <div className="w-[116px] shrink-0">
             <InfoTip label="누적 실패" title="퇴장 기준이란?">
               누적 실패가 전체 인증 횟수의 15% 이상이면 퇴장 대상이에요. 소수점은 올림해요
               <ul className="mt-1 list-disc pl-5">
@@ -164,9 +168,15 @@ function Record({ userId, challengeId }: { userId: number; challengeId: string }
                 >
                   {shortDate(day.certDate)}
                 </time>
-                <span className={`text-label-md font-label-normal ${statusOf(day).color}`}>
+                <span className={`text-label-md font-label-normal flex-1 ${statusOf(day).color}`}>
                   {statusOf(day).label}
                 </span>
+                {day.status === "PENDING" && (
+                  <span className="text-body-xs text-fg-tertiary">
+                    {dayNumber(day.certDate) + 1 === dayNumber(today) ? "오늘 판정" : "판정 대기"}
+                  </span>
+                )}
+                <ArrowRight aria-hidden className="text-icon-sub size-4" />
               </li>
             ))}
           </ul>
@@ -190,9 +200,9 @@ function TodayCard({
   return (
     <section
       aria-label="오늘 인증"
-      className="bg-surface-danger-subtle rounded-12 mt-7 flex min-h-[81px] items-center justify-between gap-3 px-4 py-2"
+      className={`${notSubmitted ? "bg-surface-danger-subtle" : "bg-surface-secondary"} rounded-12 mt-7 flex min-h-[81px] items-center justify-between gap-3 px-4 py-2`}
     >
-      <div>
+      <div className="flex flex-col gap-0.5">
         <p className="text-body-sm text-fg-primary">{shortDate(day.certDate)} 오늘</p>
         <p className={`text-title-0 font-title ${notSubmitted ? "text-danger" : status.color}`}>
           {notSubmitted ? "아직 안 냈어요" : status.label}
@@ -240,9 +250,9 @@ function InfoTip({
           align={small || label === "누적 실패" ? "end" : "start"}
           sideOffset={6}
           collisionPadding={16}
-          className="bg-surface-inverse text-fg-inverse rounded-8 text-body-sm font-body-normal shadow-raised z-50 w-[254px] max-w-[calc(100vw-32px)] px-3 py-2"
+          className={`bg-surface-inverse text-fg-inverse rounded-8 text-body-sm font-body-normal shadow-raised z-50 w-[254px] max-w-[calc(100vw-32px)] px-3 py-2 ${small || label === "누적 실패" ? "rounded-tr-none" : "rounded-tl-none"}`}
         >
-          <Popover.Arrow className="fill-surface-inverse" width={14} height={6} />
+          <Popover.Arrow className="fill-surface-inverse" width={7} height={6} />
           <p className="font-title mb-1">{title}</p>
           <div>{children}</div>
         </Popover.Content>
