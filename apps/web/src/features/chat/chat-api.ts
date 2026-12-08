@@ -19,8 +19,11 @@ export type ChatRoomItem = {
 };
 export type ChatRoomList = { ongoingCount: number; endedCount: number; rooms: ChatRoomItem[] };
 
-export const fetchChatRooms = (status: ChatRoomStatus, signal?: AbortSignal) =>
-  request<ChatRoomList>(`/api/chat/rooms?${new URLSearchParams({ status })}`, { signal });
+export const fetchChatRooms = (status: ChatRoomStatus, signal?: AbortSignal, keyword = "") => {
+  const query = new URLSearchParams({ status });
+  if (keyword) query.set("q", keyword);
+  return request<ChatRoomList>(`/api/chat/rooms?${query}`, { signal });
+};
 
 export const markChatRead = (challengeId: number, lastReadMessageId: number) =>
   request<Record<string, never>>(`/api/challenges/${challengeId}/chat/read`, {

@@ -13,9 +13,11 @@ describe("채팅방 목록과 읽음 계약", () => {
           new Response(JSON.stringify({ success: true, data: {}, error: null }), { status: 200 }),
       );
     vi.stubGlobal("fetch", fetchMock);
-    await fetchChatRooms("ENDED");
+    await fetchChatRooms("ENDED", undefined, "운동 & 공부");
     await markChatRead(12, 101);
-    expect(fetchMock.mock.calls[0][0]).toBe("/api/chat/rooms?status=ENDED");
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      "/api/chat/rooms?status=ENDED&q=%EC%9A%B4%EB%8F%99+%26+%EA%B3%B5%EB%B6%80",
+    );
     expect(fetchMock.mock.calls[1][0]).toBe("/api/challenges/12/chat/read");
     expect(fetchMock.mock.calls[1][1]).toMatchObject({
       method: "PUT",
