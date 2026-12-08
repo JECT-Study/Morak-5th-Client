@@ -73,7 +73,7 @@ function MemberRow({
           className="focus-visible:ring-line-focus rounded-12 flex min-w-0 flex-1 items-center gap-3 text-left focus-visible:ring-2 focus-visible:outline-none"
         >
           <Avatar variant="chat" imageUrl={imageUrl} className="size-10" />
-          <span className="text-label-lg text-fg-primary truncate">
+          <span className="text-label-lg font-label-normal text-fg-primary truncate">
             {nickname}
             {isMe && " (나)"}
           </span>

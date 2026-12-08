@@ -24,8 +24,10 @@ export function MemberRecordSheet({
   restoreFocus: () => void;
 }) {
   const query = useMemberRecord(viewerId, challengeId, targetId);
-  const message =
-    query.error instanceof ApiError && query.error.status === 403
+  const accountChanged = query.error instanceof ApiError && query.error.code === "ACCOUNT_CHANGED";
+  const message = accountChanged
+    ? "계정이 변경됐어요. 화면을 새로고침해 주세요."
+    : query.error instanceof ApiError && query.error.status === 403
       ? "참여 확정된 팀원만 기록을 볼 수 있어요."
       : query.error instanceof ApiError && query.error.status === 404
         ? "팀원 기록을 찾을 수 없어요."
@@ -52,8 +54,11 @@ export function MemberRecordSheet({
       ) : query.isError ? (
         <div className="flex flex-col items-center gap-3">
           <p role="alert">{message}</p>
-          <Button variant="outline" onClick={() => void query.refetch()}>
-            다시 시도
+          <Button
+            variant="outline"
+            onClick={() => (accountChanged ? window.location.reload() : void query.refetch())}
+          >
+            {accountChanged ? "화면 새로고침" : "다시 시도"}
           </Button>
         </div>
       ) : (
