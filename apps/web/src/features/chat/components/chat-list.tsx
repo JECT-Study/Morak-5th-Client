@@ -16,6 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 
 import type { ChatRoomItem, ChatRoomStatus } from "../chat-api";
 import { chatDateKey, formatChatTime } from "../format";
+import { shouldDelayChatSearch } from "../search";
 import { useChatIdentity, useChatList } from "../use-chat-list";
 import { todayKst } from "@/shared/lib/date";
 
@@ -23,16 +24,14 @@ export default function ChatList() {
   const [status, setStatus] = useState<ChatRoomStatus>("ONGOING");
   const [searching, setSearching] = useState(false);
   const [input, setInput] = useState("");
-  const [committedInput, setCommittedInput] = useState("");
   const [isComposing, setIsComposing] = useState(false);
   const [keyword, setKeyword] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-  const composing = useRef(false);
   useEffect(() => {
-    if (isComposing) return;
-    const timer = setTimeout(() => setKeyword(committedInput.trim()), 300);
+    if (shouldDelayChatSearch(input, isComposing)) return;
+    const timer = setTimeout(() => setKeyword(input.trim()), 300);
     return () => clearTimeout(timer);
-  }, [committedInput, isComposing]);
+  }, [input, isComposing]);
   // 탭바가 이미 계정을 확인 중이므로 같은 요청을 다시 시작하지 않는다.
   const identity = useChatIdentity(false);
   const userId = !identity.isFetching && !identity.isError ? identity.data?.userId : undefined;
@@ -45,11 +44,9 @@ export default function ChatList() {
         aria-label="검색 닫기"
         size="lg"
         onClick={() => {
-          composing.current = false;
           setIsComposing(false);
           setSearching(false);
           setInput("");
-          setCommittedInput("");
           setKeyword("");
         }}
       >
@@ -63,18 +60,13 @@ export default function ChatList() {
           aria-label="채팅방 검색"
           placeholder="채팅방 검색"
           value={input}
-          onChange={(event) => {
-            setInput(event.target.value);
-            if (!composing.current) setCommittedInput(event.target.value);
-          }}
+          onChange={(event) => setInput(event.target.value)}
           onCompositionStart={() => {
-            composing.current = true;
             setIsComposing(true);
           }}
           onCompositionEnd={(event) => {
-            composing.current = false;
             setIsComposing(false);
-            setCommittedInput(event.currentTarget.value);
+            setInput(event.currentTarget.value);
           }}
           className="text-body-md text-fg-primary min-w-0 flex-1 bg-transparent outline-none"
         />
@@ -83,10 +75,8 @@ export default function ChatList() {
             type="button"
             aria-label="검색어 지우기"
             onClick={() => {
-              composing.current = false;
               setIsComposing(false);
               setInput("");
-              setCommittedInput("");
               setKeyword("");
               inputRef.current?.focus();
             }}
