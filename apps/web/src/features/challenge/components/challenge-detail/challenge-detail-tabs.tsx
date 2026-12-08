@@ -1,8 +1,11 @@
 "use client";
 
 import { Lock } from "lucide-react";
+import { useRef, useState } from "react";
 
 import CertificationFeed from "@/features/certification/components/certification-feed";
+import { useChatIdentity } from "@/features/chat/use-chat-list";
+import { MemberRecordSheet } from "@/features/records/components/member-record-sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 
 import IntroTab, { type ChallengeIntroData } from "./intro-tab";
@@ -71,7 +74,11 @@ export default function ChallengeDetailTabs({
       </TabsContent>
       <TabsContent value="members">
         {members ? (
-          <MembersTab members={members} memberCount={members.length} />
+          isParticipant ? (
+            <ParticipantMembers members={members} challengeId={Number(certification.challengeId)} />
+          ) : (
+            <MembersTab members={members} memberCount={members.length} />
+          )
         ) : (
           <TabPlaceholder name="팀원" />
         )}
@@ -80,6 +87,46 @@ export default function ChallengeDetailTabs({
         <IntroTab {...intro} />
       </TabsContent>
     </Tabs>
+  );
+}
+
+function ParticipantMembers({
+  members,
+  challengeId,
+}: {
+  members: ChallengeMember[];
+  challengeId: number;
+}) {
+  const identity = useChatIdentity();
+  const [selected, setSelected] = useState<number | null>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const viewer =
+    identity.isFetchedAfterMount && !identity.isError ? identity.data?.userId : undefined;
+  return (
+    <>
+      <MembersTab
+        members={members}
+        memberCount={members.length}
+        onOpenMember={
+          viewer === undefined
+            ? undefined
+            : (id, button) => {
+                trigger.current = button;
+                setSelected(id);
+              }
+        }
+      />
+      {viewer !== undefined && selected !== null && (
+        <MemberRecordSheet
+          key={`${viewer}:${selected}`}
+          viewerId={viewer}
+          challengeId={challengeId}
+          targetId={selected}
+          onClose={() => setSelected(null)}
+          restoreFocus={() => trigger.current?.focus()}
+        />
+      )}
+    </>
   );
 }
 

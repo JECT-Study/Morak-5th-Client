@@ -1,0 +1,80 @@
+"use client";
+
+import { formatTransactionTime } from "@/features/point/format";
+import { Button } from "@/shared/ui/button";
+import { Spinner } from "@/shared/ui/spinner";
+import { useWoodLedger } from "../use-records";
+import { AccountGate } from "./account-gate";
+
+const amount = (n: number) => `${n.toLocaleString("ko-KR")}개`;
+
+export default function WoodHistoryScreen() {
+  return <AccountGate>{(userId) => <WoodHistory key={userId} userId={userId} />}</AccountGate>;
+}
+
+function WoodHistory({ userId }: { userId: number }) {
+  const query = useWoodLedger(userId);
+  if (query.isPending) return <Spinner label="장작 내역 불러오는 중" />;
+  if (!query.data)
+    return (
+      <main className="flex flex-col items-center gap-4 p-8">
+        <p>장작 내역을 불러오지 못했어요.</p>
+        <Button variant="outline" onClick={() => void query.refetch()}>
+          다시 시도
+        </Button>
+      </main>
+    );
+  const transactions = query.data.pages.flatMap((page) => page.transactions);
+  return (
+    <main className="flex flex-col gap-4 p-4">
+      <section className="bg-surface-primary rounded-12 p-4">
+        <h2 className="text-label-md text-fg-tertiary">보유 장작</h2>
+        <p className="text-title-2 text-fg-primary">{amount(query.data.pages[0].balance)}</p>
+      </section>
+      <section aria-label="장작 내역">
+        {transactions.length === 0 ? (
+          <p className="text-fg-tertiary py-16 text-center">아직 장작 내역이 없어요.</p>
+        ) : (
+          <ul className="bg-surface-primary rounded-12 divide-line-subtle divide-y px-4">
+            {transactions.map((item) => (
+              <li key={item.id} className="flex justify-between gap-3 py-3">
+                <div className="flex flex-col">
+                  <span className="text-label-lg text-fg-primary">
+                    {item.type === "SETTLE" ? "챌린지 정산" : "장작 변동"}
+                  </span>
+                  {item.challengeTitle && (
+                    <span className="text-body-sm text-fg-secondary">{item.challengeTitle}</span>
+                  )}
+                  <time dateTime={item.createdAt} className="text-body-xs text-fg-tertiary">
+                    {formatTransactionTime(item.createdAt)}
+                  </time>
+                </div>
+                <div className="text-right">
+                  <p className="text-label-lg text-fg-primary">
+                    {item.amount > 0 ? "+" : ""}
+                    {amount(item.amount)}
+                  </p>
+                  <p className="text-body-xs text-fg-tertiary">잔액 {amount(item.balanceAfter)}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        {query.isFetchNextPageError && (
+          <p role="alert" className="text-fg-tertiary">
+            이전 내역을 불러오지 못했어요.
+          </p>
+        )}
+        {query.hasNextPage && (
+          <Button
+            variant="outline"
+            onClick={() => void query.fetchNextPage()}
+            disabled={query.isFetchingNextPage}
+          >
+            {query.isFetchingNextPage ? "불러오는 중" : "더 보기"}
+          </Button>
+        )}
+      </section>
+    </main>
+  );
+}

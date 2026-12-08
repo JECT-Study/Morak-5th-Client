@@ -3,7 +3,8 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 
-import { useMyInfo } from "@/features/auth/use-my-info";
+import { useChatIdentity } from "@/features/chat/use-chat-list";
+import { useMyRecords, useUserMedals, useWoodBalance } from "@/features/records/use-records";
 import {
   MedalSection,
   ProfileHeader,
@@ -23,14 +24,39 @@ import { usePointLedger } from "../use-point-ledger";
  * 마이페이지 본문(위키 6.2, 순서 고정). 시안이 없어 위키 순서와 기존 컴포넌트로 구성했다.
  * 프로필(사진·닉네임·소개·링크·관심 분야) → 모락이·개인 인증률 → 누적 완주·중도 실패 → 메달
  * → 사용 가능한 포인트 + 포인트 내역.
- * 프로필·기록·메달은 타인 프로필과 같은 API(GET /users/{userId})를 내 userId로 부른다.
+ * 프로필은 사용자 API, 기록과 메달·장작은 각 전용 API를 사용한다.
  * → 종료된 챌린지 전체 보기.
- * TODO: 메달 상세보기(메달 목록 API·시안 필요), 승인 대기 목록(대기 중 신청 목록 API 필요)은 BE가 생기면 붙인다.
+ * TODO: 승인 대기 목록은 API가 생기면 붙인다.
  */
 export default function MySummary() {
-  const { data: me, error: meError, refetch: refetchMe } = useMyInfo();
-  const { data: profile, error: profileError, refetch, isRefetching } = useUserProfile(me?.userId);
-  const error = meError ?? profileError;
+  const identity = useChatIdentity();
+  if (identity.isError) {
+    const unauthenticated = identity.error instanceof ApiError && identity.error.status === 401;
+    return (
+      <main className="flex flex-1 flex-col items-center justify-center gap-4 p-4">
+        <p className="text-body-md text-fg-tertiary">
+          {unauthenticated ? "로그인하고 내 정보를 확인해 보세요." : "계정을 확인하지 못했어요."}
+        </p>
+        {unauthenticated ? (
+          <Button asChild variant="outline" size="md">
+            <Link href="/login">로그인하기</Link>
+          </Button>
+        ) : (
+          <Button variant="outline" size="md" onClick={() => void identity.refetch()}>
+            다시 시도
+          </Button>
+        )}
+      </main>
+    );
+  }
+  if (!identity.isFetchedAfterMount || !identity.data) return <MySummarySkeleton />;
+  return <AuthenticatedSummary key={identity.data.userId} userId={identity.data.userId} />;
+}
+
+function AuthenticatedSummary({ userId }: { userId: number }) {
+  const { data: profile, error, refetch, isRefetching } = useUserProfile(userId);
+  const records = useMyRecords(userId);
+  const medals = useUserMedals(userId, userId);
   const flash = useFlash();
 
   if (!error && !profile) {
@@ -50,12 +76,7 @@ export default function MySummary() {
             <Link href="/login">로그인하기</Link>
           </Button>
         ) : (
-          <Button
-            variant="outline"
-            size="md"
-            onClick={() => (meError ? refetchMe() : refetch())}
-            disabled={isRefetching}
-          >
+          <Button variant="outline" size="md" onClick={() => refetch()} disabled={isRefetching}>
             다시 시도
           </Button>
         )}
@@ -82,8 +103,26 @@ export default function MySummary() {
           </Button>
         }
       />
-      <RecordSection profile={profile} />
-      <MedalSection profile={profile} />
+      {records.data ? (
+        <RecordSection profile={records.data} />
+      ) : records.isError ? (
+        <RetrySection label="인증 기록" retry={() => void records.refetch()} />
+      ) : (
+        <Skeleton className="rounded-16 h-24" />
+      )}
+      {medals.data ? (
+        <>
+          <MedalSection medals={medals.data.medals} />
+          <Link href="/my/medals" className="text-label-md text-fg-secondary underline">
+            메달 상세 보기
+          </Link>
+        </>
+      ) : medals.isError ? (
+        <RetrySection label="메달" retry={() => void medals.refetch()} />
+      ) : (
+        <Skeleton className="rounded-16 h-24" />
+      )}
+      <WoodSummary userId={userId} />
       <PointSummary />
       <Link
         href="/my/challenges"
@@ -93,6 +132,41 @@ export default function MySummary() {
         <ChevronRight aria-hidden className="text-fg-tertiary size-5" />
       </Link>
     </main>
+  );
+}
+
+function RetrySection({ label, retry }: { label: string; retry: () => void }) {
+  return (
+    <p className="text-body-sm text-fg-tertiary">
+      {label}을 불러오지 못했어요.{" "}
+      <button type="button" className="underline" onClick={retry}>
+        다시 시도
+      </button>
+    </p>
+  );
+}
+
+function WoodSummary({ userId }: { userId: number }) {
+  const wood = useWoodBalance(userId);
+  return (
+    <Link
+      href="/my/woods"
+      className="bg-surface-primary border-line-subtle rounded-12 flex items-center justify-between border p-4"
+    >
+      <span>
+        <span className="text-label-md text-fg-tertiary block">보유 장작</span>
+        <span className="text-title-2 text-fg-primary">
+          {wood.isPending
+            ? "불러오는 중"
+            : wood.isError
+              ? "-"
+              : `${wood.data.balance.toLocaleString("ko-KR")}개`}
+        </span>
+      </span>
+      <span className="text-label-md text-fg-secondary">
+        장작 내역 <ChevronRight aria-hidden className="inline size-4" />
+      </span>
+    </Link>
   );
 }
 

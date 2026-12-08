@@ -9,6 +9,7 @@ import { Avatar } from "@/shared/ui/avatar";
 import { INTERESTS } from "@/features/onboarding/profile";
 
 import type { UserProfile } from "../types";
+import type { MedalItem, MyRecords } from "@/features/records/types";
 
 /**
  * 프로필 화면 조각(위키 6.2·6.5·6.6). 마이페이지와 (나중에) 타인 프로필이 같이 쓴다.
@@ -87,7 +88,7 @@ const COUNT_DESCRIPTION =
  * 인증 기록이 없으면 0%·1단계 대신 "인증 기록 없음"과 기본 모락이를 보여 준다.
  * TODO: 모락이 단계별 이미지가 나오면 단계마다 바꾼다. 지금은 기본 모락이 하나다.
  */
-export function RecordSection({ profile }: { profile: UserProfile }) {
+export function RecordSection({ profile }: { profile: MyRecords }) {
   const hasRecord = profile.hasCertificationRecord && profile.certificationRate !== null;
 
   return (
@@ -130,8 +131,8 @@ export function RecordSection({ profile }: { profile: UserProfile }) {
 }
 
 /** 획득한 메달 3자리(위키 6.6). 없으면 안내 문구. */
-export function MedalSection({ profile }: { profile: UserProfile }) {
-  const medals = profile.medals.slice(0, 3);
+export function MedalSection({ medals: allMedals }: { medals: MedalItem[] }) {
+  const medals = allMedals.slice(0, 3);
   return (
     <section aria-labelledby="medal-title" className="flex flex-col gap-2">
       <h2 id="medal-title" className="text-title-1 font-title text-fg-primary">
