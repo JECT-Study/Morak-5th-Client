@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Image as ImageIcon, Search, XCircle } from "lucide-react";
+import { ChevronLeft, Image as ImageIcon, Search, XCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -23,30 +23,37 @@ export default function ChatList() {
   const [status, setStatus] = useState<ChatRoomStatus>("ONGOING");
   const [searching, setSearching] = useState(false);
   const [input, setInput] = useState("");
+  const [committedInput, setCommittedInput] = useState("");
+  const [isComposing, setIsComposing] = useState(false);
   const [keyword, setKeyword] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const composing = useRef(false);
   useEffect(() => {
-    const timer = setTimeout(() => setKeyword(input.trim()), 300);
+    if (isComposing) return;
+    const timer = setTimeout(() => setKeyword(committedInput.trim()), 300);
     return () => clearTimeout(timer);
-  }, [input]);
+  }, [committedInput, isComposing]);
   // 탭바가 이미 계정을 확인 중이므로 같은 요청을 다시 시작하지 않는다.
   const identity = useChatIdentity(false);
   const userId = !identity.isFetching && !identity.isError ? identity.data?.userId : undefined;
-  const list = useChatList(userId, status, searching ? keyword : "");
+  const list = useChatList(userId, status, searching ? keyword : "", searching);
   const error = identity.error ?? list.error;
 
   const header = searching ? (
-    <header className="bg-background-primary flex items-center gap-1 px-1 pt-[var(--safe-area-top)]">
+    <header className="bg-background-primary sticky top-0 z-10 flex items-center gap-1 px-1 pt-[var(--safe-area-top)]">
       <IconButton
         aria-label="검색 닫기"
         size="lg"
         onClick={() => {
+          composing.current = false;
+          setIsComposing(false);
           setSearching(false);
           setInput("");
+          setCommittedInput("");
           setKeyword("");
         }}
       >
-        <ArrowLeft aria-hidden />
+        <ChevronLeft aria-hidden />
       </IconButton>
       <div className="bg-surface-secondary rounded-12 mr-3 flex h-11 min-w-0 flex-1 items-center gap-2 px-3">
         <Search aria-hidden className="text-fg-tertiary size-5 shrink-0" />
@@ -56,7 +63,19 @@ export default function ChatList() {
           aria-label="채팅방 검색"
           placeholder="채팅방 검색"
           value={input}
-          onChange={(event) => setInput(event.target.value)}
+          onChange={(event) => {
+            setInput(event.target.value);
+            if (!composing.current) setCommittedInput(event.target.value);
+          }}
+          onCompositionStart={() => {
+            composing.current = true;
+            setIsComposing(true);
+          }}
+          onCompositionEnd={(event) => {
+            composing.current = false;
+            setIsComposing(false);
+            setCommittedInput(event.currentTarget.value);
+          }}
           className="text-body-md text-fg-primary min-w-0 flex-1 bg-transparent outline-none"
         />
         {input && (
@@ -64,7 +83,10 @@ export default function ChatList() {
             type="button"
             aria-label="검색어 지우기"
             onClick={() => {
+              composing.current = false;
+              setIsComposing(false);
               setInput("");
+              setCommittedInput("");
               setKeyword("");
               inputRef.current?.focus();
             }}
