@@ -105,6 +105,13 @@ export default function CertificationFeed({
 
   return (
     <div className="flex flex-col">
+      <div className="px-4 pt-4">
+        <Button asChild variant="outline" size="md" fullWidth>
+          <Link href={`/challenges/${encodeURIComponent(challengeId)}/records`}>
+            내 인증 기록 보기
+          </Link>
+        </Button>
+      </div>
       <div className="flex items-center gap-2 px-4 py-4">
         <IconButton
           size="sm"
