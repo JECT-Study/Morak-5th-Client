@@ -1,13 +1,15 @@
 "use client";
 
-import { Image as ImageIcon } from "lucide-react";
+import { ArrowLeft, Image as ImageIcon, Search, XCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import LoginPrompt from "@/features/auth/components/login-prompt";
 import { ApiError } from "@/shared/api/client";
 import { cn } from "@/shared/lib/utils";
+import AppHeader from "@/shared/layout/app-header";
+import { IconButton } from "@/shared/ui/icon-button";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
@@ -19,17 +21,75 @@ import { todayKst } from "@/shared/lib/date";
 
 export default function ChatList() {
   const [status, setStatus] = useState<ChatRoomStatus>("ONGOING");
+  const [searching, setSearching] = useState(false);
+  const [input, setInput] = useState("");
+  const [keyword, setKeyword] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const timer = setTimeout(() => setKeyword(input.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [input]);
   // 탭바가 이미 계정을 확인 중이므로 같은 요청을 다시 시작하지 않는다.
   const identity = useChatIdentity(false);
   const userId = !identity.isFetching && !identity.isError ? identity.data?.userId : undefined;
-  const list = useChatList(userId, status);
+  const list = useChatList(userId, status, searching ? keyword : "");
   const error = identity.error ?? list.error;
 
+  const header = searching ? (
+    <header className="bg-background-primary flex items-center gap-1 px-1 pt-[var(--safe-area-top)]">
+      <IconButton
+        aria-label="검색 닫기"
+        size="lg"
+        onClick={() => {
+          setSearching(false);
+          setInput("");
+          setKeyword("");
+        }}
+      >
+        <ArrowLeft aria-hidden />
+      </IconButton>
+      <div className="bg-surface-secondary rounded-12 mr-3 flex h-11 min-w-0 flex-1 items-center gap-2 px-3">
+        <Search aria-hidden className="text-icon-tertiary size-5 shrink-0" />
+        <input
+          ref={inputRef}
+          autoFocus
+          aria-label="채팅방 검색"
+          placeholder="채팅방 검색"
+          value={input}
+          onChange={(event) => setInput(event.target.value)}
+          className="text-body-md text-fg-primary min-w-0 flex-1 bg-transparent outline-none"
+        />
+        {input && (
+          <button
+            type="button"
+            aria-label="검색어 지우기"
+            onClick={() => {
+              setInput("");
+              setKeyword("");
+              inputRef.current?.focus();
+            }}
+          >
+            <XCircle aria-hidden className="text-fg-tertiary size-5" />
+          </button>
+        )}
+      </div>
+    </header>
+  ) : (
+    <AppHeader
+      title="채팅"
+      suffixAction={
+        <IconButton aria-label="채팅방 검색" size="lg" onClick={() => setSearching(true)}>
+          <Search aria-hidden />
+        </IconButton>
+      }
+    />
+  );
+
+  let content;
   if (error instanceof ApiError && error.status === 401) {
-    return <LoginPrompt message="로그인하고 팀 채팅을 확인해 보세요." />;
-  }
-  if (error) {
-    return (
+    content = <LoginPrompt message="로그인하고 팀 채팅을 확인해 보세요." />;
+  } else if (error) {
+    content = (
       <div className="flex flex-col items-center gap-4 px-4 py-16">
         <p className="text-body-md text-fg-tertiary">정보를 불러오지 못했어요.</p>
         <Button
@@ -41,9 +101,8 @@ export default function ChatList() {
         </Button>
       </div>
     );
-  }
-  if (identity.isFetching || userId === undefined || list.isPending || !list.data) {
-    return (
+  } else if (identity.isFetching || userId === undefined || list.isPending || !list.data) {
+    content = (
       <div
         aria-busy="true"
         aria-label="채팅 목록을 불러오는 중"
@@ -54,40 +113,14 @@ export default function ChatList() {
         ))}
       </div>
     );
-  }
-  const { rooms, ongoingCount, endedCount } = list.data;
-  return (
-    <main className="flex flex-col gap-4 px-4 pb-6">
-      <Tabs
-        value={status}
-        onValueChange={(value) => setStatus(value as ChatRoomStatus)}
-        className="flex flex-col gap-4"
-      >
-        <TabsList aria-label="채팅 상태" className="gap-2 border-0">
-          <TabsTrigger
-            value="ONGOING"
-            className="bg-surface-secondary text-label-md rounded-16 data-[state=active]:bg-surface-brand data-[state=active]:text-fg-inverse m-0 h-8 flex-none border-0 px-3"
-          >
-            진행중 {ongoingCount}
-          </TabsTrigger>
-          <TabsTrigger
-            value="ENDED"
-            className="bg-surface-secondary text-label-md rounded-16 data-[state=active]:bg-surface-brand data-[state=active]:text-fg-inverse m-0 h-8 flex-none border-0 px-3"
-          >
-            종료 {endedCount}
-          </TabsTrigger>
-        </TabsList>
-        <TabsContent value={status} className="flex flex-col gap-4">
-          {status === "ONGOING" && (
-            <p className="text-label-sm text-fg-tertiary bg-surface-secondary rounded-12 px-4 py-3">
-              채팅방은 챌린지 참여가 확정된 뒤 열려요. 승인을 기다리는 동안에는 보이지 않아요.
-            </p>
-          )}
-          {rooms.length === 0 ? (
+  } else {
+    const { rooms, ongoingCount, endedCount } = list.data;
+    content = (
+      <main className="flex flex-col gap-4 px-4 pb-6">
+        {searching ? (
+          rooms.length === 0 ? (
             <p className="text-body-sm text-fg-tertiary px-1 py-6 text-center">
-              {status === "ONGOING"
-                ? "참여 중인 챌린지 채팅이 없어요."
-                : "종료된 챌린지 채팅이 없어요."}
+              검색 결과가 없어요.
             </p>
           ) : (
             <ul className="flex flex-col gap-2">
@@ -95,10 +128,57 @@ export default function ChatList() {
                 <ChatRow key={room.challengeId} room={room} />
               ))}
             </ul>
-          )}
-        </TabsContent>
-      </Tabs>
-    </main>
+          )
+        ) : (
+          <Tabs
+            value={status}
+            onValueChange={(value) => setStatus(value as ChatRoomStatus)}
+            className="flex flex-col gap-4"
+          >
+            <TabsList aria-label="채팅 상태" className="gap-2 border-0">
+              <TabsTrigger
+                value="ONGOING"
+                className="bg-surface-secondary text-label-md rounded-16 data-[state=active]:bg-surface-brand data-[state=active]:text-fg-inverse m-0 h-8 flex-none border-0 px-3"
+              >
+                진행중 {ongoingCount}
+              </TabsTrigger>
+              <TabsTrigger
+                value="ENDED"
+                className="bg-surface-secondary text-label-md rounded-16 data-[state=active]:bg-surface-brand data-[state=active]:text-fg-inverse m-0 h-8 flex-none border-0 px-3"
+              >
+                종료 {endedCount}
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value={status} className="flex flex-col gap-4">
+              {status === "ONGOING" && (
+                <p className="text-label-sm text-fg-tertiary bg-surface-secondary rounded-12 px-4 py-3">
+                  채팅방은 챌린지 참여가 확정된 뒤 열려요. 승인을 기다리는 동안에는 보이지 않아요.
+                </p>
+              )}
+              {rooms.length === 0 ? (
+                <p className="text-body-sm text-fg-tertiary px-1 py-6 text-center">
+                  {status === "ONGOING"
+                    ? "참여 중인 챌린지 채팅이 없어요."
+                    : "종료된 챌린지 채팅이 없어요."}
+                </p>
+              ) : (
+                <ul className="flex flex-col gap-2">
+                  {rooms.map((room) => (
+                    <ChatRow key={room.challengeId} room={room} />
+                  ))}
+                </ul>
+              )}
+            </TabsContent>
+          </Tabs>
+        )}
+      </main>
+    );
+  }
+  return (
+    <>
+      {header}
+      {content}
+    </>
   );
 }
 

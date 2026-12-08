@@ -30,10 +30,10 @@ export const useChatChallenge = (userId: number, challengeId: string) =>
     queryFn: () => fetchChallenge(challengeId),
   });
 
-export const useChatList = (userId: number | undefined, status: ChatRoomStatus) =>
+export const useChatList = (userId: number | undefined, status: ChatRoomStatus, keyword = "") =>
   useQuery({
-    queryKey: [...chatRoomsKey(userId ?? 0), status],
-    queryFn: ({ signal }) => fetchChatRooms(status, signal),
+    queryKey: [...chatRoomsKey(userId ?? 0), status, keyword],
+    queryFn: ({ signal }) => fetchChatRooms(status, signal, keyword),
     enabled: userId !== undefined,
     staleTime: 30_000,
   });
