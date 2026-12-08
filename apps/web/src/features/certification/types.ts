@@ -5,6 +5,22 @@
 export type CertificationStatus =
   "PENDING" | "APPROVED" | "AUTO_APPROVED" | "REJECTED" | "FAILED" | (string & {});
 
+/** 챌린지별 내 인증 기록. 사진 URL은 300초 동안 유효하다. */
+export type MyCertificationRecord = {
+  startDate: string;
+  endDate: string;
+  certificationRate: number | null;
+  failCount: number;
+  expelThreshold: number;
+  days: {
+    certDate: string;
+    status: CertificationStatus | "NOT_SUBMITTED";
+    certificationId: number | null;
+    imageUrl: string | null;
+    submittedAt: string | null;
+  }[];
+};
+
 /** POST /challenges/{id}/certifications 응답 data */
 export type SubmittedCertification = {
   certificationId: number;
