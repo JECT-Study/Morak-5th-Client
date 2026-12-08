@@ -63,10 +63,12 @@ export function IncomingMessage({
   message,
   continued,
   onOpenReply,
+  onOpenMember,
 }: {
   message: ChatMessage;
   continued: boolean;
   onOpenReply?: (reply: ChatReply, button: HTMLButtonElement) => void;
+  onOpenMember?: (userId: number, button: HTMLButtonElement) => void;
 }) {
   const name = message.sender?.nickname ?? "알 수 없음";
   const role = roleLabel(message.sender?.role);
@@ -75,6 +77,15 @@ export function IncomingMessage({
     <li className={`flex items-start gap-3 ${continued ? "-mt-4" : ""}`}>
       {continued ? (
         <span aria-hidden className="w-9 shrink-0" />
+      ) : onOpenMember && message.sender ? (
+        <button
+          type="button"
+          aria-label={`${name} 님의 기록 보기`}
+          onClick={(event) => onOpenMember(message.sender!.userId, event.currentTarget)}
+          className="focus-visible:ring-line-focus rounded-12 shrink-0 focus-visible:ring-2 focus-visible:outline-none"
+        >
+          <Avatar imageUrl={message.sender.profileImageUrl} className="size-9" variant="chat" />
+        </button>
       ) : (
         <Avatar imageUrl={message.sender?.profileImageUrl} className="size-9" variant="chat" />
       )}
