@@ -148,11 +148,19 @@ function ApplySheet({ open, onOpenChange, challenge }: ApplySheetProps) {
                 ) : null
               }
             >
-              {(show, { pending, label, exhausted }) =>
+              {(show, { pending, label, ariaLabel, exhausted, hint }) =>
                 short ? (
-                  <Button fullWidth disabled={pending || exhausted} onClick={show}>
-                    {label}
-                  </Button>
+                  <>
+                    <Button
+                      fullWidth
+                      disabled={pending || exhausted}
+                      aria-label={ariaLabel}
+                      onClick={show}
+                    >
+                      {label}
+                    </Button>
+                    {exhausted && <p className="text-body-sm text-fg-tertiary">{hint}</p>}
+                  </>
                 ) : null
               }
             </AdRewardFlow>

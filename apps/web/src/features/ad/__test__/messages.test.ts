@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import { ApiError } from "../../../shared/api/client";
 
 import {
+  toAdButtonAriaLabel,
   toAdButtonLabel,
+  toAdLimitDescription,
   toAdRemainingLine,
   toRewardErrorMessage,
   toRewardMessage,
@@ -60,5 +62,19 @@ describe("광고 남은 횟수 문구", () => {
   it("횟수를 모르면 기본 문구만 쓴다", () => {
     expect(toAdButtonLabel(undefined)).toBe("광고 보고 500P 받기");
     expect(toAdRemainingLine(undefined)).toBeNull();
+    expect(toAdButtonAriaLabel(undefined)).toBeNull();
+  });
+
+  it("스크린리더에는 받은 횟수를 풀어서 읽어 준다", () => {
+    expect(toAdButtonAriaLabel({ remainingToday: 3, dailyLimit: 5 })).toBe(
+      "광고 보고 500P 받기, 오늘 5회 중 2회 받음",
+    );
+  });
+
+  it("소진 모달은 서버의 하루 횟수를 쓰고, 모르면 5회로 둔다", () => {
+    expect(toAdLimitDescription({ remainingToday: 0, dailyLimit: 3 })).toBe(
+      "자정에 다시 3회로 초기화되며,\n출석으로도 받을 수 있어요.",
+    );
+    expect(toAdLimitDescription(undefined)).toContain("5회로");
   });
 });

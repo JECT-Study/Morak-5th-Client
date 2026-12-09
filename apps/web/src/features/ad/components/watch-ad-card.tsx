@@ -27,16 +27,20 @@ export default function WatchAdCard() {
         </div>
       </div>
       <AdRewardFlow onRewarded={() => haptic("success")}>
-        {(open, { pending, label, exhausted }) => (
-          <Button
-            variant="subtle"
-            size="md"
-            fullWidth
-            disabled={pending || exhausted}
-            onClick={open}
-          >
-            {label}
-          </Button>
+        {(open, { pending, label, ariaLabel, exhausted, hint }) => (
+          <>
+            <Button
+              variant="subtle"
+              size="md"
+              fullWidth
+              disabled={pending || exhausted}
+              aria-label={ariaLabel}
+              onClick={open}
+            >
+              {label}
+            </Button>
+            {exhausted && <p className="text-body-sm text-fg-tertiary">{hint}</p>}
+          </>
         )}
       </AdRewardFlow>
     </section>
