@@ -6,6 +6,8 @@ type FormTextFieldProps = ComponentProps<typeof TextField.Input> & {
   label: string;
   /** 에러 메시지. 있으면 테두리가 빨갛게 바뀌고 입력 아래에 보인다. */
   error?: string;
+  /** 라벨 뒤 보조 문구. 예) "(선택)" */
+  option?: string;
 };
 
 /**
@@ -16,12 +18,13 @@ type FormTextFieldProps = ComponentProps<typeof TextField.Input> & {
 export default function FormTextField({
   label,
   error,
+  option,
   required,
   ...inputProps
 }: FormTextFieldProps) {
   return (
     <TextField required={required} status={error ? "error" : "default"}>
-      <TextField.Label>{label}</TextField.Label>
+      <TextField.Label option={option}>{label}</TextField.Label>
       <TextField.Input {...inputProps} />
       {error && (
         <TextField.Footer>

@@ -14,7 +14,7 @@ type StepperProps = {
 };
 
 /**
- * − 값 + 로 숫자를 한 단계씩 바꾸는 스테퍼(Figma "stepper").
+ * − 값 + 로 숫자를 한 단계씩 바꾸는 스테퍼(Figma "Stepper" 140×46, 테두리 모서리 12, 버튼 40·아이콘 16).
  * 최솟값·최댓값에 닿으면 해당 버튼을 끈다. 값이 바뀌면 스크린리더가 새 값을 읽는다.
  */
 export default function Stepper({
@@ -27,7 +27,7 @@ export default function Stepper({
   label,
 }: StepperProps) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="border-line bg-background-primary rounded-12 flex h-[46px] w-[140px] items-center border px-0.5">
       <StepButton
         icon={Minus}
         label={`${label} 줄이기`}
@@ -36,7 +36,7 @@ export default function Stepper({
       />
       <output
         aria-live="polite"
-        className="text-label-lg font-label-strong text-fg-primary w-15 text-center"
+        className="text-title-0 font-title text-fg-primary w-14 text-center whitespace-nowrap"
       >
         {format(value)}
       </output>
@@ -67,9 +67,9 @@ function StepButton({
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="bg-surface-primary border-line rounded-8 text-fg-primary hover:bg-surface-secondary active:bg-surface-secondary-pressed focus-visible:ring-line-focus disabled:border-line-disabled disabled:text-fg-disabled flex size-9 items-center justify-center border transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:hover:bg-transparent"
+      className="rounded-8 text-icon-default hover:bg-surface-secondary active:bg-surface-secondary-pressed focus-visible:ring-line-focus disabled:text-icon-disabled flex size-10 shrink-0 items-center justify-center transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:hover:bg-transparent"
     >
-      <StepIcon aria-hidden className="size-5" />
+      <StepIcon aria-hidden className="size-4" strokeWidth={1.5} />
     </button>
   );
 }

@@ -6,6 +6,8 @@ type FormTextareaProps = ComponentProps<typeof TextField.Textarea> & {
   label: string;
   /** 에러 메시지. 있으면 테두리가 빨갛게 바뀌고 입력 아래에 보인다. */
   error?: string;
+  /** 라벨 뒤 보조 문구. 예) "(선택)" */
+  option?: string;
   /** maxLength가 있을 때 글자 수(0/30)를 보여줄지. 기본 true */
   showCounter?: boolean;
 };
@@ -17,6 +19,7 @@ type FormTextareaProps = ComponentProps<typeof TextField.Textarea> & {
 export default function FormTextarea({
   label,
   error,
+  option,
   required,
   showCounter = true,
   ...controlProps
@@ -25,7 +28,7 @@ export default function FormTextarea({
 
   return (
     <TextField required={required} status={error ? "error" : "default"}>
-      <TextField.Label>{label}</TextField.Label>
+      <TextField.Label option={option}>{label}</TextField.Label>
       <TextField.Textarea {...controlProps} />
       {(error || counter) && (
         <TextField.Footer>
