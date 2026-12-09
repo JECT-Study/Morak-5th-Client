@@ -14,7 +14,7 @@ const MIN_CAPACITY = { PUBLIC: 3, PRIVATE: 2 } as const;
 const POINT = { min: 1000, max: 5000, step: 500 } as const;
 
 const VISIBILITY_DESCRIPTION = {
-  PUBLIC: "누구나 챌린지를 찾아 신청 할 수있어요",
+  PUBLIC: "누구나 챌린지를 찾아 신청할 수 있어요",
   // TODO: 비공개 설명 문구는 시안에 없어 임시로 넣었다. 디자인 확인 후 맞춘다.
   PRIVATE: "초대 링크나 코드로만 참여 신청할 수 있어요",
 } as const;

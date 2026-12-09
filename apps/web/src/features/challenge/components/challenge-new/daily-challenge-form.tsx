@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
 import { useLayoutEffect, useState } from "react";
 import { Controller, useForm, useWatch, type FieldPath } from "react-hook-form";
 
@@ -10,9 +9,8 @@ import {
   challengeCreateSchema,
 } from "@/features/challenge/create-schema";
 import AppHeader from "@/shared/layout/app-header";
-import { canGoBackInApp } from "@/shared/navigation/history";
 import { Button } from "@/shared/ui/button";
-import { DirectionalTransition, type NavDirection } from "@/shared/ui/directional-transition";
+import { DirectionalTransition } from "@/shared/ui/directional-transition";
 import FormTextField from "@/shared/ui/form-text-field";
 import FormTextarea from "@/shared/ui/form-textarea";
 import RecruitmentSection from "../recruitment/recruitment-section";
@@ -21,8 +19,7 @@ import CategorySelect from "./category-select";
 import CoverImagePicker from "./cover-image-picker";
 import LeaveConfirmDialog from "./leave-confirm-dialog";
 import PeriodField from "./period-field";
-
-type Step = 1 | 2 | 3;
+import { type Step, useStepHistory } from "./use-step-history";
 
 /**
  * 단계별로 검사할 필드(화면에 보이는 순서). "다음"을 누르면 이 필드만 검사하고,
@@ -45,13 +42,10 @@ const STEP_TITLE: Record<Step, string> = {
  * 1) 대표 사진·카테고리·제목·한줄 소개·주요 목적  2) 미션·인증 방법  3) 진행 기간·모집 조건·한 마디
  * - 하나의 폼으로 들고 있어 단계를 오가도 입력이 남는다. 서버 요청(POST /challenges)은 마지막에 한 번 보낸다.
  * - 필수 칸이 비어 있으면 "다음"을 끈다. 눌렀을 때 형식 오류가 있으면 그 칸으로 포커스를 준다.
- * - 헤더 뒤로가기: 2·3단계는 이전 단계로, 1단계에서 입력이 있으면 나가기 확인 모달을 띄운다.
+ * - 단계는 브라우저 기록(?step=)에 쌓여 헤더·시스템 뒤로가기 모두 이전 단계로 간다.
+ *   1단계에서 뒤로 갈 때 입력이 있으면 나가기 확인 모달을 띄운다(use-step-history).
  */
 export default function DailyChallengeForm() {
-  const router = useRouter();
-  const [step, setStep] = useState<Step>(1);
-  // 마지막으로 넘어간 방향. 처음 그릴 때는 null이라 움직이지 않는다.
-  const [direction, setDirection] = useState<NavDirection | null>(null);
   const [leaveOpen, setLeaveOpen] = useState(false);
   // 대표 사진은 선택 항목이고 파일이라 폼 검증(zod) 밖에서 들고 있는다.
   const [coverImage, setCoverImage] = useState<File | null>(null);
@@ -63,7 +57,7 @@ export default function DailyChallengeForm() {
     trigger,
     setFocus,
     getFieldState,
-    formState: { errors, isDirty, isValid },
+    formState: { errors, isValid, dirtyFields },
   } = useForm<ChallengeCreateForm>({
     resolver: zodResolver(challengeCreateSchema),
     mode: "onChange",
@@ -85,16 +79,16 @@ export default function DailyChallengeForm() {
   });
   const values = useWatch({ control });
   const { mutate, isPending, errorMessage } = useCreateChallenge();
+  const { step, direction, goForward, goBack, leave } = useStepHistory({
+    // isDirty는 기본값이 없는 category 때문에 빈 폼에서도 true가 되어, 실제로 바뀐 칸이 있는지로 본다.
+    shouldConfirmLeave: () => Object.keys(dirtyFields).length > 0 || coverImage !== null,
+    onConfirmLeave: () => setLeaveOpen(true),
+  });
 
   // 새 단계는 맨 위부터 보이게 한다.
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [step]);
-
-  const moveTo = (next: Step, nextDirection: NavDirection) => {
-    setDirection(nextDirection);
-    setStep(next);
-  };
 
   const focusFirstError = (fields: FieldPath<ChallengeCreateForm>[]) => {
     const first = fields.find((name) => getFieldState(name).invalid);
@@ -107,18 +101,7 @@ export default function DailyChallengeForm() {
       focusFirstError(fields);
       return;
     }
-    if (step < 3) moveTo((step + 1) as Step, "nav-forward");
-  };
-
-  const leave = () => {
-    if (canGoBackInApp()) router.back();
-    else router.replace("/");
-  };
-
-  const handleBack = () => {
-    if (step > 1) moveTo((step - 1) as Step, "nav-back");
-    else if (isDirty || coverImage) setLeaveOpen(true);
-    else leave();
+    if (step < 3) goForward((step + 1) as Step);
   };
 
   // 필수 칸이 모두 채워져야 "다음"을 누를 수 있다(시안의 비활성 버튼).
@@ -135,7 +118,7 @@ export default function DailyChallengeForm() {
 
   return (
     <div className="bg-background-primary flex flex-1 flex-col">
-      <AppHeader nested title="데일리 챌린지 만들기" onBack={handleBack} />
+      <AppHeader nested title="데일리 챌린지 만들기" onBack={goBack} />
       <form
         onSubmit={(event) => {
           // 1·2단계에서 입력칸 Enter는 "다음"과 같다.

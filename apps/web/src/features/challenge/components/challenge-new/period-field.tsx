@@ -62,6 +62,7 @@ export default function PeriodField({ control }: { control: Control<ChallengeCre
         <span aria-hidden className="text-danger">
           *
         </span>
+        <span className="sr-only">(필수)</span>
       </span>
       <div className="flex items-center gap-2">
         <DateButton
@@ -72,6 +73,7 @@ export default function PeriodField({ control }: { control: Control<ChallengeCre
           label="시작일"
           value={start.field.value}
           invalid={!!start.fieldState.error}
+          errorId={error ? `${id}-error` : undefined}
           onClick={() => openSheet("startDate")}
         />
         <span aria-hidden className="text-body-md font-body-normal text-fg-tertiary">
@@ -85,11 +87,12 @@ export default function PeriodField({ control }: { control: Control<ChallengeCre
           label="종료일"
           value={end.field.value}
           invalid={!!end.fieldState.error}
+          errorId={error ? `${id}-error` : undefined}
           onClick={() => openSheet("endDate")}
         />
       </div>
       {error && (
-        <p role="alert" className="text-body-sm text-danger px-0.5">
+        <p id={`${id}-error`} role="alert" className="text-body-sm text-danger px-0.5">
           {error}
         </p>
       )}
@@ -138,18 +141,22 @@ function DateButton({
   label,
   value,
   invalid,
+  errorId,
   onClick,
   ref,
 }: {
   label: string;
   value: string;
   invalid: boolean;
+  /** 에러 문구 id. 칸에 포커스가 가면 왜 틀렸는지 함께 읽는다. */
+  errorId?: string;
   onClick: () => void;
   ref: (node: HTMLButtonElement | null) => void;
 }) {
   return (
     <button
       ref={ref}
+      aria-describedby={errorId}
       type="button"
       aria-haspopup="dialog"
       aria-label={value ? `${label} ${value.replaceAll("-", ".")}` : `${label} 선택`}

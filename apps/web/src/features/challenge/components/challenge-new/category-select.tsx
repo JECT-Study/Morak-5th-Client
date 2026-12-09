@@ -49,6 +49,7 @@ export default function CategorySelect({ value, onChange, error, ref }: Category
         <span aria-hidden className="text-danger">
           *
         </span>
+        <span className="sr-only">(필수)</span>
       </span>
       <button
         ref={(node) => {

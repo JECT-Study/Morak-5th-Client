@@ -30,7 +30,7 @@ export default function LeaveConfirmDialog({
               작성중인 내용이 사라져요
             </AlertDialog.Title>
             <AlertDialog.Description className="text-body-lg font-body-normal text-fg-tertiary">
-              지금나가면 입력한 내용이 저장되지 않아요.
+              지금 나가면 입력한 내용이 저장되지 않아요.
             </AlertDialog.Description>
           </div>
           <div className="flex gap-2 p-4">

@@ -76,7 +76,7 @@ export default function CoverImagePicker({ value, onChange }: CoverImagePickerPr
             type="button"
             aria-label="대표 사진 지우기"
             onClick={() => onChange(null)}
-            className="bg-surface-inverse/60 text-fg-inverse rounded-max focus-visible:ring-line-focus absolute -top-1 -right-1 flex size-5 items-center justify-center focus-visible:ring-2 focus-visible:outline-none"
+            className="bg-surface-inverse/60 text-fg-inverse rounded-max focus-visible:ring-line-focus absolute -top-1 -right-1 flex size-5 items-center justify-center after:absolute after:-inset-3 after:content-[''] focus-visible:ring-2 focus-visible:outline-none"
           >
             <X aria-hidden className="size-3" />
           </button>
