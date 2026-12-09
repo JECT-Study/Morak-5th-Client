@@ -1,0 +1,7 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Point Coin">
+<path id="ring" d="M40 78.4C61.2077 78.4 78.4 61.2077 78.4 40C78.4 18.7923 61.2077 1.6 40 1.6C18.7923 1.6 1.6 18.7923 1.6 40C1.6 61.2077 18.7923 78.4 40 78.4Z" fill="#FFDD00"/>
+<path id="face" d="M40 70.4C56.7895 70.4 70.4 56.7895 70.4 40C70.4 23.2105 56.7895 9.6 40 9.6C23.2105 9.6 9.6 23.2105 9.6 40C9.6 56.7895 23.2105 70.4 40 70.4Z" fill="#FFC800" stroke-width="1.26" stroke="#FFC022"/>
+<path id="P" d="M32 24H41.6C47.12 24 51.6 28.48 51.6 34C51.6 39.52 47.12 44 41.6 44H38V56H32V24ZM38 30V38H41.6C43.808 38 45.6 36.208 45.6 34C45.6 31.792 43.808 30 41.6 30H38Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FF8800"/>
+</g>
+</svg>
