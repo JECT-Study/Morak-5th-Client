@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { AlertDialog } from "radix-ui";
 import { useState, type ReactNode } from "react";
 
@@ -119,15 +120,14 @@ export function AdRewardFlow({ children, unavailable = null, onRewarded }: Props
                     : `+${formatPoint(gained)} 받았어요!`}
               </AlertDialog.Description>
               {dialog === "success" && (
-                <div
-                  className="bg-surface-tertiary rounded-24 text-fg-disabled mt-1 flex size-20 items-center justify-center"
-                  aria-hidden
-                >
-                  {/* TODO: 확정된 보상 그래픽으로 교체한다. */}
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M22.02 16.82 18.89 9.5c-.57-1.34-1.42-2.1-2.39-2.15-.96-.05-1.89.62-2.6 1.9L12 12.66c-.4.72-.97 1.15-1.59 1.2-.63.06-1.26-.27-1.77-.92l-.22-.28c-.71-.89-1.59-1.32-2.49-1.23-.9.09-1.76.71-2.18 1.72l-1.73 3.45c-.62 1.25-.56 2.7.17 3.88.73 1.18 2 1.89 3.39 1.89h12.76c1.34 0 2.59-.67 3.33-1.79.76-1.12.88-2.53.35-3.76ZM6.97 8.38a3.38 3.38 0 1 0 0-6.76 3.38 3.38 0 0 0 0 6.76Z" />
-                  </svg>
-                </div>
+                // 시안: 제목 묶음과 코인 사이 12, 코인과 버튼 사이 28(모달 간격 12 + 버튼 영역 위 16).
+                <Image
+                  src="/images/point-coin.svg"
+                  alt=""
+                  width={80}
+                  height={80}
+                  className="mt-1 mb-1 size-20"
+                />
               )}
             </div>
             <div className="flex gap-2 px-4 pt-6 pb-4">
