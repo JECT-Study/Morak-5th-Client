@@ -4,6 +4,7 @@ import { request } from "@/shared/api/client";
 import { compressImage } from "@/shared/lib/compress-image";
 
 import type { CertificationFeed, CertificationLike, SubmittedCertification } from "./types";
+import { myCertificationRecordKey } from "./use-my-certification-record";
 
 const feedKey = (challengeId: string, date: string) =>
   ["challenges", challengeId, "certifications", date] as const;
@@ -39,6 +40,11 @@ export function useSubmitCertification(challengeId: string) {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: feedKey(challengeId, certDate) }),
         queryClient.invalidateQueries({ queryKey: ["users", "me", "participations"] }),
+        queryClient.invalidateQueries({
+          predicate: (query) =>
+            query.queryKey[0] === myCertificationRecordKey(0, challengeId)[0] &&
+            query.queryKey[2] === challengeId,
+        }),
       ]),
   });
 }
