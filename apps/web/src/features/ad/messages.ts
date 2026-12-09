@@ -35,6 +35,17 @@ export const toAdButtonLabel = (remaining: Remaining | undefined) => {
   return `${label} · 오늘 ${used}/${remaining.dailyLimit}회`;
 };
 
+/** 스크린리더용 버튼 이름. "2/5회"가 받은 횟수인지 소리로 구분되게 풀어 쓴다. 모르면 null */
+export const toAdButtonAriaLabel = (remaining: Remaining | undefined) => {
+  if (!remaining) return null;
+  const used = Math.max(0, remaining.dailyLimit - remaining.remainingToday);
+  return `광고 보고 500P 받기, 오늘 ${remaining.dailyLimit}회 중 ${used}회 받음`;
+};
+
+/** 소진 모달 본문. 하루 횟수는 서버 값(dailyLimit)을 쓰고, 모르면 5회로 둔다. */
+export const toAdLimitDescription = (remaining: Remaining | undefined) =>
+  `자정에 다시 ${remaining?.dailyLimit ?? 5}회로 초기화되며,\n출석으로도 받을 수 있어요.`;
+
 /** 광고 시청 확인 모달의 남은 횟수 줄("오늘 남은 횟수 3/5회"). 모르면 null */
 export const toAdRemainingLine = (remaining: Remaining | undefined) =>
   remaining ? `오늘 남은 횟수 ${remaining.remainingToday}/${remaining.dailyLimit}회` : null;

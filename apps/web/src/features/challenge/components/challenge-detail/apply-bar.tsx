@@ -148,9 +148,9 @@ function ApplySheet({ open, onOpenChange, challenge }: ApplySheetProps) {
                 ) : null
               }
             >
-              {(show, { pending, label, exhausted }) =>
+              {(show, { pending, label, ariaLabel }) =>
                 short ? (
-                  <Button fullWidth disabled={pending || exhausted} onClick={show}>
+                  <Button fullWidth disabled={pending} aria-label={ariaLabel} onClick={show}>
                     {label}
                   </Button>
                 ) : null

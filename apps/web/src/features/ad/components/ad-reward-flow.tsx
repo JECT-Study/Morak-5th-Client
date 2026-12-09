@@ -9,15 +9,25 @@ import { useRewardedAd } from "@/shared/native/use-rewarded-ad";
 import { Button } from "@/shared/ui/button";
 
 import {
+  toAdButtonAriaLabel,
   toAdButtonLabel,
+  toAdLimitDescription,
   toAdRemainingLine,
   toRewardErrorMessage,
   toRewardMessage,
 } from "../messages";
 import { useAdRemaining } from "../use-ad-remaining";
 
-/** 광고 보기 버튼에 필요한 값. label은 시안 문구("광고 보고 500P 받기 · 오늘 2/5회"), exhausted면 오늘 횟수를 다 썼다. */
-type TriggerState = { pending: boolean; label: string; exhausted: boolean };
+/**
+ * 광고 보기 버튼에 필요한 값. label은 시안 문구("광고 보고 500P 받기 · 오늘 2/5회"),
+ * ariaLabel은 스크린리더용 풀어 쓴 문구(횟수를 모르면 undefined),
+ * 오늘 횟수를 다 썼으면 버튼을 눌렀을 때 확인 모달 대신 소진 모달을 띄운다.
+ */
+type TriggerState = {
+  pending: boolean;
+  label: string;
+  ariaLabel: string | undefined;
+};
 
 type Props = {
   children: (open: () => void, state: TriggerState) => ReactNode;
@@ -60,12 +70,12 @@ export function AdRewardFlow({ children, unavailable = null, onRewarded }: Props
         ? children(
             () => {
               setMessage(null);
-              setDialog("confirm");
+              setDialog(remaining?.remainingToday === 0 ? "limit" : "confirm");
             },
             {
               pending: isPending,
               label: toAdButtonLabel(remaining),
-              exhausted: remaining?.remainingToday === 0,
+              ariaLabel: toAdButtonAriaLabel(remaining) ?? undefined,
             },
           )
         : unavailable}
@@ -105,7 +115,7 @@ export function AdRewardFlow({ children, unavailable = null, onRewarded }: Props
                 {dialog === "confirm"
                   ? ["광고를 끝까지 보면 500P를 받아요!", remainingLine].filter(Boolean).join("\n")
                   : dialog === "limit"
-                    ? "자정에 다시 5회로 초기화되며,\n출석으로도 받을 수 있어요."
+                    ? toAdLimitDescription(remaining)
                     : `+${formatPoint(gained)} 받았어요!`}
               </AlertDialog.Description>
               {dialog === "success" && (
