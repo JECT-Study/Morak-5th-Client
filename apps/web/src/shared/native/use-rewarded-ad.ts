@@ -4,6 +4,7 @@ import type { AdStatus } from "@morak/bridge";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import type { AdRewardSession } from "@/features/ad/types";
+import { AD_REMAINING_QUERY_KEY } from "@/features/ad/use-ad-remaining";
 import { useMyInfo } from "@/features/auth/use-my-info";
 import type { PointLedger } from "@/features/point/types";
 import { request } from "@/shared/api/client";
@@ -50,6 +51,7 @@ async function waitForCredit(before: PointLedger | null) {
  * 시청 시작(POST /api/ads/reward-sessions)으로 시청 토큰을 받고 → 앱에 광고를 요청한 뒤 → 결과를 기다린다.
  * 포인트는 웹이 지급하지 않는다. 광고를 끝까지 보면 구글이 서버로 알림(SSV)을 보내고, 서버가 확인해 지급한다.
  * 그래서 rewarded가 오면 보상 거래를 잠깐 다시 확인한 뒤 포인트 잔액·내역을 다시 불러온다.
+ * 시청이 끝나면(거절·실패 포함) 오늘 남은 횟수도 다시 불러온다.
  *
  * - available: 앱이 "ad" 기능을 지원하고 내 정보가 있을 때만 true. false면 화면이 버튼을 숨긴다.
  *   (브라우저, 광고를 모르는 예전 앱, 광고 SDK를 쓸 수 없는 빌드)
@@ -80,6 +82,9 @@ export function useRewardedAd() {
     onSuccess: (result) => {
       if (result.status !== "rewarded") return;
       return queryClient.invalidateQueries({ queryKey: ["points", "me"] });
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: AD_REMAINING_QUERY_KEY });
     },
   });
 

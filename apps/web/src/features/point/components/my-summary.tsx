@@ -26,7 +26,7 @@ import { usePointLedger } from "../use-point-ledger";
  * → 사용 가능한 포인트 + 포인트 내역.
  * 프로필은 사용자 API, 기록과 메달·장작은 각 전용 API를 사용한다.
  * → 종료된 챌린지 전체 보기.
- * TODO: 승인 대기 목록은 API가 생기면 붙인다.
+ * TODO: 승인 대기 목록(usePendingApplications)은 "신청 확인 중" 시안이 확정되면 붙인다.
  */
 export default function MySummary() {
   const identity = useChatIdentity();

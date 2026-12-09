@@ -24,3 +24,17 @@ export const toRewardErrorMessage = (error: unknown) =>
   error instanceof ApiError && error.status < 500
     ? error.message
     : "광고를 시작하지 못했어요. 잠시 후 다시 시도해 주세요.";
+
+type Remaining = { remainingToday: number; dailyLimit: number };
+
+/** 광고 보기 버튼 문구. 횟수를 알면 시안처럼 오늘 받은 횟수를 붙인다("· 오늘 2/5회"). */
+export const toAdButtonLabel = (remaining: Remaining | undefined) => {
+  const label = "광고 보고 500P 받기";
+  if (!remaining) return label;
+  const used = Math.max(0, remaining.dailyLimit - remaining.remainingToday);
+  return `${label} · 오늘 ${used}/${remaining.dailyLimit}회`;
+};
+
+/** 광고 시청 확인 모달의 남은 횟수 줄("오늘 남은 횟수 3/5회"). 모르면 null */
+export const toAdRemainingLine = (remaining: Remaining | undefined) =>
+  remaining ? `오늘 남은 횟수 ${remaining.remainingToday}/${remaining.dailyLimit}회` : null;

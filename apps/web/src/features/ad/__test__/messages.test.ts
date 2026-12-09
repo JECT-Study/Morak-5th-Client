@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { ApiError } from "../../../shared/api/client";
 
-import { toRewardErrorMessage, toRewardMessage } from "../messages";
+import {
+  toAdButtonLabel,
+  toAdRemainingLine,
+  toRewardErrorMessage,
+  toRewardMessage,
+} from "../messages";
 
 describe("광고 결과 문구", () => {
   it("포인트가 들어왔으면 받은 포인트를 알려준다", () => {
@@ -36,5 +41,24 @@ describe("광고 결과 문구", () => {
     expect(toRewardErrorMessage(new Error("boom"))).toBe(
       "광고를 시작하지 못했어요. 잠시 후 다시 시도해 주세요.",
     );
+  });
+});
+
+describe("광고 남은 횟수 문구", () => {
+  it("버튼에는 오늘 받은 횟수를, 모달에는 남은 횟수를 보여 준다", () => {
+    const remaining = { remainingToday: 3, dailyLimit: 5 };
+    expect(toAdButtonLabel(remaining)).toBe("광고 보고 500P 받기 · 오늘 2/5회");
+    expect(toAdRemainingLine(remaining)).toBe("오늘 남은 횟수 3/5회");
+  });
+
+  it("모두 받았으면 5/5회, 남은 횟수 0/5회", () => {
+    const remaining = { remainingToday: 0, dailyLimit: 5 };
+    expect(toAdButtonLabel(remaining)).toBe("광고 보고 500P 받기 · 오늘 5/5회");
+    expect(toAdRemainingLine(remaining)).toBe("오늘 남은 횟수 0/5회");
+  });
+
+  it("횟수를 모르면 기본 문구만 쓴다", () => {
+    expect(toAdButtonLabel(undefined)).toBe("광고 보고 500P 받기");
+    expect(toAdRemainingLine(undefined)).toBeNull();
   });
 });

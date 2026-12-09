@@ -8,16 +8,27 @@ import { ApiError } from "@/shared/api/client";
 import { useRewardedAd } from "@/shared/native/use-rewarded-ad";
 import { Button } from "@/shared/ui/button";
 
-import { toRewardErrorMessage, toRewardMessage } from "../messages";
+import {
+  toAdButtonLabel,
+  toAdRemainingLine,
+  toRewardErrorMessage,
+  toRewardMessage,
+} from "../messages";
+import { useAdRemaining } from "../use-ad-remaining";
+
+/** 광고 보기 버튼에 필요한 값. label은 시안 문구("광고 보고 500P 받기 · 오늘 2/5회"), exhausted면 오늘 횟수를 다 썼다. */
+type TriggerState = { pending: boolean; label: string; exhausted: boolean };
 
 type Props = {
-  children: (open: () => void, pending: boolean) => ReactNode;
+  children: (open: () => void, state: TriggerState) => ReactNode;
   unavailable?: ReactNode;
   onRewarded?: () => void;
 };
 
 export function AdRewardFlow({ children, unavailable = null, onRewarded }: Props) {
   const { available, show, isPending } = useRewardedAd();
+  const { data: remaining } = useAdRemaining(available);
+  const remainingLine = toAdRemainingLine(remaining);
   const [dialog, setDialog] = useState<"confirm" | "limit" | "success" | null>(null);
   const [gained, setGained] = useState(0);
   const [message, setMessage] = useState<string | null>(null);
@@ -46,10 +57,17 @@ export function AdRewardFlow({ children, unavailable = null, onRewarded }: Props
   return (
     <>
       {available
-        ? children(() => {
-            setMessage(null);
-            setDialog("confirm");
-          }, isPending)
+        ? children(
+            () => {
+              setMessage(null);
+              setDialog("confirm");
+            },
+            {
+              pending: isPending,
+              label: toAdButtonLabel(remaining),
+              exhausted: remaining?.remainingToday === 0,
+            },
+          )
         : unavailable}
       {message && (
         <p role="status" className="text-body-sm text-fg-secondary">
@@ -85,7 +103,7 @@ export function AdRewardFlow({ children, unavailable = null, onRewarded }: Props
                 }
               >
                 {dialog === "confirm"
-                  ? "광고를 끝까지 보면 500P를 받아요!"
+                  ? ["광고를 끝까지 보면 500P를 받아요!", remainingLine].filter(Boolean).join("\n")
                   : dialog === "limit"
                     ? "자정에 다시 5회로 초기화되며,\n출석으로도 받을 수 있어요."
                     : `+${formatPoint(gained)} 받았어요!`}

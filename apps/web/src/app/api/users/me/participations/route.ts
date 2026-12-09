@@ -5,7 +5,7 @@ import { backendFetch, toRouteResponse } from "@/shared/api/backend";
 
 /**
  * 내 챌린지 목록(GET /users/me/participations).
- * status(HOME 기본 | ARCHIVE)·cursor·size 쿼리를 그대로 넘긴다.
+ * status(HOME 기본 | ARCHIVE | PENDING)·cursor·size 쿼리를 그대로 넘긴다.
  */
 export async function GET(request: NextRequest) {
   const query = new URLSearchParams();

@@ -60,8 +60,12 @@ export const fetchChallenge = async (id: string) => {
 /**
  * 내 챌린지 목록. HOME(기본)은 참여 중인 챌린지 전체를 한 번에,
  * ARCHIVE(보관함)는 퇴장·완주·조기 종료·폐기된 챌린지를 최근 순으로 준다(기본 20개).
+ * PENDING은 방장 승인을 기다리는 내 신청(모집 중·시작 보류 챌린지)을 최근 신청 순으로 전부 준다(페이지 없음).
  */
-export const fetchMyParticipations = (status: "HOME" | "ARCHIVE" = "HOME", cursor?: number) => {
+export const fetchMyParticipations = (
+  status: "HOME" | "ARCHIVE" | "PENDING" = "HOME",
+  cursor?: number,
+) => {
   if (status === "HOME") return request<MyParticipationPage>("/api/users/me/participations");
   const query = new URLSearchParams({ status });
   if (cursor !== undefined) query.set("cursor", String(cursor));
