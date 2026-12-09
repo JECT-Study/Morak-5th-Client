@@ -25,6 +25,8 @@ type Options = {
   shouldConfirmLeave: () => boolean;
   /** 확인이 필요할 때 나가기 확인 모달을 연다 */
   onConfirmLeave: () => void;
+  /** 개설이 끝났으면 갈 곳. 있으면 시스템 뒤로가기도 단계를 되돌리지 않고 이곳으로 나간다. */
+  doneHref?: string | null;
 };
 
 /**
@@ -36,7 +38,7 @@ type Options = {
  *   입력이 있으면 ?step=1을 다시 쌓고 나가기 확인 모달을 띄우며, 없으면 그대로 이전 화면으로 나간다.
  * - 입력은 화면 상태라 새로 들어오면 비어 있다. ?step=2·3으로 바로 들어와도 1단계부터 한다.
  */
-export function useStepHistory({ shouldConfirmLeave, onConfirmLeave }: Options) {
+export function useStepHistory({ shouldConfirmLeave, onConfirmLeave, doneHref }: Options) {
   const router = useRouter();
   const [step, setStep] = useState<Step>(1);
   // 마지막으로 넘어간 방향. 처음 그릴 때는 null이라 움직이지 않는다.
@@ -46,9 +48,9 @@ export function useStepHistory({ shouldConfirmLeave, onConfirmLeave }: Options) 
   const leaving = useRef(false);
   // [만들기 주소] 앞에 앱 안 기록이 있는지. 없으면(딥링크 등) 나갈 때 홈으로 보낸다.
   const baseCanGoBack = useRef(false);
-  const confirmRef = useRef({ shouldConfirmLeave, onConfirmLeave });
+  const confirmRef = useRef({ shouldConfirmLeave, onConfirmLeave, doneHref });
   useEffect(() => {
-    confirmRef.current = { shouldConfirmLeave, onConfirmLeave };
+    confirmRef.current = { shouldConfirmLeave, onConfirmLeave, doneHref };
   });
 
   const show = (next: Step) => {
@@ -64,6 +66,26 @@ export function useStepHistory({ shouldConfirmLeave, onConfirmLeave }: Options) 
     else router.replace("/");
   };
 
+  /**
+   * 단계 기록을 모두 되감고 [만들기 주소]를 href로 바꾼다.
+   * 그래서 이동한 화면에서 뒤로 가면 만들기 화면이 아니라 그 전 화면으로 간다.
+   */
+  const exitTo = (href: string) => {
+    leaving.current = true;
+    const depth = readStep() ?? 0;
+    const replace = () => setTimeout(() => router.replace(href), 0);
+    if (depth === 0) {
+      replace();
+      return;
+    }
+    const onArrive = () => {
+      window.removeEventListener("popstate", onArrive);
+      replace();
+    };
+    window.addEventListener("popstate", onArrive);
+    window.history.go(-depth);
+  };
+
   useEffect(() => {
     // 개발 모드 StrictMode에서 effect가 두 번 돌아도 기록은 한 번만 쌓는다.
     if (!armed.current) {
@@ -75,6 +97,11 @@ export function useStepHistory({ shouldConfirmLeave, onConfirmLeave }: Options) 
 
     const onPop = () => {
       if (leaving.current) return;
+      const done = confirmRef.current.doneHref;
+      if (done) {
+        exitTo(done);
+        return;
+      }
       const next = readStep();
       if (next !== null) {
         show(next);
@@ -94,7 +121,7 @@ export function useStepHistory({ shouldConfirmLeave, onConfirmLeave }: Options) 
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-    // show·router는 바뀌어도 같은 일을 한다. 리스너는 한 번만 단다.
+    // show·exitTo·router는 바뀌어도 같은 일을 한다. 리스너는 한 번만 단다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -114,5 +141,5 @@ export function useStepHistory({ shouldConfirmLeave, onConfirmLeave }: Options) 
     else leave();
   };
 
-  return { step, direction, goForward, goBack, leave };
+  return { step, direction, goForward, goBack, leave, exitTo };
 }
