@@ -1,8 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { AlertDialog } from "radix-ui";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { sendToApp } from "@/shared/native/bridge";
 import { Button } from "@/shared/ui/button";
@@ -15,6 +14,8 @@ type ChallengeCreatedDialogProps = {
   created: { challengeId: number; inviteCode: string } | undefined;
   title: string;
   visibility: "PUBLIC" | "PRIVATE";
+  /** "내 챌린지 보기": 만든 챌린지 상세로 나간다 */
+  onViewChallenge: () => void;
 };
 
 /**
@@ -26,9 +27,16 @@ export default function ChallengeCreatedDialog({
   created,
   title,
   visibility,
+  onViewChallenge,
 }: ChallengeCreatedDialogProps) {
-  const router = useRouter();
   const [copied, setCopied] = useState(false);
+
+  // 복사 안내는 잠시 보여 주고 원래 라벨로 돌린다. 토스트가 없어 초대코드 라벨 자리에 띄운다.
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
 
   if (!created) return null;
   const { challengeId, inviteCode } = created;
@@ -76,12 +84,17 @@ export default function ChallengeCreatedDialog({
               <AlertDialog.Description className="text-body-lg font-body-normal text-fg-tertiary">
                 초대링크를 공유해 친구와 함께 참여해보세요.
                 <br />
-                최소 3명이 모이면 챌린지를 시작할 수 있어요
+                최소 {visibility === "PRIVATE" ? 2 : 3}명이 모이면 챌린지를 시작할 수 있어요
               </AlertDialog.Description>
             </div>
             <div className="bg-surface-secondary rounded-12 flex w-full items-center justify-between gap-2 px-4 py-3">
               <div className="flex min-w-0 flex-1 flex-col">
-                <span className="text-body-xs font-body-normal text-fg-tertiary">초대코드</span>
+                <span
+                  role="status"
+                  className={`text-body-xs font-body-normal ${copied ? "text-fg-brand" : "text-fg-tertiary"}`}
+                >
+                  {copied ? "초대 코드를 복사했어요" : "초대코드"}
+                </span>
                 <span className="text-title-1 font-title text-fg-neutral truncate">
                   {inviteCode}
                 </span>
@@ -95,9 +108,6 @@ export default function ChallengeCreatedDialog({
                 <CopyIcon aria-hidden className="size-6" />
               </button>
             </div>
-            <p role="status" className="sr-only">
-              {copied ? "초대 코드를 복사했어요" : ""}
-            </p>
           </div>
           <div className="flex flex-col gap-2 px-4 py-2">
             <Button fullWidth onClick={share}>
@@ -105,7 +115,7 @@ export default function ChallengeCreatedDialog({
             </Button>
             <button
               type="button"
-              onClick={() => router.replace(`/challenges/${challengeId}`)}
+              onClick={onViewChallenge}
               className="text-title-0 font-title text-fg-secondary rounded-8 hover:bg-surface-secondary focus-visible:ring-line-focus flex h-12 w-full items-center justify-center px-6 focus-visible:ring-2 focus-visible:outline-none"
             >
               내 챌린지 보기

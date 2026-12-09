@@ -80,10 +80,12 @@ export default function DailyChallengeForm() {
   });
   const values = useWatch({ control });
   const { mutate, isPending, errorMessage, data: created, variables } = useCreateChallenge();
-  const { step, direction, goForward, goBack, leave } = useStepHistory({
+  const doneHref = created ? `/challenges/${created.challengeId}` : null;
+  const { step, direction, goForward, goBack, leave, exitTo } = useStepHistory({
     // isDirty는 기본값이 없는 category 때문에 빈 폼에서도 true가 되어, 실제로 바뀐 칸이 있는지로 본다.
     shouldConfirmLeave: () => Object.keys(dirtyFields).length > 0 || coverImage !== null,
     onConfirmLeave: () => setLeaveOpen(true),
+    doneHref,
   });
 
   // 새 단계는 맨 위부터 보이게 한다.
@@ -244,6 +246,7 @@ export default function DailyChallengeForm() {
         created={created}
         title={variables?.values.title ?? ""}
         visibility={variables?.values.visibility ?? "PUBLIC"}
+        onViewChallenge={() => doneHref && exitTo(doneHref)}
       />
     </div>
   );
