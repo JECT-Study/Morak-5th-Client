@@ -9,7 +9,6 @@ import { useRewardedAd } from "@/shared/native/use-rewarded-ad";
 import { Button } from "@/shared/ui/button";
 
 import {
-  AD_EXHAUSTED_HINT,
   toAdButtonAriaLabel,
   toAdButtonLabel,
   toAdLimitDescription,
@@ -22,14 +21,12 @@ import { useAdRemaining } from "../use-ad-remaining";
 /**
  * 광고 보기 버튼에 필요한 값. label은 시안 문구("광고 보고 500P 받기 · 오늘 2/5회"),
  * ariaLabel은 스크린리더용 풀어 쓴 문구(횟수를 모르면 undefined),
- * exhausted면 오늘 횟수를 다 써서 버튼을 비활성하고 hint(소진 안내)를 버튼 아래에 보인다.
+ * 오늘 횟수를 다 썼으면 버튼을 눌렀을 때 확인 모달 대신 소진 모달을 띄운다.
  */
 type TriggerState = {
   pending: boolean;
   label: string;
   ariaLabel: string | undefined;
-  exhausted: boolean;
-  hint: string;
 };
 
 type Props = {
@@ -73,14 +70,12 @@ export function AdRewardFlow({ children, unavailable = null, onRewarded }: Props
         ? children(
             () => {
               setMessage(null);
-              setDialog("confirm");
+              setDialog(remaining?.remainingToday === 0 ? "limit" : "confirm");
             },
             {
               pending: isPending,
               label: toAdButtonLabel(remaining),
               ariaLabel: toAdButtonAriaLabel(remaining) ?? undefined,
-              exhausted: remaining?.remainingToday === 0,
-              hint: AD_EXHAUSTED_HINT,
             },
           )
         : unavailable}

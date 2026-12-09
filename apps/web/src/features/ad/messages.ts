@@ -42,10 +42,6 @@ export const toAdButtonAriaLabel = (remaining: Remaining | undefined) => {
   return `광고 보고 500P 받기, 오늘 ${remaining.dailyLimit}회 중 ${used}회 받음`;
 };
 
-/** 오늘 횟수를 다 써서 버튼이 비활성일 때 버튼 아래에 보이는 안내. 소진 모달과 같은 내용이다. */
-export const AD_EXHAUSTED_HINT =
-  "오늘 광고 보상은 모두 받았어요. 출석으로도 포인트를 받을 수 있어요.";
-
 /** 소진 모달 본문. 하루 횟수는 서버 값(dailyLimit)을 쓰고, 모르면 5회로 둔다. */
 export const toAdLimitDescription = (remaining: Remaining | undefined) =>
   `자정에 다시 ${remaining?.dailyLimit ?? 5}회로 초기화되며,\n출석으로도 받을 수 있어요.`;
