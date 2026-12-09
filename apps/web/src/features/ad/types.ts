@@ -9,3 +9,11 @@ export type AdRewardSession = {
   /** 오늘 더 받을 수 있는 횟수 */
   remainingToday: number;
 };
+
+/** GET /ads/remaining 응답 data (Swagger AdRemainingResponse) */
+export type AdRemaining = {
+  /** 오늘(KST) 더 받을 수 있는 횟수 */
+  remainingToday: number;
+  /** 하루 최대 횟수 */
+  dailyLimit: number;
+};

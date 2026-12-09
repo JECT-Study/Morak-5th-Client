@@ -148,10 +148,10 @@ function ApplySheet({ open, onOpenChange, challenge }: ApplySheetProps) {
                 ) : null
               }
             >
-              {(show, pending) =>
+              {(show, { pending, label, exhausted }) =>
                 short ? (
-                  <Button fullWidth disabled={pending} onClick={show}>
-                    광고 보고 500P 받기
+                  <Button fullWidth disabled={pending || exhausted} onClick={show}>
+                    {label}
                   </Button>
                 ) : null
               }

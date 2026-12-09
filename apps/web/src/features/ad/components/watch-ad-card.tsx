@@ -27,9 +27,15 @@ export default function WatchAdCard() {
         </div>
       </div>
       <AdRewardFlow onRewarded={() => haptic("success")}>
-        {(open, pending) => (
-          <Button variant="subtle" size="md" fullWidth disabled={pending} onClick={open}>
-            광고 보고 받기
+        {(open, { pending, label, exhausted }) => (
+          <Button
+            variant="subtle"
+            size="md"
+            fullWidth
+            disabled={pending || exhausted}
+            onClick={open}
+          >
+            {label}
           </Button>
         )}
       </AdRewardFlow>
