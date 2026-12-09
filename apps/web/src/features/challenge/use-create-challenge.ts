@@ -10,7 +10,7 @@ import { rememberInviteCode } from "./invite-code";
 const FALLBACK_MESSAGE = "챌린지를 만들지 못했어요. 다시 시도해 주세요.";
 
 /**
- * 챌린지 개설. 성공하면 만든 챌린지 상세로 이동한다(만들기 화면은 기록에서 빼서 뒤로가기로 돌아오지 않게).
+ * 챌린지 개설. 성공하면 화면이 개설 완료 팝업(초대 코드·공유)을 띄운다. 결과는 mutation.data로 읽는다.
  * - 401(로그인 만료)은 로그인, 403(온보딩 전)은 온보딩 화면으로 보낸다.
  * - 400·409는 서버 문구를 그대로 보여준다. 400 규칙은 폼 검증(zod)이 먼저 막으므로
  *   자정이 지나는 등 드문 경우에만 온다.
@@ -33,7 +33,6 @@ export const useCreateChallenge = () => {
       // 포인트 챌린지는 개설할 때 방장 포인트를 걸어 두므로 잔액과 내 챌린지 목록을 다시 불러온다.
       void queryClient.invalidateQueries({ queryKey: ["points", "me"] });
       void queryClient.invalidateQueries({ queryKey: ["users", "me", "participations"] });
-      router.replace(`/challenges/${challengeId}`);
     },
     onError: (cause) => {
       if (!(cause instanceof ApiError)) return;

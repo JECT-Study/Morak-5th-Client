@@ -16,6 +16,7 @@ import FormTextarea from "@/shared/ui/form-textarea";
 import RecruitmentSection from "../recruitment/recruitment-section";
 import { useCreateChallenge } from "../../use-create-challenge";
 import CategorySelect from "./category-select";
+import ChallengeCreatedDialog from "./challenge-created-dialog";
 import CoverImagePicker from "./cover-image-picker";
 import LeaveConfirmDialog from "./leave-confirm-dialog";
 import PeriodField from "./period-field";
@@ -78,7 +79,7 @@ export default function DailyChallengeForm() {
     },
   });
   const values = useWatch({ control });
-  const { mutate, isPending, errorMessage } = useCreateChallenge();
+  const { mutate, isPending, errorMessage, data: created, variables } = useCreateChallenge();
   const { step, direction, goForward, goBack, leave } = useStepHistory({
     // isDirty는 기본값이 없는 category 때문에 빈 폼에서도 true가 되어, 실제로 바뀐 칸이 있는지로 본다.
     shouldConfirmLeave: () => Object.keys(dirtyFields).length > 0 || coverImage !== null,
@@ -231,7 +232,7 @@ export default function DailyChallengeForm() {
               다음
             </Button>
           ) : (
-            <Button type="submit" fullWidth disabled={isPending || !canProceed}>
+            <Button type="submit" fullWidth disabled={isPending || !!created || !canProceed}>
               챌린지 생성하기
             </Button>
           )}
@@ -239,6 +240,11 @@ export default function DailyChallengeForm() {
       </form>
 
       <LeaveConfirmDialog open={leaveOpen} onOpenChange={setLeaveOpen} onLeave={leave} />
+      <ChallengeCreatedDialog
+        created={created}
+        title={variables?.values.title ?? ""}
+        visibility={variables?.values.visibility ?? "PUBLIC"}
+      />
     </div>
   );
 }
