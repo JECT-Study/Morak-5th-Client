@@ -28,7 +28,6 @@ export default function MyChallengesEmpty() {
             챌린지 찾아보기
           </Link>
         </Button>
-        {/* TODO: 챌린지 유형(데일리/프로젝트) 선택 화면이 정해지면 그쪽으로 보낸다. */}
         <Button asChild variant="outline" fullWidth>
           <LoginRequiredLink href="/challenges/new/daily">
             <Plus aria-hidden />

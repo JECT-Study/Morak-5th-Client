@@ -11,7 +11,6 @@ export default function RecruitingChallengesPage() {
       <AppHeader
         title="모집 중"
         suffixAction={
-          // TODO: 챌린지 만들기 진입(데일리·프로젝트 선택) 시안이 나오면 바꾼다. 지금은 데일리로 간다.
           <IconButton asChild aria-label="챌린지 만들기">
             <LoginRequiredLink href="/challenges/new/daily">
               <SquarePlus aria-hidden />

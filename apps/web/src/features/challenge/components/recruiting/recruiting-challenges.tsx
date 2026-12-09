@@ -14,6 +14,7 @@ import BottomSheet from "@/shared/ui/bottom-sheet";
 import { Chip } from "@/shared/ui/chip";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { ArrowDownIcon, CloseIcon } from "@/shared/ui/icons";
+import { SheetOptionList } from "@/shared/ui/sheet-option-list";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Slider } from "@/shared/ui/slider";
 
@@ -386,34 +387,6 @@ export default function RecruitingChallenges() {
         />
       </BottomSheet>
     </main>
-  );
-}
-
-function SheetOptionList<T extends string | number>({
-  label,
-  options,
-  selected,
-  onSelect,
-}: {
-  label: string;
-  options: readonly { value: T; label: string }[];
-  selected: T | undefined;
-  onSelect: (value: T) => void;
-}) {
-  return (
-    <div role="group" aria-label={label} className="-mx-4 flex flex-col">
-      {options.map(({ value, label: optionLabel }) => (
-        <button
-          key={value}
-          type="button"
-          aria-pressed={selected === value}
-          onClick={() => onSelect(value)}
-          className="text-body-lg text-fg-neutral aria-pressed:text-fg-brand aria-pressed:font-title focus-visible:ring-line-focus flex h-12 items-center px-4 text-left focus-visible:ring-2 focus-visible:ring-inset"
-        >
-          {optionLabel}
-        </button>
-      ))}
-    </div>
   );
 }
 
