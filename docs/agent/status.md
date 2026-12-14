@@ -110,6 +110,7 @@ main `e37b096` 기준. 화면 스펙은 [frontend-wiki.md](frontend-wiki.md), �
   2. AppsFlyer 대시보드: iOS(팀 ID `B3936ZG2Q4`, 번들 `kr.ject.morak`, App Store ID)·Android(패키지 `kr.ject.morak`, 서명 인증서 SHA-256 — EAS 키스토어와 Play 앱 서명 키) 앱 등록, OneLink 템플릿 생성, 테스트 기기 등록.
   3. EAS 환경변수: `EXPO_PUBLIC_APPSFLYER_DEV_KEY`, `EXPO_PUBLIC_APPSFLYER_IOS_APP_ID`, `APPSFLYER_ONELINK_HOST`, `APPSFLYER_ONELINK_PATH`. 웹(Vercel)에는 `NEXT_PUBLIC_ONELINK_URL`.
   4. 네이티브 설정 변경이라 iOS·Android 새 개발 빌드가 필요하다. 직접(cold·warm)·지연(미설치 → 설치) 링크, 로그인 전 링크를 실기기로 확인한다.
+  - 카카오톡 공유 링크가 앱으로 안 넘어가던 문제: 운영 웹에 `NEXT_PUBLIC_ONELINK_URL`이 없어 공유 링크가 웹 주소(`/invite/{코드}`, `/challenges/{id}`)로 나가고, 웹 도메인에는 유니버설 링크·앱 링크가 없다. 임시로 카카오톡 인앱 브라우저에서 이 경로로 처음 들어오면 웹이 앱을 연다(`shared/native/open-in-app.ts`: iOS `morak://…`, Android `intent://…` + 웹 대체 주소, 탭당 한 번). 앱은 `morak://invite/{코드}`·`morak://challenges/{id}`를 받아 해당 경로로 이동한다(`deeplink.ts` `fromSchemeUrl`) — **이 앱 쪽 처리는 새 빌드부터** 적용되고, 지금 빌드는 앱이 열려도 홈에 머문다. 실기기 확인 전.
   - 시안의 초대 링크 경로는 `/join/{code}`, 현재 FE는 `/invite/{code}`. OneLink는 앱이 `/invite/{code}`로 바꿔 열므로 공유 링크에는 영향이 없다(웹 주소를 직접 열 때만 해당).
 - NEW_UI "해야할 부분 1"(챌린지 다이어리 홈, 초대 코드 바텀시트).
 

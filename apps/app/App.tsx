@@ -21,7 +21,7 @@ import * as Haptics from "expo-haptics";
 import * as Notifications from "expo-notifications";
 
 import { hasRewardedAdUnit, initializeAds, showRewardedAd } from "./ads";
-import { initDeepLinks } from "./deeplink";
+import { fromSchemeUrl, initDeepLinks } from "./deeplink";
 import { getNotificationPath, getPushToken } from "./push";
 
 // react-native-webview의 기본 제네릭(P = undefined) 때문에 최신 TS에서 props가 never로 계산된다.
@@ -145,6 +145,18 @@ export default function App() {
       if (webReady.current) sendAppInfo();
     });
   }, [openPath, sendAppInfo]);
+
+  // 커스텀 스킴 링크(카카오톡 인앱에서 웹이 여는 morak://...)도 웹 경로로 보낸다.
+  // 링크로 앱이 켜졌으면 getInitialURL, 이미 켜져 있었으면 url 이벤트로 온다.
+  useEffect(() => {
+    const open = (url: string | null | undefined) => {
+      const path = url && fromSchemeUrl(url);
+      if (path) openPath(path);
+    };
+    Linking.getInitialURL().then(open);
+    const subscription = Linking.addEventListener("url", ({ url }) => open(url));
+    return () => subscription.remove();
+  }, [openPath]);
 
   // 앱을 보고 있을 때 푸시가 오면 웹에 알려 알림 목록·종 아이콘을 바로 갱신하게 한다.
   useEffect(() => {

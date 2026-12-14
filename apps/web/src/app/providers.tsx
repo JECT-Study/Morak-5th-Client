@@ -10,6 +10,7 @@ import LoginRedirect from "@/features/auth/components/login-redirect";
 import OnboardingRedirect from "@/features/auth/components/onboarding-redirect";
 import PendingInviteRedirect from "@/features/challenge/components/pending-invite-redirect";
 import AppBridgeListener from "@/shared/native/app-bridge-listener";
+import OpenInAppOnLanding from "@/shared/native/open-in-app-on-landing";
 import PushTokenSync from "@/shared/native/push-token-sync";
 import ScrollClamp from "@/shared/navigation/scroll-clamp";
 // 헤더 뒤로가기가 앱 안 기록 위치를 알 수 있도록 첫 이동 전에 history를 감싼다.
@@ -28,6 +29,7 @@ export default function Providers({ children }: { children: ReactNode }) {
       {shouldMock ? <MswProvider>{children}</MswProvider> : children}
       <AppBridgeListener />
       <PushTokenSync />
+      <OpenInAppOnLanding />
       {/* 경로(usePathname)를 읽어서 Suspense 안에 둔다(cacheComponents 프리렌더 규칙) */}
       <Suspense>
         <OnboardingRedirect />
