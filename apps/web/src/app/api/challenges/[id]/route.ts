@@ -5,6 +5,8 @@ import { backendFetch, toRouteResponse } from "@/shared/api/backend";
 export async function GET(_: Request, { params }: RouteContext<"/api/challenges/[id]">) {
   const { id } = await params;
   return toRouteResponse(
-    await backendFetch<ChallengeView>(`/challenges/${encodeURIComponent(id)}`),
+    await backendFetch<ChallengeView>(`/challenges/${encodeURIComponent(id)}`, {
+      auth: id === "categories" || /^[0-9]+$/.test(id) ? "optional" : true,
+    }),
   );
 }

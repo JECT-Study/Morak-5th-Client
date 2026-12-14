@@ -23,7 +23,7 @@ type BackendFetchOptions = Omit<RequestInit, "body"> & {
   /** multipart로 보낼 본문(파일 업로드). Content-Type(boundary)은 fetch가 붙인다. */
   formData?: FormData;
   /** false면 토큰을 붙이지 않는다(로그인처럼 토큰이 없는 요청). 기본 true */
-  auth?: boolean;
+  auth?: boolean | "optional";
 };
 
 const failure = (status: number, code: string, message: string): BackendResult<never> => ({
@@ -43,8 +43,9 @@ export async function backendFetch<T>(
   if (auth) {
     const accessToken = (await cookies()).get(ACCESS_TOKEN_COOKIE)?.value;
     // 토큰이 없으면 백엔드까지 가지 않고 바로 401로 돌려준다.
-    if (!accessToken) return failure(401, "UNAUTHENTICATED", "로그인이 필요합니다.");
-    requestHeaders.set("Authorization", `Bearer ${accessToken}`);
+    if (!accessToken && auth !== "optional")
+      return failure(401, "UNAUTHENTICATED", "로그인이 필요합니다.");
+    if (accessToken) requestHeaders.set("Authorization", `Bearer ${accessToken}`);
   }
 
   let response: Response;

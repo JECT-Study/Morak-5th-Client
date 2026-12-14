@@ -47,8 +47,13 @@ function send(url: string, { json, formData, ...init }: RequestOptions): Promise
 export async function request<T>(url: string, option: RequestOptions = {}): Promise<T> {
   let response = await send(url, option);
 
-  if (response.status === 401 && url !== REFRESH_URL && (await refreshOnce())) {
-    response = await send(url, option);
+  if (response.status === 401 && url !== REFRESH_URL) {
+    const refreshed = await refreshOnce();
+    const path = url.split("?")[0];
+    const publicRead =
+      (option.method ?? "GET").toUpperCase() === "GET" &&
+      /^\/api\/challenges(?:\/(?:categories|[0-9]+))?$/.test(path);
+    if (refreshed || publicRead) response = await send(url, option);
   }
   // 502 HTML 페이지나 빈 본문처럼 공통 형식이 아닌 응답도 ApiError로 맞춘다.
   let body: ApiResponse<T>;
