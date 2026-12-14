@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { LoginResponse } from "@/features/auth/types";
 import { REFRESH_TOKEN_COOKIE, clearAuthCookies, setAuthCookies } from "@/shared/api/auth-cookies";
 import { backendFetch, toRouteResponse, type BackendResult } from "@/shared/api/backend";
+import { isProtectedPath } from "@/shared/navigation/protected-paths";
 
 /**
  * 액세스 토큰 재발급. refresh_token 쿠키는 path가 /api/auth라 이 경로에만 실린다.
@@ -53,7 +54,10 @@ export async function GET(request: NextRequest) {
   const result = await reissue();
 
   if (!result.ok) {
-    const response = NextResponse.redirect(new URL("/login", request.url));
+    const pathname = new URL(next, request.url).pathname;
+    const response = NextResponse.redirect(
+      new URL(isProtectedPath(pathname) ? "/login" : next, request.url),
+    );
     clearAuthCookies(response);
     return response;
   }

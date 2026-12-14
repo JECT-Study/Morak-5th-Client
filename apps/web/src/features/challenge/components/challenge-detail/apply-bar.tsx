@@ -47,7 +47,7 @@ const applyErrorMessage = (error: Error) => {
  */
 export default function ApplyBar({ challenge }: { challenge: ChallengeView }) {
   const router = useRouter();
-  const { data: me, isPending: meLoading } = useMyInfo();
+  const { error: meError } = useMyInfo();
   const [open, setOpen] = useState(false);
 
   const status = challenge.myParticipationStatus;
@@ -58,7 +58,12 @@ export default function ApplyBar({ challenge }: { challenge: ChallengeView }) {
     button = { label: "승인 대기 중", disabled: true };
   } else if (challenge.canApply) {
     button = { label: "참여 신청하기", disabled: false, onClick: () => setOpen(true) };
-  } else if (!me && !meLoading && recruiting && status === null) {
+  } else if (
+    meError instanceof ApiError &&
+    meError.status === 401 &&
+    recruiting &&
+    status === null
+  ) {
     button = { label: "참여 신청하기", disabled: false, onClick: () => router.push("/login") };
   }
   if (!button) return null;

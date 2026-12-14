@@ -14,7 +14,9 @@ export async function GET(request: NextRequest) {
     if (value) query.set(key, value);
   }
   const search = query.size > 0 ? `?${query}` : "";
-  return toRouteResponse(await backendFetch<ChallengePage>(`/challenges${search}`));
+  return toRouteResponse(
+    await backendFetch<ChallengePage>(`/challenges${search}`, { auth: "optional" }),
+  );
 }
 
 /**
