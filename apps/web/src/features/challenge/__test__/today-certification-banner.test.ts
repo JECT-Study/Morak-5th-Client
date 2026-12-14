@@ -17,7 +17,7 @@ const card = (overrides: Partial<MyChallengeCardData>): MyChallengeCardData => (
   memberCount: 8,
   successRate: 50,
   depositAmount: 0,
-  todayCertifications: { targetCount: 8, photos: [] },
+  todayCertifications: { certifiedCount: 0, targetCount: 8, photos: [] },
   myTodayStatus: null,
   pendingJudgeCount: 0,
   ...overrides,

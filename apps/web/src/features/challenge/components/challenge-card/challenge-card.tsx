@@ -1,74 +1,145 @@
-import { Camera, CircleCheck } from "lucide-react";
+"use client";
+
+import { Camera, ChevronRight, CircleCheck } from "lucide-react";
 import Link from "next/link";
 
+import { useMyInfo } from "@/features/auth/use-my-info";
+import { cn } from "@/shared/lib/utils";
+import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
-import { Separator } from "@/shared/ui/separator";
+import { LockIcon } from "@/shared/ui/icons";
 
+import { buildTodayMembers } from "../../today-members";
 import type { MyChallengeCardData } from "../../types";
-import ChallengeIntro from "./challenge-intro";
-import ChallengeProgress from "./challenge-progress";
-import TeamStats from "./team-stats";
-import TodayCertifications from "./today-certifications";
+import { useChallenge } from "../../use-challenge";
+import CardProgress from "./card-progress";
+import TodayMembers from "./today-members";
 
 type ChallengeCardProps = {
   challenge: MyChallengeCardData;
+  /** 시안은 카드마다 배경 그라데이션이 번갈아 바뀐다(주황 → 노랑) */
+  tone?: "orange" | "yellow";
+  /** 캐러셀에서 현재 카드이거나 바로 옆 카드인지. 이때만 팀원 이름용 상세를 받는다 */
+  nearby?: boolean;
   className?: string;
 };
 
+/** "2026-10-01", "2026-10-14" → "10.01~10.14" */
+const formatCardPeriod = (startDate: string, endDate: string) =>
+  `${startDate.slice(5).replace("-", ".")}~${endDate.slice(5).replace("-", ".")}`;
+
+/** 팀원 이름·구성은 자주 바뀌지 않아 홈에서는 5분 동안 다시 받지 않는다 */
+const MEMBER_NAMES_STALE_TIME = 5 * 60 * 1000;
+
+const TONE_CLASS = {
+  orange: "bg-linear-[161deg] from-primary-50 from-10% to-primary-300 to-96%",
+  yellow: "bg-linear-[162deg] from-primary-50 from-6% to-yellow-100 to-97%",
+};
+
 /**
- * 홈(내 챌린지)의 챌린지 카드. Figma "챌린지 다이어리" 챌린지 카드(위키 4.1, 5.1).
- * - 시작 전·결과 집계 중에도 같은 배치. 시작 전이면 진행 영역에 D-n과 시작일을 보여 준다.
- * - 오늘 인증한 팀원은 인증 집계가 있을 때만, '지금 인증하기'는 진행 중일 때만 보인다.
- * - '판정하기 N'은 내가 판정할 인증이 있을 때만(방장·부방장, 포인트 없는 챌린지) 인증 관리로 보낸다.
- *   판정 마감이 다음 날 12:00라 결과 집계 중에도 남아 있을 수 있다.
- * - 팀 채팅 버튼은 두지 않는다(하단 채팅 탭에서 들어간다).
+ * 홈(내 챌린지) 챌린지 카드. Figma 새 시안 카드 `5518:39332`, 인증완료 `5511:38063`, 승인대기 `5511:38283`.
+ * - 진행 중: 오늘 인증한 팀원과 [지금 인증하기], 오늘 제출했으면 [인증완료](비활성).
+ * - 승인 대기: 0일차, 잠긴 팀원 칸, [승인 대기중](비활성).
+ * - 시작 전·결과 집계 중: 진행 바까지만 보인다(오늘 인증 현황이 없다).
+ * - '판정하기 N'은 내가 판정할 인증이 있을 때만(방장·부방장) 인증 관리로 보낸다(시안에는 없음, 기존 기능 유지).
+ * 팀원 이름은 홈 응답에 없어 상세(GET /challenges/{id})의 participants로 채운다.
+ * 카드마다 요청이 생기므로 현재·양옆 카드만 받고, 5분 동안은 다시 받지 않는다.
  */
-export default function ChallengeCard({ challenge, className }: ChallengeCardProps) {
+export default function ChallengeCard({
+  challenge,
+  tone = "orange",
+  nearby = true,
+  className,
+}: ChallengeCardProps) {
+  const pending = challenge.phase === "PENDING_APPROVAL";
   const today = challenge.todayCertifications;
+  const showMembers = pending || (challenge.phase === "IN_PROGRESS" && today !== null);
+
+  const { data: me } = useMyInfo();
+  const { data: detail } = useChallenge(String(challenge.id), {
+    enabled: showMembers && nearby,
+    staleTime: MEMBER_NAMES_STALE_TIME,
+  });
+  const members = buildTodayMembers(challenge, detail?.participants, me?.userId);
+  const submitted = challenge.myTodayStatus !== null;
+  const showPanel =
+    showMembers || challenge.phase === "IN_PROGRESS" || challenge.pendingJudgeCount > 0;
+
   return (
     <article
-      className={`bg-surface-primary border-line-subtle rounded-12 flex flex-col gap-3 border p-4 ${className ?? ""}`}
-    >
-      <ChallengeIntro
-        id={challenge.id}
-        category={challenge.category}
-        isPrivate={challenge.isPrivate}
-        title={challenge.title}
-        description={challenge.description}
-      />
-      <ChallengeProgress
-        currentDay={challenge.currentDay}
-        totalDays={challenge.totalDays}
-        startDate={challenge.startDate}
-        endDate={challenge.endDate}
-      />
-      <TeamStats
-        memberCount={challenge.memberCount}
-        successRate={challenge.successRate}
-        depositAmount={challenge.depositAmount}
-      />
-      {today && (
-        <>
-          <Separator />
-          <TodayCertifications targetCount={today.targetCount} certifications={today.photos} />
-        </>
+      className={cn(
+        "rounded-20 flex flex-col gap-1 overflow-hidden p-5",
+        TONE_CLASS[tone],
+        className,
       )}
-      <div className="mt-auto flex flex-col gap-2">
-        {challenge.pendingJudgeCount > 0 && (
-          <Button asChild variant="subtle" fullWidth>
-            <Link href={`/challenges/${challenge.id}/manage/certifications`}>
-              <CircleCheck aria-hidden />
-              판정할 인증 {challenge.pendingJudgeCount}건 · 판정하기
+    >
+      <div className="flex flex-col gap-3">
+        <div className="flex gap-1">
+          <Badge variant="neutral" className="bg-surface-primary/70 text-fg-neutral font-title">
+            {challenge.category}
+          </Badge>
+          {challenge.isPrivate && (
+            <Badge variant="neutral" className="bg-surface-primary/70 text-fg-neutral font-title">
+              비공개
+            </Badge>
+          )}
+        </div>
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-title-2-5 font-title text-fg-neutral">{challenge.title}</h2>
+            <p className="text-body-md font-body-normal text-fg-secondary">
+              {challenge.description}
+            </p>
+          </div>
+          <p className="text-body-md font-body-normal text-fg-secondary flex items-center gap-2">
+            <span>{formatCardPeriod(challenge.startDate, challenge.endDate)}</span>
+            <Link href={`/challenges/${challenge.id}`} className="flex items-center gap-1">
+              상세보기
+              <ChevronRight aria-hidden className="size-4" />
             </Link>
-          </Button>
-        )}
-        {challenge.phase === "IN_PROGRESS" && (
-          <Button asChild fullWidth>
-            <Link href={`/challenges/${challenge.id}/certifications/new`}>
-              <Camera aria-hidden />
-              지금 인증하기
-            </Link>
-          </Button>
+          </p>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-3">
+        <CardProgress currentDay={challenge.currentDay} totalDays={challenge.totalDays} />
+
+        {showPanel && (
+          <div className="bg-surface-primary rounded-16 flex flex-col gap-2.5 px-3 pt-4 pb-3">
+            {showMembers && (
+              <TodayMembers
+                members={members}
+                certifiedCount={today?.certifiedCount ?? 0}
+                targetCount={today?.targetCount ?? challenge.memberCount}
+              />
+            )}
+            {challenge.pendingJudgeCount > 0 && (
+              <Button asChild variant="subtle" fullWidth>
+                <Link href={`/challenges/${challenge.id}/manage/certifications`}>
+                  <CircleCheck aria-hidden />
+                  판정할 인증 {challenge.pendingJudgeCount}건 · 판정하기
+                </Link>
+              </Button>
+            )}
+            {pending ? (
+              <Button fullWidth disabled>
+                <LockIcon aria-hidden />
+                승인 대기중
+              </Button>
+            ) : challenge.phase === "IN_PROGRESS" && submitted ? (
+              <Button fullWidth disabled>
+                <Camera aria-hidden />
+                인증완료
+              </Button>
+            ) : challenge.phase === "IN_PROGRESS" ? (
+              <Button asChild fullWidth>
+                <Link href={`/challenges/${challenge.id}/certifications/new`}>
+                  <Camera aria-hidden />
+                  지금 인증하기
+                </Link>
+              </Button>
+            ) : null}
+          </div>
         )}
       </div>
     </article>

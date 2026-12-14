@@ -14,6 +14,7 @@ type ChallengeCardCarouselProps = {
  * 내 챌린지 카드를 가로로 넘기는 목록과 페이지 점.
  * Embla로 터치·마우스 드래그를 모두 받는다(브라우저 기본 가로 스크롤은 PC 마우스로 끌 수 없다).
  * 화면 좌우 여백(16px)을 남기고 다음 카드가 살짝 보이게 한다. 점을 누르면 그 카드로 이동한다.
+ * 페이지 점은 Figma `5511:38051`(8px, 간격 6, 현재 brand · 나머지 tertiary). 카드 배경은 순서대로 주황·노랑을 번갈아 쓴다.
  */
 export default function ChallengeCardCarousel({ challenges }: ChallengeCardCarouselProps) {
   const [emblaRef, emblaApi] = useEmblaCarousel({ align: "start", containScroll: "trimSnaps" });
@@ -29,33 +30,38 @@ export default function ChallengeCardCarousel({ challenges }: ChallengeCardCarou
   }, [emblaApi]);
 
   return (
-    <section aria-label="내 챌린지" aria-roledescription="carousel" className="flex flex-col gap-5">
+    <section aria-label="내 챌린지" aria-roledescription="carousel" className="flex flex-col gap-6">
       <div ref={emblaRef} className="overflow-hidden px-4">
-        <ul className="flex gap-3">
+        <ul className="flex gap-4">
           {challenges.map((challenge, index) => (
             <li
-              key={challenge.id}
+              key={`${challenge.phase}-${challenge.id}`}
               aria-roledescription="slide"
               aria-label={`${index + 1} / ${challenges.length}`}
               className="min-w-0 shrink-0 grow-0 basis-full"
             >
-              <ChallengeCard challenge={challenge} className="h-full" />
+              <ChallengeCard
+                challenge={challenge}
+                tone={index % 2 === 0 ? "orange" : "yellow"}
+                nearby={Math.abs(index - activeIndex) <= 1}
+                className="h-full"
+              />
             </li>
           ))}
         </ul>
       </div>
 
       {challenges.length > 1 && (
-        <div className="flex justify-center gap-2">
+        <div className="flex justify-center gap-1.5">
           {challenges.map((challenge, index) => (
             <button
-              key={challenge.id}
+              key={`${challenge.phase}-${challenge.id}`}
               type="button"
               aria-label={`${index + 1}번째 챌린지로 이동`}
               aria-current={index === activeIndex}
               onClick={() => emblaApi?.scrollTo(index)}
-              className={`h-2 rounded-full transition-[width] ${
-                index === activeIndex ? "bg-fg-primary w-3.75" : "bg-fg-disabled w-2"
+              className={`size-2 rounded-full transition-colors ${
+                index === activeIndex ? "bg-surface-brand" : "bg-surface-tertiary"
               }`}
             />
           ))}

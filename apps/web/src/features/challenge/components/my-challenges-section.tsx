@@ -5,8 +5,9 @@ import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { myChallengesMock } from "@/mocks/data/my-challenges";
 
-import { useMyChallenges } from "../my-challenges";
+import { toPendingChallengeCard, useMyChallenges } from "../my-challenges";
 import { todayCertificationMessage } from "../today-certification-banner";
+import { usePendingApplications } from "../use-pending-applications";
 import ChallengeCardCarousel from "./challenge-card-carousel";
 import MyChallengesEmpty from "./my-challenges-empty";
 import TodayCertificationBanner from "./today-certification-banner";
@@ -17,12 +18,19 @@ const MOCKING = process.env.NEXT_PUBLIC_API_MOCKING === "enabled";
  * 홈 내 챌린지(GET /users/me/participations, HOME). 위키 5.1.
  * - 비로그인(401)이면 빈 상태와 같은 안내를 보여 준다(비로그인 홈은 [OPEN, FE-O2]).
  * - '오늘의 인증' 배너는 인증 집계가 있는 진행 중 챌린지 중 오늘 인증이 남았을 때만 보인다.
+ * - 방장 승인을 기다리는 신청(GET /users/me/participations?status=PENDING)은 참여 중 카드 뒤에 승인대기 카드로 붙인다.
+ *   이 목록을 못 받으면 참여 중 카드만 보인다.
  */
 export default function MyChallengesSection() {
   const { data, error, isPending, refetch, isRefetching } = useMyChallenges();
-  const challenges = MOCKING ? myChallengesMock : data;
+  const pendingApplications = usePendingApplications();
+  const active = MOCKING ? myChallengesMock : data;
+  const pendingCards = (pendingApplications.data ?? []).map(toPendingChallengeCard);
+  const challenges = active && [...active, ...pendingCards];
 
-  if (!MOCKING && isPending) {
+  // 참여 중이 없을 때 승인대기 목록까지 기다려야 빈 화면이 잠깐 보이지 않는다.
+  const waitingPending = !active?.length && pendingApplications.isPending;
+  if (!MOCKING && (isPending || waitingPending)) {
     return (
       <div aria-busy="true" aria-label="내 챌린지를 불러오는 중" className="px-4 pt-10">
         <Skeleton className="rounded-12 h-[480px]" />
