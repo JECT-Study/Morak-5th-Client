@@ -24,11 +24,11 @@ const card = (overrides: Partial<MyChallengeCardData>): MyChallengeCardData => (
 });
 
 describe("todayCertificationMessage", () => {
-  it("남은 인증이 하나면 챌린지 이름을 붙인다", () => {
-    expect(todayCertificationMessage([card({})])).toBe("매일 아침 6시 기상 인증 1개 남아있어요!");
+  it("남은 인증 개수를 보인다", () => {
+    expect(todayCertificationMessage([card({})])).toBe("인증 1개 남아있어요!");
   });
 
-  it("여러 개면 개수만 보인다", () => {
+  it("여러 개면 모두 센다", () => {
     expect(todayCertificationMessage([card({ id: 1 }), card({ id: 2 })])).toBe(
       "인증 2개 남아있어요!",
     );

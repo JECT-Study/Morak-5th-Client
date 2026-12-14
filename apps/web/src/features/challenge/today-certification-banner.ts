@@ -6,14 +6,13 @@ import type { MyChallengeCardData } from "./types";
 
 /**
  * 오늘의 인증 배너 문구. 인증 집계가 있는 진행 중 챌린지 중 오늘 아직 제출하지 않은 것만 센다.
- * 남은 게 없으면 null(배너를 숨긴다). 하나면 시안처럼 챌린지 이름을 앞에 붙인다.
+ * 남은 게 없으면 null(배너를 숨긴다). 챌린지 이름은 붙이지 않는다(이름이 "…인증"으로 끝나면 "인증 인증"이 된다).
  */
 export const todayCertificationMessage = (challenges: MyChallengeCardData[]): string | null => {
   const remaining = challenges.filter(
     (c) => c.phase === "IN_PROGRESS" && c.todayCertifications && c.myTodayStatus === null,
   );
   if (remaining.length === 0) return null;
-  if (remaining.length === 1) return `${remaining[0].title} 인증 1개 남아있어요!`;
   return `인증 ${remaining.length}개 남아있어요!`;
 };
 
