@@ -13,7 +13,7 @@ export default function MyChallengesPage() {
     <>
       <SignupPointNotice />
       <AppHeader
-        title={<Logo />}
+        title={<Logo className="block" />}
         suffixAction={
           <div className="flex">
             <IconButton asChild aria-label="초대 코드 입력">
