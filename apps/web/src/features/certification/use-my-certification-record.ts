@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { fetchMyCertificationRecord } from "./my-certification-api";
+import { retryCertificationQuery } from "./retry-certification-query";
 
 export const myCertificationRecordKey = (userId: number, challengeId: string) =>
   ["my-certification-record", userId, challengeId] as const;
@@ -10,6 +11,7 @@ export const useMyCertificationRecord = (userId: number, challengeId: string) =>
   useQuery({
     queryKey: myCertificationRecordKey(userId, challengeId),
     queryFn: ({ signal }) => fetchMyCertificationRecord(userId, challengeId, signal),
+    retry: retryCertificationQuery,
     staleTime: 0,
     gcTime: 0,
     refetchOnMount: "always",
