@@ -12,8 +12,8 @@ export type AdminChallenge = {
   currentCount: number;
   pointAmount: number;
   earlyEnded: boolean;
-  /** 마지막 날로 되돌릴 수 있는지. 이미 오늘이 마지막 날이거나 조기 종료했으면 false */
+  /** 마지막 날로 옮길 수 있는지. 이미 오늘이 마지막 날이거나 조기 종료했으면 false */
   movable: boolean;
-  /** 되돌리면 새로 의무일이 되는 지난 날짜 수 */
-  missedDays: number;
+  /** 옮기면 기간이 이동하는 일수. 음수면 앞당겨 남은 날을 지난 것으로 만들고, 양수면 지난 챌린지를 뒤로 옮긴다. */
+  shiftDays: number;
 };

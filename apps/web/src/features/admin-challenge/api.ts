@@ -4,7 +4,7 @@ import { request } from "@/shared/api/client";
 
 import type { AdminChallenge } from "./types";
 
-/** 운영진 챌린지 API(서버 D-60). 브라우저는 BFF(`/api/admin/*`)만 부른다. ADMIN이 아니면 403이다. */
+/** 운영진 챌린지 API(서버 D-60: 설정 기간의 마지막 날로 이동). 브라우저는 BFF(`/api/admin/*`)만 부른다. ADMIN이 아니면 403이다. */
 const BASE = "/api/admin/challenges";
 
 export const adminChallengeKeys = {
