@@ -16,4 +16,12 @@ export type AdminChallenge = {
   movable: boolean;
   /** 옮기면 기간이 이동하는 일수. 음수면 앞당겨 남은 날을 지난 것으로 만들고, 양수면 지난 챌린지를 뒤로 옮긴다. */
   shiftDays: number;
+  /** 끝낼 수 있는지. 마지막 날이 됐거나 지났고 조기 종료가 아니면 true */
+  finishable: boolean;
+};
+
+/** 마지막 날 이동·끝내기 응답. ended는 끝내기에만 있고, false면 정산이 아직이라 서버 배치가 다시 시도한다. */
+export type ChallengeActionResult = {
+  challengeId: number;
+  ended?: boolean;
 };
