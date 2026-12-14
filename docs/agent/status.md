@@ -46,7 +46,7 @@ main `e37b096` 기준. 화면 스펙은 [frontend-wiki.md](frontend-wiki.md), �
 ## 어드민 챌린지 마지막 날 되돌리기 (2026-12-14)
 
 - `/admin/challenges`(어드민 상단 "챌린지 관리"): 진행 중·결과 확정 대기 챌린지의 종료일을 오늘로 바꾼다. 시작일은 유지한다. 정산이 끝난 챌린지와 조기 종료 챌린지는 안 된다.
-- BE `GET /admin/challenges`, `POST /admin/challenges/{id}/last-day`(서버 위키 D-60)가 **배포돼야 동작한다**. 서버 PR이 먼저 머지·배포돼야 한다(Client #306).
+- BE `GET /admin/challenges`, `POST /admin/challenges/{id}/last-day`(서버 위키 D-60)가 **배포돼야 동작한다**. 서버 PR(Morak-5th-Server#125)이 먼저 머지·배포돼야 한다.
 
 ## 아직 안 한 것
 
