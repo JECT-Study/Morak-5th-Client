@@ -1,6 +1,5 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { Camera, ChevronRight, CircleCheck } from "lucide-react";
 import Link from "next/link";
 
@@ -10,9 +9,9 @@ import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { LockIcon } from "@/shared/ui/icons";
 
-import { fetchChallenge } from "../../challenge-api";
 import { buildTodayMembers } from "../../today-members";
 import type { MyChallengeCardData } from "../../types";
+import { useChallenge } from "../../use-challenge";
 import CardProgress from "./card-progress";
 import TodayMembers from "./today-members";
 
@@ -20,12 +19,17 @@ type ChallengeCardProps = {
   challenge: MyChallengeCardData;
   /** 시안은 카드마다 배경 그라데이션이 번갈아 바뀐다(주황 → 노랑) */
   tone?: "orange" | "yellow";
+  /** 캐러셀에서 현재 카드이거나 바로 옆 카드인지. 이때만 팀원 이름용 상세를 받는다 */
+  nearby?: boolean;
   className?: string;
 };
 
 /** "2026-10-01", "2026-10-14" → "10.01~10.14" */
 const formatCardPeriod = (startDate: string, endDate: string) =>
   `${startDate.slice(5).replace("-", ".")}~${endDate.slice(5).replace("-", ".")}`;
+
+/** 팀원 이름·구성은 자주 바뀌지 않아 홈에서는 5분 동안 다시 받지 않는다 */
+const MEMBER_NAMES_STALE_TIME = 5 * 60 * 1000;
 
 const TONE_CLASS = {
   orange: "bg-linear-[161deg] from-primary-50 from-10% to-primary-300 to-96%",
@@ -39,10 +43,12 @@ const TONE_CLASS = {
  * - 시작 전·결과 집계 중: 진행 바까지만 보인다(오늘 인증 현황이 없다).
  * - '판정하기 N'은 내가 판정할 인증이 있을 때만(방장·부방장) 인증 관리로 보낸다(시안에는 없음, 기존 기능 유지).
  * 팀원 이름은 홈 응답에 없어 상세(GET /challenges/{id})의 participants로 채운다.
+ * 카드마다 요청이 생기므로 현재·양옆 카드만 받고, 5분 동안은 다시 받지 않는다.
  */
 export default function ChallengeCard({
   challenge,
   tone = "orange",
+  nearby = true,
   className,
 }: ChallengeCardProps) {
   const pending = challenge.phase === "PENDING_APPROVAL";
@@ -50,10 +56,9 @@ export default function ChallengeCard({
   const showMembers = pending || (challenge.phase === "IN_PROGRESS" && today !== null);
 
   const { data: me } = useMyInfo();
-  const { data: detail } = useQuery({
-    queryKey: ["challenges", String(challenge.id)],
-    queryFn: () => fetchChallenge(String(challenge.id)),
-    enabled: showMembers,
+  const { data: detail } = useChallenge(String(challenge.id), {
+    enabled: showMembers && nearby,
+    staleTime: MEMBER_NAMES_STALE_TIME,
   });
   const members = buildTodayMembers(challenge, detail?.participants, me?.userId);
   const submitted = challenge.myTodayStatus !== null;
@@ -104,7 +109,7 @@ export default function ChallengeCard({
             {showMembers && (
               <TodayMembers
                 members={members}
-                certifiedCount={today?.photos.length ?? 0}
+                certifiedCount={today?.certifiedCount ?? 0}
                 targetCount={today?.targetCount ?? challenge.memberCount}
               />
             )}

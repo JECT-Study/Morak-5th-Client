@@ -19,6 +19,7 @@ export const myChallengesMock: MyChallengeCardData[] = [
     myTodayStatus: null,
     pendingJudgeCount: 0,
     todayCertifications: {
+      certifiedCount: 2,
       targetCount: 4,
       photos: [
         {
@@ -51,6 +52,7 @@ export const myChallengesMock: MyChallengeCardData[] = [
     myTodayStatus: null,
     pendingJudgeCount: 0,
     todayCertifications: {
+      certifiedCount: 1,
       targetCount: 5,
       photos: [
         {

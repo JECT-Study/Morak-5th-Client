@@ -18,6 +18,7 @@ const card = (overrides: Partial<MyChallengeCardData> = {}): MyChallengeCardData
   successRate: null,
   depositAmount: 0,
   todayCertifications: {
+    certifiedCount: 1,
     targetCount: 3,
     photos: [{ memberId: 20, imageUrl: "/a.png", certifiedAt: "2026-12-14T06:12:00+09:00" }],
   },
@@ -60,6 +61,16 @@ describe("buildTodayMembers", () => {
       [null, "인증 전"],
       [null, "인증 전"],
     ]);
+  });
+
+  it("이름 없이도 제출했지만 판정 전인 칸을 인증완료로 센다(제출 2 · 승인 1)", () => {
+    const today = card().todayCertifications!;
+    const members = buildTodayMembers(
+      card({ todayCertifications: { ...today, certifiedCount: 2 } }),
+      undefined,
+      10,
+    );
+    expect(members.map((m) => m.label)).toEqual(["6:12분", "인증완료", "인증 전"]);
   });
 
   it("승인 대기면 나는 승인대기, 다른 팀원은 잠금과 ???로 보인다", () => {

@@ -43,6 +43,7 @@ export default function ChallengeCardCarousel({ challenges }: ChallengeCardCarou
               <ChallengeCard
                 challenge={challenge}
                 tone={index % 2 === 0 ? "orange" : "yellow"}
+                nearby={Math.abs(index - activeIndex) <= 1}
                 className="h-full"
               />
             </li>

@@ -27,7 +27,8 @@ export const formatMemberTime = (submittedAt: string) => {
 /**
  * 카드에 보일 팀원 칸. 나를 맨 앞에, 그다음 오늘 인증한 순, 나머지 순으로 둔다.
  * - 이름은 상세(GET /challenges/{id})의 participants로 채운다. 홈 응답에는 팀원 이름이 없다.
- * - participants가 없으면(불러오는 중·실패) 사진 칸과 남은 빈칸만 이름 없이 보인다.
+ * - participants가 없으면(불러오는 중·실패) 이름 없이 승인 사진 칸, 제출했지만 판정 전인 칸("인증완료"),
+ *   남은 빈칸("인증 전")을 certifiedCount·targetCount로 맞춰 보인다.
  * - 오늘 인증했지만 아직 판정 전인 내 인증은 사진이 오지 않아(승인된 사진만 옴) "인증완료"로 표시한다.
  */
 export const buildTodayMembers = (
@@ -52,8 +53,13 @@ export const buildTodayMembers = (
   const photos = challenge.todayCertifications?.photos ?? [];
   const photoOf = new Map(photos.map((photo) => [photo.memberId, photo]));
   if (!participants) {
+    const certifiedCount = Math.max(
+      challenge.todayCertifications?.certifiedCount ?? 0,
+      photos.length,
+    );
+    const submittedCount = certifiedCount - photos.length;
     const pendingCount = Math.max(
-      (challenge.todayCertifications?.targetCount ?? 0) - photos.length,
+      (challenge.todayCertifications?.targetCount ?? 0) - certifiedCount,
       0,
     );
     return [
@@ -62,6 +68,13 @@ export const buildTodayMembers = (
         name: photo.memberId === myUserId ? "나" : null,
         imageUrl: photo.imageUrl,
         label: formatMemberTime(photo.certifiedAt),
+        locked: false,
+      })),
+      ...Array.from({ length: submittedCount }, (_, index) => ({
+        key: `submitted-${index}`,
+        name: null,
+        imageUrl: null,
+        label: "인증완료",
         locked: false,
       })),
       ...Array.from({ length: pendingCount }, (_, index) => ({

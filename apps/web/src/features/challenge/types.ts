@@ -32,7 +32,13 @@ export type MyChallengeCardData = {
   /** 1인 참여 포인트. 0이면 포인트 없음 */
   depositAmount: number;
   /** 오늘 인증 현황. 인증 집계가 없으면 null */
-  todayCertifications: { targetCount: number; photos: TodayCertification[] } | null;
+  todayCertifications: {
+    /** 오늘 인증을 제출한 팀원 수(판정 전 포함) */
+    certifiedCount: number;
+    targetCount: number;
+    /** 오늘 승인된 인증 사진만 */
+    photos: TodayCertification[];
+  } | null;
   /** 오늘 내 인증 상태. 제출 전이면 null */
   myTodayStatus: string | null;
   /** 내가 판정할 인증 수(방장·부방장, 포인트 없는 챌린지). 판정 권한이 없으면 0 */

@@ -35,6 +35,7 @@ export const toMyChallengeCard = (item: MyParticipationItem): MyChallengeCardDat
     successRate: item.teamAchievementRate,
     depositAmount: item.pointAmount,
     todayCertifications: today && {
+      certifiedCount: today.certifiedCount,
       targetCount: today.targetCount,
       photos: today.photos.map((photo) => ({
         memberId: photo.userId,
