@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, Image as ImageIcon, Search, XCircle } from "lucide-react";
+import { ChevronLeft, Image as ImageIcon, Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -39,7 +39,7 @@ export default function ChatList() {
   const error = identity.error ?? list.error;
 
   const header = searching ? (
-    <header className="bg-background-primary sticky top-0 z-10 flex items-center gap-1 px-1 pt-[var(--safe-area-top)]">
+    <header className="bg-background-primary sticky top-0 z-10 flex items-center gap-2 pt-[var(--safe-area-top)] pr-4 pl-1">
       <IconButton
         aria-label="검색 닫기"
         size="lg"
@@ -52,7 +52,7 @@ export default function ChatList() {
       >
         <ChevronLeft aria-hidden />
       </IconButton>
-      <div className="bg-surface-secondary rounded-12 mr-3 flex h-11 min-w-0 flex-1 items-center gap-2 px-3">
+      <div className="bg-surface-secondary rounded-12 flex h-11 min-w-0 flex-1 items-center gap-2 pr-1 pl-3">
         <Search aria-hidden className="text-fg-tertiary size-5 shrink-0" />
         <input
           ref={inputRef}
@@ -68,12 +68,13 @@ export default function ChatList() {
             setIsComposing(false);
             setInput(event.currentTarget.value);
           }}
-          className="text-body-md text-fg-primary min-w-0 flex-1 bg-transparent outline-none"
+          className="text-body-lg text-fg-primary caret-surface-brand min-w-0 flex-1 bg-transparent outline-none"
         />
         {input && (
           <button
             type="button"
             aria-label="검색어 지우기"
+            className="flex size-11 shrink-0 items-center justify-center"
             onClick={() => {
               setIsComposing(false);
               setInput("");
@@ -81,7 +82,18 @@ export default function ChatList() {
               inputRef.current?.focus();
             }}
           >
-            <XCircle aria-hidden className="text-fg-tertiary size-5" />
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              className="text-fg-tertiary size-5"
+            >
+              <path
+                fillRule="evenodd"
+                d="M10 1.667a8.333 8.333 0 1 0 0 16.666 8.333 8.333 0 0 0 0-16.666ZM7.058 7.058a.625.625 0 0 1 .884 0L10 9.116l2.058-2.058a.625.625 0 1 1 .884.884L10.884 10l2.058 2.058a.625.625 0 0 1-.884.884L10 10.884l-2.058 2.058a.625.625 0 0 1-.884-.884L9.116 10 7.058 7.942a.625.625 0 0 1 0-.884Z"
+                clipRule="evenodd"
+              />
+            </svg>
           </button>
         )}
       </div>
