@@ -102,7 +102,9 @@ function DetailView({ date, detail }: { date: string; detail?: CertificationDeta
         ? "성공"
         : status === "REJECTED"
           ? "실패 · 거절"
-          : "실패 · 미제출";
+          : !detail || status === "FAILED"
+            ? "실패 · 미제출"
+            : null;
   const color =
     status === "PENDING"
       ? "text-fg-info"
@@ -133,7 +135,7 @@ function DetailView({ date, detail }: { date: string; detail?: CertificationDeta
             )}
           </p>
         )}
-        <p className={`text-title-0 font-title mt-4 ${color}`}>{label}</p>
+        {label && <p className={`text-title-0 font-title mt-4 ${color}`}>{label}</p>}
         {status === "REJECTED" && detail?.rejectReason && (
           <p className="text-body-sm text-fg-neutral mt-1">사유 : {detail.rejectReason}</p>
         )}
