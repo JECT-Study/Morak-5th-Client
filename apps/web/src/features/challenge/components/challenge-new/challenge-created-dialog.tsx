@@ -1,11 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import { AlertDialog } from "radix-ui";
 import { useEffect, useState } from "react";
 
 import { sendToApp } from "@/shared/native/bridge";
 import { Button } from "@/shared/ui/button";
-import { CopyIcon, ImagePlaceholderIcon } from "@/shared/ui/icons";
+import { CopyIcon } from "@/shared/ui/icons";
 
 import { buildShareContent } from "../../share-link";
 
@@ -19,8 +20,8 @@ type ChallengeCreatedDialogProps = {
 };
 
 /**
- * 챌린지 개설 완료 팝업(Figma "Modal/Grapic" 4970:27982).
- * 이미지 자리(80, 그래픽 미정) · "챌린지 생성 완료!" · 설명 · 초대 코드와 복사 · [초대 링크 공유] · [내 챌린지 보기].
+ * 챌린지 개설 완료 팝업(Figma "Modal/Grapic" 5423:37426).
+ * 완료 그래픽(80, Thumbnail Type=Done 5051:40635) · "챌린지 생성 완료!" · 설명 · 초대 코드와 복사 · [초대 링크 공유] · [내 챌린지 보기].
  * 바깥 누르기·Esc로 닫히지 않는다. 만들기 화면으로 돌아갈 일이 없어서 "내 챌린지 보기"로만 나간다.
  */
 export default function ChallengeCreatedDialog({
@@ -70,13 +71,7 @@ export default function ChallengeCreatedDialog({
           className="bg-surface-primary rounded-20 motion-safe:data-[state=open]:animate-dialog-in fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-32px)] max-w-[320px] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 outline-none"
         >
           <div className="flex flex-col items-center gap-3 px-5 pt-8">
-            {/* TODO: 생성 완료 그래픽이 확정되면 교체한다(시안도 자리 표시). */}
-            <div
-              aria-hidden
-              className="bg-surface-tertiary rounded-24 text-icon-disabled flex size-20 items-center justify-center"
-            >
-              <ImagePlaceholderIcon className="size-6" />
-            </div>
+            <Image src="/images/thumbnail-done.svg" alt="" width={80} height={80} />
             <div className="flex w-full flex-col gap-2 text-center">
               <AlertDialog.Title className="text-title-2 font-title text-fg-neutral">
                 챌린지 생성 완료!
