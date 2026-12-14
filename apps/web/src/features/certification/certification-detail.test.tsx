@@ -69,7 +69,9 @@ describe("인증 상세 계약", () => {
   });
 
   it("검수 중과 자동 승인을 null 판정자와 함께 표시한다", () => {
-    expect(renderDetail(detail)).toContain("검수 중");
+    const pending = renderDetail(detail);
+    expect(pending).toContain("검수 중");
+    expect(pending).toContain("내일 판정 예정이에요.");
     const html = renderDetail({
       ...detail,
       status: "AUTO_APPROVED",
@@ -77,6 +79,7 @@ describe("인증 상세 계약", () => {
     });
     expect(html).toContain("성공");
     expect(html).not.toContain("운영진");
+    expect(html).not.toContain("내일 판정 예정이에요.");
   });
 
   it("운영진의 닉네임을 노출하지 않고 거절 사유를 표시한다", () => {
@@ -90,6 +93,8 @@ describe("인증 상세 계약", () => {
     expect(html).toContain("운영진");
     expect(html).not.toContain("비공개 닉네임");
     expect(html).toContain("사진이 달라요");
+    expect(html).toContain("text-center");
+    expect(html).not.toContain("내일 판정 예정이에요.");
   });
 
   it("미제출 날짜는 ID 없이 기록에서 확인하고 상세 조회를 호출하지 않는다", () => {
@@ -102,6 +107,9 @@ describe("인증 상세 계약", () => {
       <CertificationDetailScreen challengeId="12" date="2026-10-25" />,
     );
     expect(html).toContain("실패 · 미제출");
+    expect(html).not.toContain("내일 판정 예정이에요.");
+    expect(html).not.toContain("제출 10/");
+    expect(html).not.toContain("<img");
     expect(mocks.detail).not.toHaveBeenCalled();
   });
 });

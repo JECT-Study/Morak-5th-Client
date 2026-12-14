@@ -28,6 +28,10 @@ type AppHeaderProps = {
   onBack?: () => void;
   /** 뒤로가기를 누르면 항상 이 주소로 보낼 때(서버 컴포넌트에서 onBack 대신). 예) 챌린지 상세 → 목록 */
   backHref?: string;
+  /** 뒤로가기 아이콘을 화면 시안에 맞게 바꿀 때 사용한다. */
+  backIcon?: ReactNode;
+  /** 헤더 아래 구분선을 감춘다. */
+  borderless?: boolean;
   /** 오른쪽 아이콘 버튼. 한 칸은 48×48(Figma icon 슬롯)이다. */
   suffixAction?: ReactNode;
   /** 제목을 시각적으로 감추고 구분선을 제거하는 상세 화면 헤더 */
@@ -51,6 +55,8 @@ export default function AppHeader({
   centered = false,
   onBack,
   backHref,
+  backIcon,
+  borderless = false,
   suffixAction,
   minimal = false,
 }: AppHeaderProps) {
@@ -68,7 +74,7 @@ export default function AppHeader({
   if (nested || centered) {
     return (
       <header
-        className={`sticky top-0 z-10 bg-inherit pt-[var(--safe-area-top)] ${nested && !minimal ? "border-line-subtle border-b" : ""}`}
+        className={`sticky top-0 z-10 bg-inherit pt-[var(--safe-area-top)] ${nested && !minimal && !borderless ? "border-line-subtle border-b" : ""}`}
       >
         <div
           className={`grid h-12 items-center ${minimal ? "grid-cols-[3rem_minmax(0,1fr)_auto] px-1" : "grid-cols-[3rem_minmax(0,1fr)_3rem]"} ${subtitle ? "box-content px-1 py-2" : ""}`}
@@ -76,7 +82,7 @@ export default function AppHeader({
           <div className="flex items-center">
             {nested && (
               <IconButton aria-label="뒤로 가기" size="lg" onClick={handleBack}>
-                <ArrowLeft aria-hidden />
+                {backIcon ?? <ArrowLeft aria-hidden />}
               </IconButton>
             )}
           </div>

@@ -114,8 +114,25 @@ function DetailView({ date, detail }: { date: string; detail?: CertificationDeta
   const judge = detail?.judge?.role === "ADMIN" ? "운영진" : detail?.judge?.nickname;
   return (
     <>
-      <AppHeader nested centered title={`${shortDate(date)} 인증 상세`} />
-      <main className="px-4 pt-2 pb-8">
+      <AppHeader
+        nested
+        centered
+        borderless
+        title={`${shortDate(date)} 인증 상세`}
+        backIcon={
+          <svg aria-hidden viewBox="0 0 24 24" fill="none" className="text-fg-neutral">
+            <path
+              d="M15 19.92L8.48 13.4C7.71 12.63 7.71 11.37 8.48 10.6L15 4.08"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeMiterlimit="10"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        }
+      />
+      <main className="flex flex-col gap-3 px-4 pt-5 pb-8">
         {detail?.imageUrl && (
           <img
             src={detail.imageUrl}
@@ -123,22 +140,31 @@ function DetailView({ date, detail }: { date: string; detail?: CertificationDeta
             className="rounded-12 aspect-[343/460] w-full object-cover"
           />
         )}
-        {detail?.submittedAt && (
-          <p className="text-body-xs text-fg-secondary mt-4">
-            제출 {formatTime(detail.submittedAt, true)}
-            {detail.judgedAt && (
-              <>
-                {" "}
-                · 판정 {formatTime(detail.judgedAt, false)}
-                {judge && ` ${judge}`}
-              </>
+        <div className="flex flex-col gap-4">
+          {detail?.submittedAt && (
+            <p className="text-body-xs font-body-normal text-fg-neutral">
+              제출 {formatTime(detail.submittedAt, true)}
+              {detail.judgedAt && (
+                <>
+                  {" "}
+                  · 판정 {formatTime(detail.judgedAt, false)}
+                  {judge && ` ${judge}`}
+                </>
+              )}
+            </p>
+          )}
+          <div className="flex w-[161px] max-w-full flex-col gap-1">
+            {label && <p className={`text-title-0 font-title ${color}`}>{label}</p>}
+            {status === "PENDING" && (
+              <p className="text-body-sm font-body-normal text-fg-neutral">내일 판정 예정이에요.</p>
             )}
-          </p>
-        )}
-        {label && <p className={`text-title-0 font-title mt-4 ${color}`}>{label}</p>}
-        {status === "REJECTED" && detail?.rejectReason && (
-          <p className="text-body-sm text-fg-neutral mt-1">사유 : {detail.rejectReason}</p>
-        )}
+            {status === "REJECTED" && detail?.rejectReason && (
+              <p className="text-body-sm font-body-normal text-fg-neutral text-center">
+                사유 : {detail.rejectReason}
+              </p>
+            )}
+          </div>
+        </div>
       </main>
     </>
   );
