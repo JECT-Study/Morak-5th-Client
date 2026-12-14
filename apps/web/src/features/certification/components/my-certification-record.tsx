@@ -161,20 +161,29 @@ function MyRecordBody({ userId, challengeId }: { userId: number; challengeId: st
         ) : (
           <ul className="divide-line mt-3 divide-y">
             {past.map((day) => (
-              <li key={day.certDate} className="flex min-h-11 items-center gap-3 py-3">
-                <time
-                  className="text-body-sm text-fg-neutral w-[60px] shrink-0"
-                  dateTime={day.certDate}
+              <li key={day.certDate}>
+                <Link
+                  className="flex min-h-11 items-center gap-3 py-3"
+                  href={
+                    day.certificationId !== null
+                      ? `/challenges/${encodeURIComponent(challengeId)}/certifications/${day.certificationId}`
+                      : `/challenges/${encodeURIComponent(challengeId)}/records/${encodeURIComponent(day.certDate)}`
+                  }
                 >
-                  {shortDate(day.certDate)}
-                </time>
-                <span className={`text-label-md font-label-normal flex-1 ${statusOf(day).color}`}>
-                  {statusOf(day).label}
-                </span>
-                {day.status === "PENDING" && (
-                  <span className="text-body-xs text-fg-tertiary">내일 판정</span>
-                )}
-                <ArrowRight aria-hidden className="text-icon-sub size-4" />
+                  <time
+                    className="text-body-sm text-fg-neutral w-[60px] shrink-0"
+                    dateTime={day.certDate}
+                  >
+                    {shortDate(day.certDate)}
+                  </time>
+                  <span className={`text-label-md font-label-normal flex-1 ${statusOf(day).color}`}>
+                    {statusOf(day).label}
+                  </span>
+                  {day.status === "PENDING" && (
+                    <span className="text-body-xs text-fg-tertiary">내일 판정</span>
+                  )}
+                  <ArrowRight aria-hidden className="text-icon-sub size-4" />
+                </Link>
               </li>
             ))}
           </ul>

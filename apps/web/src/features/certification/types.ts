@@ -87,3 +87,24 @@ export type JudgedCertification = {
   certificationId: number;
   status: "APPROVED" | "REJECTED";
 };
+
+/** GET /challenges/{id}/certifications/{certificationId} */
+export type CertificationDetail = {
+  certificationId: number;
+  userId: number;
+  nickname: string | null;
+  profileImageUrl: string | null;
+  role: string;
+  certDate: string;
+  status: CertificationStatus;
+  submittedAt: string | null;
+  imageUrl: string | null;
+  mine: boolean;
+  judgedAt: string | null;
+  judge: {
+    userId: number | null;
+    nickname: string | null;
+    role: "HOST" | "DEPUTY" | "ADMIN";
+  } | null;
+  rejectReason: string | null;
+};
