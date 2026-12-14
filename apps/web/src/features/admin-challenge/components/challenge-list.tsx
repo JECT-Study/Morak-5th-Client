@@ -47,8 +47,8 @@ export default function ChallengeList() {
   return (
     <AdminCard header={<h1 className="text-title-2 font-title text-fg-primary">챌린지 관리</h1>}>
       <p className="text-body-md font-body-normal text-fg-secondary">
-        진행 중이거나 결과 확정 대기인 챌린지의 종료일을 오늘로 바꿀 수 있어요. 정산이 끝난 챌린지는
-        목록에 없어요.
+        진행 중이거나 결과 확정 대기인 챌린지를 설정한 기간의 마지막 날로 옮길 수 있어요. 정산이
+        끝난 챌린지는 목록에 없어요.
       </p>
 
       {list.isPending ? (
@@ -120,7 +120,7 @@ export default function ChallengeList() {
         errorMessage={
           move.error
             ? move.error instanceof ApiError && move.error.status === 409
-              ? "지금은 되돌릴 수 없는 상태예요. 목록에서 상태를 확인해 주세요."
+              ? "지금은 옮길 수 없는 상태예요. 목록에서 상태를 확인해 주세요."
               : "처리하지 못했어요. 잠시 후 다시 시도해 주세요."
             : null
         }
