@@ -3,6 +3,7 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import {
   fetchMedalCatalog,
   fetchMemberRecord,
+  fetchMemberRecords,
   fetchMyMedals,
   fetchMyRecords,
   fetchUserMedals,
@@ -18,6 +19,8 @@ export const recordKeys = {
   catalog: (userId: number) => ["medals", userId, "catalog"] as const,
   member: (viewerId: number, challengeId: number, targetId: number) =>
     ["member-record", viewerId, challengeId, targetId] as const,
+  members: (viewerId: number, challengeId: number) =>
+    ["member-records", viewerId, challengeId] as const,
   woodBalance: (userId: number) => ["woods", userId, "balance"] as const,
   woodLedger: (userId: number) => ["woods", userId, "transactions"] as const,
 };
@@ -49,6 +52,12 @@ export const useMemberRecord = (viewerId: number, challengeId: number, targetId:
     staleTime: 0,
     gcTime: 0,
     refetchOnMount: "always",
+  });
+export const useMemberRecords = (viewerId: number, challengeId: number, enabled = true) =>
+  useQuery({
+    queryKey: recordKeys.members(viewerId, challengeId),
+    queryFn: ({ signal }) => fetchMemberRecords(viewerId, challengeId, signal),
+    enabled,
   });
 export const useWoodBalance = (userId: number) =>
   useQuery({

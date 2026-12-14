@@ -47,6 +47,18 @@ export type MemberRecord = {
   weeklyCount: number;
   recent: { certificationId: number; certDate: string; imageUrl: string | null }[];
 };
+/** GET /challenges/{id}/members/records 항목. 지난 인증 의무일이 없으면 certificationRate는 null이다. */
+export type MemberRecordSummary = {
+  userId: number;
+  nickname: string;
+  profileImageUrl: string | null;
+  role: string;
+  certificationRate: number | null;
+  approvedCount: number;
+  totalCount: number;
+  currentStreak: number;
+  lastCertifiedDate: string | null;
+};
 export type WoodBalance = { balance: number };
 export type WoodLedger = {
   balance: number;

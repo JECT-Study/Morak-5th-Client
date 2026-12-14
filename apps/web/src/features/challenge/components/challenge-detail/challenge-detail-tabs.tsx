@@ -6,10 +6,11 @@ import { useRef, useState } from "react";
 import CertificationFeed from "@/features/certification/components/certification-feed";
 import { useChatIdentity } from "@/features/chat/use-chat-list";
 import { MemberRecordSheet } from "@/features/records/components/member-record-sheet";
+import { useMemberRecords } from "@/features/records/use-records";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 
 import IntroTab, { type ChallengeIntroData } from "./intro-tab";
-import MembersTab, { type ChallengeMember } from "./members-tab";
+import MembersTab, { type ChallengeMember, type MemberCompletion } from "./members-tab";
 
 const TABS = [
   { value: "intro", label: "소개" },
@@ -102,11 +103,28 @@ function ParticipantMembers({
   const trigger = useRef<HTMLButtonElement | null>(null);
   const viewer =
     identity.isFetchedAfterMount && !identity.isError ? identity.data?.userId : undefined;
+  // 팀원 인증 현황은 방장 화면에만 있다(Figma "방장 상세_팀원 인증 현황")
+  const isHost = members.some((member) => member.id === viewer && member.role === "owner");
+  const records = useMemberRecords(viewer ?? 0, challengeId, isHost);
+  const completions = records.data
+    ? Object.fromEntries(
+        records.data.map((record): [number, MemberCompletion] => [
+          record.userId,
+          {
+            rate: record.certificationRate,
+            approvedCount: record.approvedCount,
+            totalCount: record.totalCount,
+            currentStreak: record.currentStreak,
+          },
+        ]),
+      )
+    : undefined;
   return (
     <>
       <MembersTab
-        members={members}
+        members={members.map((member) => ({ ...member, isMe: member.id === viewer }))}
         memberCount={members.length}
+        completions={completions}
         onOpenMember={
           viewer === undefined
             ? undefined

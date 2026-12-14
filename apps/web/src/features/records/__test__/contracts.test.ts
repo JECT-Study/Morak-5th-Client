@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   fetchMemberRecord,
+  fetchMemberRecords,
   fetchMyMedals,
   fetchMyRecords,
   fetchUserMedals,
@@ -22,6 +23,7 @@ describe("기록 API 계약", () => {
     await fetchMyMedals(5);
     await fetchUserMedals(5, 9);
     await fetchMemberRecord(5, 12, 9);
+    await fetchMemberRecords(5, 12);
     await fetchWoodBalance(5);
     await fetchWoodLedger(5, 42);
     expect(fetchMock.mock.calls.map((call) => call[0])).toEqual([
@@ -29,6 +31,7 @@ describe("기록 API 계약", () => {
       "/api/users/me/medals",
       "/api/users/9/medals",
       "/api/challenges/12/members/9/record",
+      "/api/challenges/12/members/records",
       "/api/woods/me/balance",
       "/api/woods/me/transactions?limit=20&before=42",
     ]);
