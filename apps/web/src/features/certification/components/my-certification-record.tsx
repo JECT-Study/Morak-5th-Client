@@ -45,12 +45,12 @@ export default function MyCertificationRecordScreen() {
   const { id } = useParams<{ id: string }>();
   return (
     <AccountGate>
-      {(userId) => <Record key={`${userId}:${id}`} userId={userId} challengeId={id} />}
+      {(userId) => <MyRecordBody key={`${userId}:${id}`} userId={userId} challengeId={id} />}
     </AccountGate>
   );
 }
 
-function Record({ userId, challengeId }: { userId: number; challengeId: string }) {
+function MyRecordBody({ userId, challengeId }: { userId: number; challengeId: string }) {
   const record = useMyCertificationRecord(userId, challengeId);
   const challenge = useAccountChallenge(userId, challengeId);
   if (record.isPending || challenge.isPending) return <Spinner label="인증 기록을 불러오는 중" />;
@@ -172,9 +172,7 @@ function Record({ userId, challengeId }: { userId: number; challengeId: string }
                   {statusOf(day).label}
                 </span>
                 {day.status === "PENDING" && (
-                  <span className="text-body-xs text-fg-tertiary">
-                    {dayNumber(day.certDate) + 1 === dayNumber(today) ? "오늘 판정" : "판정 대기"}
-                  </span>
+                  <span className="text-body-xs text-fg-tertiary">내일 판정</span>
                 )}
                 <ArrowRight aria-hidden className="text-icon-sub size-4" />
               </li>
@@ -236,7 +234,7 @@ function InfoTip({
       <Popover.Trigger asChild>
         <button
           type="button"
-          className={`${small ? "text-body-xs" : "text-label-md font-label-normal"} text-fg-secondary flex items-center gap-1`}
+          className={`${small ? "text-body-xs" : "text-label-md font-label-normal"} text-fg-secondary flex min-h-6 items-center gap-1`}
           aria-label={small ? label : `${label} 설명`}
         >
           <span>{label}</span>
