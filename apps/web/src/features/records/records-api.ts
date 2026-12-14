@@ -4,6 +4,7 @@ import type {
   MedalCatalog,
   MedalItem,
   MemberRecord,
+  MemberRecordSummary,
   MyMedals,
   MyRecords,
   WoodBalance,
@@ -29,6 +30,12 @@ export const fetchMemberRecord = (
 ) =>
   accountRequest<MemberRecord>(
     `/api/challenges/${challengeId}/members/${targetId}/record`,
+    viewerId,
+    signal,
+  );
+export const fetchMemberRecords = (viewerId: number, challengeId: number, signal?: AbortSignal) =>
+  accountRequest<MemberRecordSummary[]>(
+    `/api/challenges/${challengeId}/members/records`,
     viewerId,
     signal,
   );
