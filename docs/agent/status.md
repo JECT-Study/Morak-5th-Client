@@ -54,6 +54,8 @@ main `e37b096` 기준. 화면 스펙은 [frontend-wiki.md](frontend-wiki.md), �
 
 ## 아직 안 한 것
 
+- 메달 상세 링크·장작 요약 카드와 채팅·상세의 팀원 기록 시트 진입은 시안 확정 전까지 숨긴다. `/my/medals`와 `/my/woods` 직접 접근도 404로 처리하며, 마이페이지 메달 표시는 유지한다. API·타입·훅과 재사용 컴포넌트는 후속 연결을 위해 보존한다.
+
 - **NEW_UI 시안 반영** ([figma.md](figma.md)): 챌린지 다이어리 홈, 초대 코드 입력 바텀시트(6칸), 온보딩 시안 2, 채팅 인증 스토리 등.
 - **인증 스토리 보기**: 인증 사진을 눌렀을 때 스토리 형식. 스토리 답글 → 채팅 연결, 좋아요와 채팅 연결 여부는 기획 확인 필요.
 - **딥링크 마무리**: AppsFlyer OneLink 코드는 들어갔다(`apps/app/deeplink.ts`). 대시보드에서 OneLink 템플릿을 만들고 환경변수(`APPSFLYER_ONELINK_*`, `EXPO_PUBLIC_APPSFLYER_*`, 웹 `NEXT_PUBLIC_ONELINK_URL`)를 넣은 뒤 개발 빌드로 직접·지연 딥링크를 실기기에서 확인해야 한다. 자세한 건 아래 참고.
