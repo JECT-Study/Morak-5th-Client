@@ -17,7 +17,6 @@ import { useChallenge } from "@/features/challenge/use-challenge";
 import { ApiError } from "@/shared/api/client";
 import { todayKst } from "@/shared/lib/date";
 import { Button } from "@/shared/ui/button";
-import { MemberRecordSheet } from "@/features/records/components/member-record-sheet";
 
 import { Spinner } from "@/shared/ui/spinner";
 
@@ -175,8 +174,6 @@ function ChatRoom({
     history.epoch,
   );
   const storyTrigger = useRef<HTMLButtonElement | null>(null);
-  const memberTrigger = useRef<HTMLButtonElement | null>(null);
-  const [selectedMember, setSelectedMember] = useState<number | null>(null);
   const openReply = (reply: ChatReply, button: HTMLButtonElement) => {
     if (!reply.certDate) return;
     storyTrigger.current = button;
@@ -274,17 +271,6 @@ function ChatRoom({
                     message={message}
                     continued={isContinued(message, prev)}
                     onOpenReply={openReply}
-                    onOpenMember={
-                      challenge.data &&
-                      ["ACTIVE", "COMPLETED", "EARLY_ENDED"].includes(
-                        challenge.data.myParticipationStatus ?? "",
-                      )
-                        ? (targetId, button) => {
-                            memberTrigger.current = button;
-                            setSelectedMember(targetId);
-                          }
-                        : undefined
-                    }
                   />
                 )}
               </Fragment>
@@ -316,15 +302,6 @@ function ChatRoom({
         <ChatReadOnlyNotice reason={readOnly} />
       ) : (
         <ChatInput onSend={send} disabled={!canSend} />
-      )}
-      {selectedMember !== null && (
-        <MemberRecordSheet
-          viewerId={userId}
-          challengeId={challengeId}
-          targetId={selectedMember}
-          onClose={() => setSelectedMember(null)}
-          restoreFocus={() => memberTrigger.current?.focus()}
-        />
       )}
       {history.story?.certDate && (
         <ChatReplyStory

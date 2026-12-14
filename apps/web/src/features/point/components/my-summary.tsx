@@ -4,7 +4,7 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 
 import { useChatIdentity } from "@/features/chat/use-chat-list";
-import { useMyRecords, useUserMedals, useWoodBalance } from "@/features/records/use-records";
+import { useMyRecords, useUserMedals } from "@/features/records/use-records";
 import {
   MedalSection,
   ProfileHeader,
@@ -111,18 +111,12 @@ function AuthenticatedSummary({ userId }: { userId: number }) {
         <Skeleton className="rounded-16 h-24" />
       )}
       {medals.data ? (
-        <>
-          <MedalSection medals={medals.data.medals} />
-          <Link href="/my/medals" className="text-label-md text-fg-secondary underline">
-            메달 상세 보기
-          </Link>
-        </>
+        <MedalSection medals={medals.data.medals} />
       ) : medals.isError ? (
         <RetrySection label="메달" retry={() => void medals.refetch()} />
       ) : (
         <Skeleton className="rounded-16 h-24" />
       )}
-      <WoodSummary userId={userId} />
       <PointSummary />
       <Link
         href="/my/challenges"
@@ -143,30 +137,6 @@ function RetrySection({ label, retry }: { label: string; retry: () => void }) {
         다시 시도
       </button>
     </p>
-  );
-}
-
-function WoodSummary({ userId }: { userId: number }) {
-  const wood = useWoodBalance(userId);
-  return (
-    <Link
-      href="/my/woods"
-      className="bg-surface-primary border-line-subtle rounded-12 flex items-center justify-between border p-4"
-    >
-      <span>
-        <span className="text-label-md text-fg-tertiary block">보유 장작</span>
-        <span className="text-title-2 text-fg-primary">
-          {wood.isPending
-            ? "불러오는 중"
-            : wood.isError
-              ? "-"
-              : `${wood.data.balance.toLocaleString("ko-KR")}개`}
-        </span>
-      </span>
-      <span className="text-label-md text-fg-secondary">
-        장작 내역 <ChevronRight aria-hidden className="inline size-4" />
-      </span>
-    </Link>
   );
 }
 

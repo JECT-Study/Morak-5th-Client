@@ -1,11 +1,9 @@
 "use client";
 
 import { Lock } from "lucide-react";
-import { useRef, useState } from "react";
 
 import CertificationFeed from "@/features/certification/components/certification-feed";
 import { useChatIdentity } from "@/features/chat/use-chat-list";
-import { MemberRecordSheet } from "@/features/records/components/member-record-sheet";
 import { useMemberRecords } from "@/features/records/use-records";
 import { ApiError } from "@/shared/api/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
@@ -105,8 +103,6 @@ function ParticipantMembers({
   challengeId: number;
 }) {
   const identity = useChatIdentity();
-  const [selected, setSelected] = useState<number | null>(null);
-  const trigger = useRef<HTMLButtonElement | null>(null);
   const viewer =
     identity.isFetchedAfterMount && !identity.isError ? identity.data?.userId : undefined;
   const isManager = canViewCompletions(members, viewer);
@@ -146,25 +142,7 @@ function ParticipantMembers({
         members={members.map((member) => ({ ...member, isMe: member.id === viewer }))}
         memberCount={members.length}
         completion={completion}
-        onOpenMember={
-          viewer === undefined
-            ? undefined
-            : (id, button) => {
-                trigger.current = button;
-                setSelected(id);
-              }
-        }
       />
-      {viewer !== undefined && selected !== null && (
-        <MemberRecordSheet
-          key={`${viewer}:${selected}`}
-          viewerId={viewer}
-          challengeId={challengeId}
-          targetId={selected}
-          onClose={() => setSelected(null)}
-          restoreFocus={() => trigger.current?.focus()}
-        />
-      )}
     </>
   );
 }
