@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 import { cn } from "@/shared/lib/utils";
 
 type LogoProps = {
@@ -5,17 +7,18 @@ type LogoProps = {
 };
 
 /**
- * 모락 로고. 디자이너 로고가 나오기 전까지 시안(로그인 2838:17944)의 "Logo" 자리 표시 글자를 그대로 쓴다.
- * 로고가 나오면 이 컴포넌트 안만 SVG로 바꾼다.
+ * 모락 로고. Figma 최종 로고 섹션(`5451:27116`)이 비어 있어 홈 헤더 시안(`4838:38100`)의
+ * MORAK 워드마크(94×22)를 임시로 쓴다. 최종 로고가 정해지면 `public/images/morak-wordmark.svg`만 바꾼다.
  */
 export function Logo({ className }: LogoProps) {
   return (
-    <span
-      role="img"
-      aria-label="모락"
-      className={cn("text-title-4 font-title text-fg-brand", className)}
-    >
-      Logo
-    </span>
+    <Image
+      src="/images/morak-wordmark.svg"
+      alt="모락"
+      width={94}
+      height={22}
+      priority
+      className={cn("h-[22px] w-[94px]", className)}
+    />
   );
 }
