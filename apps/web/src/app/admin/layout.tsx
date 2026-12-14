@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
+import AdminNav from "@/features/admin-review/components/admin-nav";
 import { Badge } from "@/shared/ui/badge";
 
 export const metadata: Metadata = {
@@ -22,6 +23,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           <Badge variant="neutral" size="sm" className="ml-1">
             운영진 전용
           </Badge>
+          <AdminNav />
         </div>
       </div>
       <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-6 px-6 py-8">{children}</div>
