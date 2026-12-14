@@ -58,6 +58,19 @@ export function toWebPath(deepLink: unknown): string | null {
   return null;
 }
 
+/**
+ * 커스텀 스킴 링크(morak://invite/{코드}, morak://challenges/{id})를 웹 경로로 바꾼다. 모르는 링크는 null.
+ * 웹의 카카오톡 인앱 앱 열기(open-in-app.ts)가 이 링크로 앱을 연다.
+ */
+export function fromSchemeUrl(url: string): string | null {
+  const match = /^morak:\/\/(invite|challenges)\/([^/?#]+)\/?(?:[?#].*)?$/.exec(url);
+  if (!match) return null;
+  return toWebPath({
+    deep_link_value: match[1] === "invite" ? "invite" : "challenge",
+    deep_link_sub1: match[2],
+  });
+}
+
 /** 이 빌드에 AppsFlyer 개발 키가 있는지. 없으면 웹에 "deeplink" 기능을 알리지 않는다. */
 export const hasAppsFlyerKey = () => DEV_KEY !== undefined;
 
