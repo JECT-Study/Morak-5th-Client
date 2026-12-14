@@ -1,11 +1,11 @@
 import AppHeader from "@/shared/layout/app-header";
-import ScreenPlaceholder from "@/shared/layout/screen-placeholder";
+import MyCertificationRecordScreen from "@/features/certification/components/my-certification-record";
 
 export default function ChallengeRecordsPage() {
   return (
     <>
-      <AppHeader nested title="챌린지 기록" />
-      <ScreenPlaceholder name="챌린지 전체 기록" />
+      <AppHeader nested title="내 인증 기록" />
+      <MyCertificationRecordScreen />
     </>
   );
 }
