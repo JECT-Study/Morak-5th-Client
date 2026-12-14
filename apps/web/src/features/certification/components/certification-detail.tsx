@@ -1,11 +1,13 @@
 "use client";
 
 import { AccountGate } from "@/features/records/components/account-gate";
+import { ApiError } from "@/shared/api/client";
 import AppHeader from "@/shared/layout/app-header";
 import { Spinner } from "@/shared/ui/spinner";
 import { Button } from "@/shared/ui/button";
 import { useCertificationDetail } from "../use-certification-detail";
 import { useMyCertificationRecord } from "../use-my-certification-record";
+import { isTemporaryCertificationError } from "../retry-certification-query";
 import type { CertificationDetail } from "../types";
 
 type Props = { challengeId: string; certificationId?: string; date?: string };
@@ -56,7 +58,7 @@ function DetailBody({
 }) {
   const query = useCertificationDetail(userId, challengeId, certificationId);
   if (query.isPending) return <Spinner label="인증 기록을 불러오는 중" />;
-  if (query.isError) return <ErrorState retry={() => void query.refetch()} />;
+  if (query.isError) return <ErrorState error={query.error} retry={() => void query.refetch()} />;
   return <DetailView date={query.data.certDate} detail={query.data} />;
 }
 function UnsubmittedBody({
@@ -70,25 +72,36 @@ function UnsubmittedBody({
 }) {
   const query = useMyCertificationRecord(userId, challengeId);
   if (query.isPending) return <Spinner label="인증 기록을 불러오는 중" />;
-  if (query.isError) return <ErrorState retry={() => void query.refetch()} />;
+  if (query.isError) return <ErrorState error={query.error} retry={() => void query.refetch()} />;
   const day = query.data.days.find(
     (item) =>
       item.certDate === date &&
       item.certificationId === null &&
       (item.status === "FAILED" || item.status === "NOT_SUBMITTED"),
   );
-  if (!day) return <ErrorState retry={() => void query.refetch()} />;
+  if (!day) return <ErrorState />;
   return <DetailView date={day.certDate} />;
 }
-function ErrorState({ retry }: { retry: () => void }) {
+function ErrorState({ error, retry }: { error?: unknown; retry?: () => void }) {
+  const accountChanged = error instanceof ApiError && error.code === "ACCOUNT_CHANGED";
+  const denied = error instanceof ApiError && error.status === 403 && !accountChanged;
+  const temporary = error != null && isTemporaryCertificationError(error);
   return (
     <>
       <AppHeader nested centered title="인증 상세" />
       <main className="flex flex-1 flex-col items-center gap-4 p-8">
-        <p role="alert">인증 기록을 불러오지 못했어요.</p>
-        <Button variant="outline" onClick={retry}>
-          다시 시도
-        </Button>
+        <p role="alert">
+          {accountChanged
+            ? "계정이 변경됐어요. 화면을 다시 열어 주세요."
+            : denied
+              ? "참여한 챌린지의 인증 기록만 볼 수 있어요."
+              : "인증 기록을 불러오지 못했어요."}
+        </p>
+        {temporary && (
+          <Button variant="outline" onClick={retry}>
+            다시 시도
+          </Button>
+        )}
       </main>
     </>
   );
@@ -136,7 +149,7 @@ function DetailView({ date, detail }: { date: string; detail?: CertificationDeta
         {detail?.imageUrl && (
           <img
             src={detail.imageUrl}
-            alt=""
+            alt={`${shortDate(date)} 인증 사진`}
             className="rounded-12 aspect-[343/460] w-full object-cover"
           />
         )}

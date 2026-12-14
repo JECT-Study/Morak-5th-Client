@@ -1,8 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ApiError } from "@/shared/api/client";
 
 import { fetchCertificationDetail } from "./certification-detail-api";
 import { CertificationDetailScreen } from "./components/certification-detail";
+import { retryCertificationQuery } from "./retry-certification-query";
 import type { CertificationDetail } from "./types";
 
 const mocks = vi.hoisted(() => ({ detail: vi.fn(), record: vi.fn() }));
@@ -95,6 +97,39 @@ describe("인증 상세 계약", () => {
     expect(html).toContain("사진이 달라요");
     expect(html).toContain("text-center");
     expect(html).not.toContain("내일 판정 예정이에요.");
+  });
+
+  it("인증 사진에 날짜가 포함된 대체 텍스트를 제공한다", () => {
+    expect(renderDetail({ ...detail, imageUrl: "/photo.jpg" })).toContain('alt="10/26 인증 사진"');
+  });
+
+  it.each([
+    [403, "FORBIDDEN", "참여한 챌린지의 인증 기록만 볼 수 있어요.", false],
+    [404, "CERTIFICATION_NOT_FOUND", "인증 기록을 불러오지 못했어요.", false],
+    [403, "ACCOUNT_CHANGED", "계정이 변경됐어요. 화면을 다시 열어 주세요.", false],
+    [500, "SERVER_ERROR", "인증 기록을 불러오지 못했어요.", true],
+  ])("상태 %i 및 %s 오류를 구분한다", (status, code, message, retry) => {
+    mocks.detail.mockReturnValue({
+      isPending: false,
+      isError: true,
+      error: new ApiError(status, code, message),
+      refetch: vi.fn(),
+    });
+    const html = renderToStaticMarkup(
+      <CertificationDetailScreen challengeId="12" certificationId="42" />,
+    );
+    expect(html).toContain(message);
+    expect(html.includes("다시 시도")).toBe(retry);
+    expect(retryCertificationQuery(0, new ApiError(status, code, message))).toBe(retry);
+  });
+
+  it("기록에 없는 날짜는 재시도를 제공하지 않는다", () => {
+    mocks.record.mockReturnValue({ isPending: false, isError: false, data: { days: [] } });
+    const html = renderToStaticMarkup(
+      <CertificationDetailScreen challengeId="12" date="2026-10-25" />,
+    );
+    expect(html).toContain("인증 기록을 불러오지 못했어요.");
+    expect(html).not.toContain("다시 시도");
   });
 
   it("미제출 날짜는 ID 없이 기록에서 확인하고 상세 조회를 호출하지 않는다", () => {
