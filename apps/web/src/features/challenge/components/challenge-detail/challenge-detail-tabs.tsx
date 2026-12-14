@@ -7,10 +7,16 @@ import CertificationFeed from "@/features/certification/components/certification
 import { useChatIdentity } from "@/features/chat/use-chat-list";
 import { MemberRecordSheet } from "@/features/records/components/member-record-sheet";
 import { useMemberRecords } from "@/features/records/use-records";
+import { ApiError } from "@/shared/api/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 
 import IntroTab, { type ChallengeIntroData } from "./intro-tab";
-import MembersTab, { type ChallengeMember, type MemberCompletion } from "./members-tab";
+import MembersTab, {
+  canViewCompletions,
+  type ChallengeMember,
+  type CompletionView,
+  type MemberCompletion,
+} from "./members-tab";
 
 const TABS = [
   { value: "intro", label: "소개" },
@@ -103,28 +109,43 @@ function ParticipantMembers({
   const trigger = useRef<HTMLButtonElement | null>(null);
   const viewer =
     identity.isFetchedAfterMount && !identity.isError ? identity.data?.userId : undefined;
-  // 팀원 인증 현황은 방장 화면에만 있다(Figma "방장 상세_팀원 인증 현황")
-  const isHost = members.some((member) => member.id === viewer && member.role === "owner");
-  const records = useMemberRecords(viewer ?? 0, challengeId, isHost);
-  const completions = records.data
-    ? Object.fromEntries(
-        records.data.map((record): [number, MemberCompletion] => [
-          record.userId,
-          {
-            rate: record.certificationRate,
-            approvedCount: record.approvedCount,
-            totalCount: record.totalCount,
-            currentStreak: record.currentStreak,
-          },
-        ]),
-      )
-    : undefined;
+  const isManager = canViewCompletions(members, viewer);
+  const records = useMemberRecords(viewer ?? 0, challengeId, isManager);
+  const accountChanged =
+    records.error instanceof ApiError && records.error.code === "ACCOUNT_CHANGED";
+  const completion: CompletionView | undefined = !isManager
+    ? undefined
+    : records.isPending
+      ? { status: "loading" }
+      : records.isError
+        ? {
+            status: "error",
+            message: accountChanged
+              ? "계정이 변경됐어요. 화면을 새로고침해 주세요."
+              : "인증 현황을 불러오지 못했어요.",
+            actionLabel: accountChanged ? "화면 새로고침" : "다시 시도",
+            onRetry: () => (accountChanged ? window.location.reload() : void records.refetch()),
+          }
+        : {
+            status: "ready",
+            byUserId: Object.fromEntries(
+              records.data.map((record): [number, MemberCompletion] => [
+                record.userId,
+                {
+                  rate: record.certificationRate,
+                  approvedCount: record.approvedCount,
+                  totalCount: record.totalCount,
+                  currentStreak: record.currentStreak,
+                },
+              ]),
+            ),
+          };
   return (
     <>
       <MembersTab
         members={members.map((member) => ({ ...member, isMe: member.id === viewer }))}
         memberCount={members.length}
-        completions={completions}
+        completion={completion}
         onOpenMember={
           viewer === undefined
             ? undefined

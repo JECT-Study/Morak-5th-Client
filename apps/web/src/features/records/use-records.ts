@@ -58,6 +58,9 @@ export const useMemberRecords = (viewerId: number, challengeId: number, enabled 
     queryKey: recordKeys.members(viewerId, challengeId),
     queryFn: ({ signal }) => fetchMemberRecords(viewerId, challengeId, signal),
     enabled,
+    // 판정 결과로 수치가 바뀌므로 탭에 들어올 때마다 새로 받는다
+    staleTime: 0,
+    refetchOnMount: "always",
   });
 export const useWoodBalance = (userId: number) =>
   useQuery({
