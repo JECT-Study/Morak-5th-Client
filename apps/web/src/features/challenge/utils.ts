@@ -31,10 +31,6 @@ export const formatPeriodWithDuration = (startDate: string, endDate: string) => 
   return `${formatMonthDay(startDate)} ~ ${formatMonthDay(endDate)} (${duration})`;
 };
 
-/** 남은 일수. 마지막 날이면 0("D-Day") */
-export const getRemainingDays = (currentDay: number, totalDays: number) =>
-  Math.max(totalDays - currentDay, 0);
-
 /** 9 → "D-9", 0 → "D-Day" */
 export const formatDDay = (remainingDays: number) =>
   remainingDays === 0 ? "D-Day" : `D-${remainingDays}`;
@@ -48,9 +44,3 @@ export const formatStartDDay = (startDate: string, now: Date) => {
 
 /** 5000 → "5,000원" */
 export const formatWon = (amount: number) => `${amount.toLocaleString("ko-KR")}원`;
-
-/**
- * "2026-10-05T06:02:00+09:00" → "06:02"
- * 서버가 KST 오프셋을 붙여 준다고 보고 문자열에서 그대로 꺼낸다(서버 렌더링 시간대와 무관하게 같게 나온다).
- */
-export const formatCertifiedTime = (certifiedAt: string) => certifiedAt.slice(11, 16);

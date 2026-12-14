@@ -47,6 +47,26 @@ export const toMyChallengeCard = (item: MyParticipationItem): MyChallengeCardDat
   };
 };
 
+/** 승인 대기 신청 한 행을 카드 데이터로(Figma 승인대기 `5511:38283`). 아직 팀원이 아니라 인증 현황이 없다. */
+export const toPendingChallengeCard = (item: MyParticipationItem): MyChallengeCardData => ({
+  id: item.challengeId,
+  phase: "PENDING_APPROVAL",
+  category: CATEGORY_META[item.category]?.label ?? item.category,
+  isPrivate: item.visibility === "PRIVATE",
+  title: item.title,
+  description: item.description ?? "",
+  currentDay: null,
+  totalDays: countDays(item.startDate, item.endDate),
+  startDate: item.startDate,
+  endDate: item.endDate,
+  memberCount: item.currentCount,
+  successRate: null,
+  depositAmount: item.pointAmount,
+  todayCertifications: null,
+  myTodayStatus: null,
+  pendingJudgeCount: 0,
+});
+
 /** 홈 내 챌린지 카드 목록. 방장 판단(useMyRole)과 같은 키를 나눠 쓴다. */
 export const useMyChallenges = () =>
   useQuery({
