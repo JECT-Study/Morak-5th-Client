@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatNotificationTime,
   groupNotificationsByDate,
+  needsMoreUnread,
   notificationIcon,
 } from "../notification-link";
 import type { AppNotification } from "../types";
@@ -53,5 +54,24 @@ describe("알림 종류 아이콘", () => {
     expect(notificationIcon("EARLY_ENDED")).toBe("/icons/notification/challenge-ended.svg");
     expect(notificationIcon("EXPELLED")).toBe("/icons/notification/exit-policy.svg");
     expect(notificationIcon("SOMETHING_NEW")).toBe("/icons/notification/deadline.svg");
+  });
+});
+
+describe("확인 필요 탭 이어 불러오기", () => {
+  it("첫 페이지가 모두 읽음이어도 안 읽은 알림이 남았으면 다음 페이지를 불러온다", () => {
+    expect(needsMoreUnread({ loadedUnread: 0, unreadCount: 3, hasNextPage: true })).toBe(true);
+    expect(needsMoreUnread({ loadedUnread: 2, unreadCount: 3, hasNextPage: true })).toBe(true);
+  });
+
+  it("안 읽은 수만큼 모였거나 다음 페이지가 없으면 멈춘다", () => {
+    expect(needsMoreUnread({ loadedUnread: 3, unreadCount: 3, hasNextPage: true })).toBe(false);
+    expect(needsMoreUnread({ loadedUnread: 0, unreadCount: 3, hasNextPage: false })).toBe(false);
+    expect(needsMoreUnread({ loadedUnread: 0, unreadCount: 0, hasNextPage: true })).toBe(false);
+  });
+
+  it("안 읽은 수를 아직 모르면 다음 페이지가 있는 동안 불러온다", () => {
+    expect(needsMoreUnread({ loadedUnread: 0, unreadCount: undefined, hasNextPage: true })).toBe(
+      true,
+    );
   });
 });

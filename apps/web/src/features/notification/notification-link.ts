@@ -84,3 +84,18 @@ export const notificationIcon = (type: NotificationType) => {
       return ICONS.deadline;
   }
 };
+
+/**
+ * "확인 필요" 탭(안 읽은 알림)을 다음 페이지에서 더 모아야 하는지.
+ * 서버 목록에 읽음 필터가 없어 불러온 페이지에서 거르므로, 안 읽은 수(unread-count)만큼 모일 때까지 이어 불러온다.
+ * 안 읽은 수를 아직 모르면 다음 페이지가 있는 동안 더 불러온다.
+ */
+export const needsMoreUnread = ({
+  loadedUnread,
+  unreadCount,
+  hasNextPage,
+}: {
+  loadedUnread: number;
+  unreadCount: number | undefined;
+  hasNextPage: boolean;
+}) => hasNextPage && (unreadCount === undefined || loadedUnread < unreadCount);
