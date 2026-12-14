@@ -8,7 +8,8 @@ import { canGoBackInApp } from "@/shared/navigation/history";
 import { IconButton } from "@/shared/ui/icon-button";
 
 type AppHeaderProps = {
-  title: string;
+  /** 제목. 홈처럼 로고를 제목 자리에 둘 때는 요소를 넘긴다. */
+  title: ReactNode;
   /** 제목 옆에 말줄임 없이 표시할 내용. */
   titleSuffix?: ReactNode;
   /**
