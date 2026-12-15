@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 
 import type { MyUserInfo } from "@/features/auth/types";
+import { clearTermsDraft } from "@/features/auth/terms-draft";
 import { ApiError } from "@/shared/api/client";
 import { unregisterPushToken } from "@/shared/native/register-push-token";
 
@@ -26,7 +27,10 @@ export function useLogout() {
       await unregisterPushToken();
       await logout();
     },
-    onSuccess: leave,
+    onSuccess: () => {
+      clearTermsDraft();
+      leave();
+    },
   });
   return {
     logout: () => mutation.mutate(),
