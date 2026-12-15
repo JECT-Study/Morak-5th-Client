@@ -80,7 +80,7 @@ export function IncomingMessage({
       ) : onOpenMember && message.sender ? (
         <button
           type="button"
-          aria-label={`${name} 님의 기록 보기`}
+          aria-label={`${name} 님의 프로필 보기`}
           onClick={(event) => onOpenMember(message.sender!.userId, event.currentTarget)}
           className="focus-visible:ring-line-focus rounded-12 shrink-0 focus-visible:ring-2 focus-visible:outline-none"
         >

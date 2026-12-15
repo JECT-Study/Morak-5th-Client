@@ -116,7 +116,7 @@ function ProfileContent({
     <main>
       <section className="flex flex-col gap-6 p-4" aria-label="프로필 정보">
         <div className="flex items-center gap-4">
-          <Avatar imageUrl={data.profileImageUrl} className="rounded-16 size-14" />
+          <Avatar imageUrl={data.profileImageUrl} className="!rounded-16 size-14" />
           <div>
             <p className="text-title-3 font-title text-fg-primary">{data.nickname}</p>
             <p className="text-body-xs text-fg-tertiary">
