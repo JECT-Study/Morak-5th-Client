@@ -122,7 +122,10 @@ export default function CertificationStory({
               {footer}
             </>
           ) : loading ? (
-            <p role="status" className="text-body-md text-fg-tertiary p-4">
+            <p
+              role="status"
+              className="text-body-md text-fg-tertiary flex flex-1 items-center justify-center p-4 text-center"
+            >
               인증을 불러오는 중이에요.
             </p>
           ) : failed ? (

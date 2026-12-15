@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { ApiError } from "@/shared/api/client";
 import { Button } from "@/shared/ui/button";
-import { Spinner } from "@/shared/ui/spinner";
+import { LoadingState } from "@/shared/ui/spinner";
 import { TextField } from "@/shared/ui/text-field";
 
 import { fetchChallengeByCode } from "../challenge-api";
@@ -119,8 +119,8 @@ export function InviteLink() {
 
   if (!lookup.isError) {
     return (
-      <main className="flex flex-1 items-center justify-center p-4">
-        <Spinner size={40} label="초대 정보를 확인하는 중" />
+      <main className="flex flex-1 flex-col p-4">
+        <LoadingState label="초대 정보를 확인하는 중" />
       </main>
     );
   }

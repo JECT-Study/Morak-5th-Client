@@ -42,3 +42,16 @@ export function Spinner({ size = 80, label = "불러오는 중", className }: Sp
     </span>
   );
 }
+
+/**
+ * 화면이나 영역 전체가 기다리는 동안 Spinner를 가운데에 둔다.
+ * 세로 flex 부모 안에서는 남은 높이를 채워 화면 가운데에, 아니면 위아래 여백을 두고 가로 가운데에 온다.
+ * 버튼·목록 끝처럼 작은 자리에는 Spinner를 바로 쓴다.
+ */
+export function LoadingState({ size = 56, label, className }: SpinnerProps) {
+  return (
+    <div className={cn("flex flex-1 items-center justify-center py-24", className)}>
+      <Spinner size={size} label={label} />
+    </div>
+  );
+}
