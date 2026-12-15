@@ -175,6 +175,7 @@ function ChatRoom({
     history.epoch,
   );
   const storyTrigger = useRef<HTMLButtonElement | null>(null);
+  // 스토리와 프로필은 동시에 열리지 않아 현재 같은 history 키를 공유한다.
   const profileHistory = useStoryHistory<number>();
   const profileTrigger = useRef<HTMLButtonElement | null>(null);
   const openReply = (reply: ChatReply, button: HTMLButtonElement) => {

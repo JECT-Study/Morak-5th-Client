@@ -1,12 +1,11 @@
-﻿import type { MedalItem } from "@/features/records/types";
+import type { MedalItem } from "@/features/records/types";
 
-/** 타인 응답은 종류별 최고 레벨만 포함하므로 낮은 레벨은 추정하지 않는다. */
-export function medalStatus(
-  medal: { code: string; level: number },
-  category: string,
-  earned: MedalItem[],
-) {
-  if (earned.some((item) => item.code === medal.code)) return "earned";
+/** 서버는 기준을 충족한 모든 단계를 지급하고 종류별 최고 단계만 반환한다. */
+export function medalStatus(medal: { level: number }, category: string, earned: MedalItem[]) {
   const highest = earned.find((item) => item.category === category);
-  return highest && medal.level < highest.level ? "unknown" : "locked";
+  return highest && medal.level <= highest.level ? "earned" : "locked";
+}
+
+export function earnedMedalCount(earned: MedalItem[]) {
+  return earned.reduce((sum, medal) => sum + medal.level, 0);
 }
