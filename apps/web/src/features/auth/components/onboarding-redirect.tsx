@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { useMyInfo } from "../use-my-info";
 
 /** 온보딩 전에도 머무를 수 있는 경로. 로그인·약관·온보딩 화면 자체와 개발용 화면이다. */
-const ALLOWED_PREFIXES = ["/login", "/onboarding", "/dev"];
+const ALLOWED_PREFIXES = ["/login", "/onboarding", "/dev", "/terms"];
 
 /**
  * 로그인했지만 온보딩을 마치지 않은 계정을 온보딩으로 보낸다(위키 9절).
