@@ -33,8 +33,11 @@ const LINK_CODE = [
 ];
 /** "초대 코드: AB12CD", "코드 AB12CD"처럼 "코드" 바로 뒤의 6자리 */
 const LABELED_CODE = new RegExp(String.raw`코드\s*[:：]?\s*` + CODE);
-/** 앞뒤가 영문·숫자가 아닌 곳으로 끊긴 6자리 덩어리 */
-const CODE_TOKEN = new RegExp(`(?<![0-9A-Za-z])${CODE}`, "g");
+/**
+ * 앞뒤가 영문·숫자가 아닌 곳으로 끊긴 6자리 덩어리. 앞쪽 경계는 lookbehind 대신 한 글자를 같이 잡고 그룹 1만 쓴다.
+ * lookbehind는 iOS 16.4 미만 WebKit에서 정규식을 만들 때부터 SyntaxError라 이 모듈을 쓰는 화면이 깨진다(앱 최소 iOS 15.1).
+ */
+const CODE_TOKEN = new RegExp(`(?:^|[^0-9A-Za-z])${CODE}`, "g");
 
 /**
  * 붙여넣은 글(공유 문구·링크·코드)에서 코드를 찾는다. 앞에 나온 아무 6글자 영단어("Coding", 링크의 "invite")를

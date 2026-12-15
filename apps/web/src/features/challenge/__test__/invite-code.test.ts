@@ -39,6 +39,10 @@ describe("붙여넣은 글에서 초대 코드 찾기", () => {
 
   it("6자리 덩어리가 딱 하나면 그것을 쓴다", () => {
     expect(extractInviteCode("이 코드로 들어와 ab12cd 기다릴게")).toBe("AB12CD");
+    // 덩어리가 맨 앞에 있어도, 한 글자 간격으로 붙어 있어도 경계를 똑같이 센다
+    expect(extractInviteCode("ab12cd 기다릴게")).toBe("AB12CD");
+    // 두 덩어리를 모두 세면 하나로 정하지 못해 앞 6글자로 자른다(뒤 덩어리를 놓치면 EF34GH가 된다)
+    expect(extractInviteCode("zz EF34GH,AB12CD")).toBe("ZZEF34");
   });
 
   describe("우리 앱 공유 문구(공유 창 실패 시 클립보드에 '문구\n링크'로 들어간다)", () => {
