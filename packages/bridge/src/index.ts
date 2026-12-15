@@ -7,10 +7,10 @@
  */
 
 /** 메시지 구조가 바뀌면 올린다. 앱이 APP_INFO로 자신이 아는 버전을 알려준다. */
-export const BRIDGE_VERSION = 2;
+export const BRIDGE_VERSION = 3;
 
 /** 앱 껍데기가 지원할 수 있는 기능. 오래된 앱은 일부만 지원할 수 있다. */
-export type AppFeature = "haptic" | "share" | "push" | "deeplink" | "ad";
+export type AppFeature = "haptic" | "share" | "push" | "deeplink" | "ad" | "pushPermission";
 
 /**
  * 푸시 알림을 받을 수 있는 상태.
@@ -19,6 +19,23 @@ export type AppFeature = "haptic" | "share" | "push" | "deeplink" | "ad";
  * - unavailable: 받을 수 없는 환경(브라우저, 시뮬레이터, 푸시를 붙이지 않은 앱, 토큰 발급 실패).
  */
 export type PushStatus = "granted" | "denied" | "unavailable";
+
+/**
+ * 기기의 알림 권한 상태(토큰 발급과 무관).
+ * - granted: 허용
+ * - denied: 거부. 한 번이라도 거부했거나(Android 13+는 한 번 거부한 뒤에도 다시 물을 수 있지만 거부로 본다),
+ *   권한은 있어도 기기 설정에서 앱 알림을 끈 경우. 웹은 알림 꺼짐 안내와 설정 열기를 보인다.
+ * - undetermined: 아직 묻지 않았다.
+ */
+export type PushPermission = "granted" | "denied" | "undetermined";
+
+/**
+ * expo-notifications 권한 응답의 status를 브리지 값으로 바꾼다. canAskAgain은 보지 않는다.
+ * Android 13+에서 한 번 거부하면 status는 "denied", canAskAgain은 true라서 canAskAgain으로 나누면 거부를 놓친다.
+ * 모르는 값은 켜져 있다고 볼 수 없어 denied로 본다.
+ */
+export const toPushPermission = (status: string): PushPermission =>
+  status === "granted" || status === "undetermined" ? status : "denied";
 
 /**
  * 보상형 광고 시청 결과.
@@ -46,7 +63,11 @@ export type WebToApp =
    * - userId: 로그인한 사용자의 Spring 사용자 ID 문자열
    * - token: 광고 시청 시작 API(POST /ads/reward-sessions)가 준 시청 토큰
    */
-  | { type: "SHOW_REWARDED_AD"; id: string; userId: string; token: string };
+  | { type: "SHOW_REWARDED_AD"; id: string; userId: string; token: string }
+  /** 알림 권한 상태를 묻는다. PUSH_PERMISSION으로 답한다("pushPermission" 기능이 있는 앱만). */
+  | { type: "GET_PUSH_PERMISSION" }
+  /** 기기 설정의 이 앱 화면(알림 설정)을 연다("pushPermission" 기능이 있는 앱만). */
+  | { type: "OPEN_NOTIFICATION_SETTINGS" };
 
 export type AppToWeb =
   | { type: "APP_INFO"; bridgeVersion: number; appVersion: string; features: AppFeature[] }
@@ -57,7 +78,12 @@ export type AppToWeb =
   /** 앱을 보고 있을 때 푸시가 왔다. 웹은 알림·관련 화면 데이터를 다시 불러온다. */
   | { type: "PUSH_RECEIVED" }
   /** SHOW_REWARDED_AD 응답. rewarded여도 포인트는 서버 알림(SSV)이 올 때 지급되므로 몇 초 늦을 수 있다. */
-  | { type: "AD_RESULT"; id: string; status: AdStatus };
+  | { type: "AD_RESULT"; id: string; status: AdStatus }
+  /**
+   * 알림 권한 상태. GET_PUSH_PERMISSION에 답할 때, 그리고 앱이 다시 앞으로 올 때마다 보낸다
+   * (기기 설정에서 권한을 바꾸고 돌아온 경우를 반영한다).
+   */
+  | { type: "PUSH_PERMISSION"; status: PushPermission };
 
 const WEB_TO_APP_TYPES: ReadonlySet<string> = new Set<WebToApp["type"]>([
   "READY",
@@ -65,6 +91,8 @@ const WEB_TO_APP_TYPES: ReadonlySet<string> = new Set<WebToApp["type"]>([
   "SHARE",
   "REQUEST_PUSH_TOKEN",
   "SHOW_REWARDED_AD",
+  "GET_PUSH_PERMISSION",
+  "OPEN_NOTIFICATION_SETTINGS",
 ]);
 
 const APP_TO_WEB_TYPES: ReadonlySet<string> = new Set<AppToWeb["type"]>([
@@ -73,6 +101,7 @@ const APP_TO_WEB_TYPES: ReadonlySet<string> = new Set<AppToWeb["type"]>([
   "OPEN_URL",
   "PUSH_RECEIVED",
   "AD_RESULT",
+  "PUSH_PERMISSION",
 ]);
 
 const parse = (raw: string): { type?: unknown } | null => {
