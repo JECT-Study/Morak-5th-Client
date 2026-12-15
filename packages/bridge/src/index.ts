@@ -23,10 +23,19 @@ export type PushStatus = "granted" | "denied" | "unavailable";
 /**
  * 기기의 알림 권한 상태(토큰 발급과 무관).
  * - granted: 허용
- * - denied: 거부. 앱 안에서 다시 물을 수 없어 기기 설정에서 켜야 한다.
- * - undetermined: 아직 묻지 않았거나 다시 물을 수 있다(Android 13+는 한 번 거부해도 한 번 더 묻는다).
+ * - denied: 거부. 한 번이라도 거부했거나(Android 13+는 한 번 거부한 뒤에도 다시 물을 수 있지만 거부로 본다),
+ *   권한은 있어도 기기 설정에서 앱 알림을 끈 경우. 웹은 알림 꺼짐 안내와 설정 열기를 보인다.
+ * - undetermined: 아직 묻지 않았다.
  */
 export type PushPermission = "granted" | "denied" | "undetermined";
+
+/**
+ * expo-notifications 권한 응답의 status를 브리지 값으로 바꾼다. canAskAgain은 보지 않는다.
+ * Android 13+에서 한 번 거부하면 status는 "denied", canAskAgain은 true라서 canAskAgain으로 나누면 거부를 놓친다.
+ * 모르는 값은 켜져 있다고 볼 수 없어 denied로 본다.
+ */
+export const toPushPermission = (status: string): PushPermission =>
+  status === "granted" || status === "undetermined" ? status : "denied";
 
 /**
  * 보상형 광고 시청 결과.

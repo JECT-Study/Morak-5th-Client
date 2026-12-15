@@ -1,3 +1,4 @@
+import { toPushPermission } from "@morak/bridge";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -93,6 +94,15 @@ describe("usePushPermission", () => {
     render();
     render();
     expect(register).toHaveBeenCalledTimes(1);
+    expect(register).toHaveBeenCalledWith({ prompt: false });
+  });
+
+  it("Android 13+에서 한 번 거부한 사용자도 안내를 보고, 설정에서 켜면 토큰을 등록한다", () => {
+    // 앱은 status "denied"(canAskAgain true)를 toPushPermission으로 denied로 보낸다.
+    receive(toPushPermission("denied"));
+    expect(render().off).toBe(true);
+    receive(toPushPermission("granted"));
+    expect(render().off).toBe(false);
     expect(register).toHaveBeenCalledWith({ prompt: false });
   });
 

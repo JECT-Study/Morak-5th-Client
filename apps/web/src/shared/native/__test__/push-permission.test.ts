@@ -1,3 +1,4 @@
+import { toPushPermission } from "@morak/bridge";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 type PushPermissionModule = typeof import("../push-permission");
@@ -39,5 +40,22 @@ describe("push-permission", () => {
     expect(store.getPushPermission()).toBe("granted");
     expect(listener).toHaveBeenCalledTimes(2);
     unsubscribe();
+  });
+});
+
+/** 앱이 expo-notifications 권한 응답(status)을 브리지 값으로 바꾸는 규칙 */
+describe("toPushPermission", () => {
+  it("허용과 아직 묻지 않음은 그대로 둔다", () => {
+    expect(toPushPermission("granted")).toBe("granted");
+    expect(toPushPermission("undetermined")).toBe("undetermined");
+  });
+
+  it("Android 13+에서 팝업을 한 번 거부한 경우(status denied, canAskAgain true)도 거부로 본다", () => {
+    // canAskAgain은 보지 않는다. status만으로 denied가 되어 알림 꺼짐 안내와 설정 후 재등록이 동작한다.
+    expect(toPushPermission("denied")).toBe("denied");
+  });
+
+  it("모르는 값은 켜져 있다고 볼 수 없어 거부로 본다", () => {
+    expect(toPushPermission("provisional")).toBe("denied");
   });
 });

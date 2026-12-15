@@ -1,4 +1,4 @@
-import type { PushPermission, PushStatus } from "@morak/bridge";
+import { toPushPermission, type PushPermission, type PushStatus } from "@morak/bridge";
 import Constants from "expo-constants";
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
@@ -66,14 +66,14 @@ export async function getPushToken(prompt: boolean): Promise<PushTokenResult> {
 
 /**
  * 기기의 알림 권한 상태. 묻지 않는다.
- * granted가 아니라 status로 판정한다. Android 13+는 알림 권한(POST_NOTIFICATIONS)이 남아 있어도
- * 설정에서 앱 알림을 끄면 granted는 true, status만 "denied"가 된다. 이 경우는 설정에서만 켤 수 있어 denied로 본다.
+ * granted·canAskAgain이 아니라 status로 판정한다(toPushPermission).
+ * - Android 13+는 알림 권한(POST_NOTIFICATIONS)이 남아 있어도 설정에서 앱 알림을 끄면
+ *   granted는 true, status만 "denied"가 된다.
+ * - Android 13+에서 팝업을 한 번 거부하면 canAskAgain은 true지만 status는 "denied"다.
  */
 export async function getPushPermission(): Promise<PushPermission> {
   const permission = await Notifications.getPermissionsAsync();
-  if (permission.status === "granted") return "granted";
-  if (permission.granted || !permission.canAskAgain) return "denied";
-  return "undetermined";
+  return toPushPermission(permission.status);
 }
 
 /** 웹 안에서만 열리도록 "/"로 시작하는 경로만 받는다. "//evil.com"처럼 다른 도메인으로 읽히는 값은 막는다. */
