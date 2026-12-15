@@ -10,7 +10,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { NavigationBar } from "expo-navigation-bar";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useRef, useState, type ComponentType, type Ref } from "react";
-import { BackHandler, Linking, Platform, Pressable, Share, Text } from "react-native";
+import { AppState, BackHandler, Linking, Platform, Pressable, Share, Text } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import {
   WebView as RNWebView,
@@ -22,7 +22,7 @@ import * as Notifications from "expo-notifications";
 
 import { hasRewardedAdUnit, initializeAds, showRewardedAd } from "./ads";
 import { fromSchemeUrl, initDeepLinks } from "./deeplink";
-import { getNotificationPath, getPushToken } from "./push";
+import { getNotificationPath, getPushPermission, getPushToken } from "./push";
 
 // react-native-webview의 기본 제네릭(P = undefined) 때문에 최신 TS에서 props가 never로 계산된다.
 // 동작은 그대로 두고 타입만 바로잡는다.
@@ -59,7 +59,7 @@ export default function App() {
   const adsReady = useRef(false);
   const deepLinkReady = useRef(false);
   const sendAppInfo = useCallback(() => {
-    const features: AppFeature[] = ["share", "push"];
+    const features: AppFeature[] = ["share", "push", "pushPermission"];
     if (adsReady.current) features.push("ad");
     if (deepLinkReady.current) features.push("deeplink");
     sendToWeb({
@@ -68,6 +68,10 @@ export default function App() {
       appVersion: APP_VERSION,
       features,
     });
+  }, [sendToWeb]);
+
+  const sendPushPermission = useCallback(() => {
+    getPushPermission().then((status) => sendToWeb({ type: "PUSH_PERMISSION", status }));
   }, [sendToWeb]);
 
   const openPath = useCallback(
@@ -112,12 +116,19 @@ export default function App() {
             sendToWeb({ type: "AD_RESULT", id: message.id, status }),
           );
           break;
+        case "GET_PUSH_PERMISSION":
+          sendPushPermission();
+          break;
+        case "OPEN_NOTIFICATION_SETTINGS":
+          // 기기 설정의 이 앱 화면을 연다(알림 항목이 있다). 돌아오면 아래 AppState 구독이 권한을 다시 보낸다.
+          Linking.openSettings();
+          break;
         case "HAPTIC":
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
           break;
       }
     },
-    [sendToWeb, sendAppInfo],
+    [sendToWeb, sendAppInfo, sendPushPermission],
   );
 
   const onMessage = (event: WebViewMessageEvent) => {
@@ -176,6 +187,14 @@ export default function App() {
     });
     return () => subscription.remove();
   }, [openPath]);
+
+  // 기기 설정에서 알림 권한을 바꾸고 돌아올 수 있어서, 앱이 앞으로 올 때마다 권한 상태를 웹에 알린다.
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active" && webReady.current) sendPushPermission();
+    });
+    return () => subscription.remove();
+  }, [sendPushPermission]);
 
   // Android 하드웨어 뒤로가기는 웹 기록부터 되돌린다.
   useEffect(() => {

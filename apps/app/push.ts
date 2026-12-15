@@ -1,4 +1,4 @@
-import type { PushStatus } from "@morak/bridge";
+import type { PushPermission, PushStatus } from "@morak/bridge";
 import Constants from "expo-constants";
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
@@ -62,6 +62,13 @@ export async function getPushToken(prompt: boolean): Promise<PushTokenResult> {
     // 네트워크 문제 등으로 발급 실패. 다음 앱 실행 때 다시 시도된다.
     return UNAVAILABLE;
   }
+}
+
+/** 기기의 알림 권한 상태. 묻지 않는다. Android는 앱 알림을 끄면 granted가 false가 된다. */
+export async function getPushPermission(): Promise<PushPermission> {
+  const permission = await Notifications.getPermissionsAsync();
+  if (permission.granted) return "granted";
+  return permission.canAskAgain ? "undetermined" : "denied";
 }
 
 /** 웹 안에서만 열리도록 "/"로 시작하는 경로만 받는다. "//evil.com"처럼 다른 도메인으로 읽히는 값은 막는다. */
