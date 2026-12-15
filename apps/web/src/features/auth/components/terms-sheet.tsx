@@ -1,7 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { useLogout } from "@/features/settings/use-account";
 import { cn } from "@/shared/lib/utils";
@@ -14,24 +14,38 @@ import { useAgreeTerms } from "../use-agree-terms";
 
 type TermKey = keyof TermsAgreementsRequest;
 
-const TERMS: { key: TermKey; label: string; required: boolean; viewable: boolean }[] = [
-  { key: "age14OrOlder", label: "[필수] 만 14세 이상이에요", required: true, viewable: false },
-  { key: "serviceTermsAgreed", label: "[필수] 이용약관", required: true, viewable: true },
-  { key: "privacyAgreed", label: "[필수] 개인정보 수집 및 이용", required: true, viewable: true },
-  {
-    key: "photoCollectionAgreed",
-    label: "[필수] 인증 사진 수집 및 이용",
-    required: true,
-    viewable: true,
-  },
-  // 시안에는 [필수]지만 광고성 알림 동의는 선택이어야 하고 설정에서도 바꿀 수 있어 선택으로 둔다.
-  {
-    key: "marketingAgreed",
-    label: "[선택] 이벤트 및 혜택 알림 받기",
-    required: false,
-    viewable: false,
-  },
-];
+const TERMS: { key: TermKey; label: string; required: boolean; viewable: boolean; url?: string }[] =
+  [
+    { key: "age14OrOlder", label: "[필수] 만 14세 이상이에요", required: true, viewable: false },
+    {
+      key: "serviceTermsAgreed",
+      label: "[필수] 이용약관",
+      required: true,
+      viewable: true,
+      url: "/terms/service",
+    },
+    {
+      key: "privacyAgreed",
+      label: "[필수] 개인정보 수집 및 이용",
+      required: true,
+      viewable: true,
+      url: "/terms/privacy",
+    },
+    {
+      key: "photoCollectionAgreed",
+      label: "[필수] 인증 사진 수집 및 이용",
+      required: true,
+      viewable: true,
+      url: "/terms/photos",
+    },
+    // 시안의 "[선택] 이벤트 및 혜택 광고 알림 받기"는 서버 저장 항목이 없어 아직 넣지 않는다.
+    {
+      key: "marketingAgreed",
+      label: "[선택] 광고 목적 개인정보 수집 및 동의",
+      required: false,
+      viewable: false,
+    },
+  ];
 
 const NONE_AGREED: TermsAgreementsRequest = {
   age14OrOlder: false,
@@ -40,6 +54,8 @@ const NONE_AGREED: TermsAgreementsRequest = {
   photoCollectionAgreed: false,
   marketingAgreed: false,
 };
+
+const DRAFT_KEY = "morak:terms-view-draft";
 
 /**
  * 약관 동의 시트(Figma "Bottom sheet/Agree"). 가입 후 처음 한 번, 온보딩 전에 띄운다.
@@ -50,6 +66,31 @@ export default function TermsSheet() {
   const [agreed, setAgreed] = useState<TermsAgreementsRequest>(NONE_AGREED);
   const { agree, isPending, errorMessage } = useAgreeTerms();
   const { logout, isPending: isLeaving } = useLogout();
+
+  useEffect(() => {
+    const restore = () => {
+      try {
+        const saved = sessionStorage.getItem(DRAFT_KEY);
+        if (!saved) return;
+        sessionStorage.removeItem(DRAFT_KEY);
+        const value: unknown = JSON.parse(saved);
+        if (
+          value &&
+          typeof value === "object" &&
+          Object.keys(NONE_AGREED).every(
+            (key) => typeof (value as Record<string, unknown>)[key] === "boolean",
+          )
+        ) {
+          setAgreed(value as TermsAgreementsRequest);
+        }
+      } catch {
+        // 저장소 사용이 불가능하면 기본 선택 상태로 시작한다.
+      }
+    };
+    window.addEventListener("pageshow", restore);
+    Promise.resolve().then(restore);
+    return () => window.removeEventListener("pageshow", restore);
+  }, []);
 
   const allAgreed = TERMS.every(({ key }) => agreed[key]);
   const requiredAgreed = TERMS.every(({ key, required }) => !required || agreed[key]);
@@ -100,23 +141,34 @@ export default function TermsSheet() {
         </button>
 
         <ul className="flex flex-col px-3">
-          {TERMS.map(({ key, label, viewable }) => (
-            <li key={key} className="flex h-12 items-center justify-between gap-2">
+          {TERMS.map(({ key, label, viewable, url }) => (
+            <li key={key} className="flex min-h-12 items-center justify-between gap-2">
               <button
                 type="button"
                 role="checkbox"
                 aria-checked={agreed[key]}
                 onClick={() => toggle(key)}
-                className="flex h-full min-w-0 flex-1 items-center gap-2 text-left"
+                className="flex min-h-12 min-w-0 flex-1 items-center gap-2 py-2 text-left"
               >
                 <CheckMark checked={agreed[key]} />
-                <span className="text-body-lg font-body-normal truncate text-black">{label}</span>
+                <span className="text-body-lg font-body-normal text-fg-neutral">{label}</span>
               </button>
-              {viewable && (
-                // TODO: 약관 본문이 확정되면 해당 약관 문서로 이동한다.
-                <button type="button" className="text-body-md text-fg-tertiary shrink-0">
+              {viewable && url && (
+                <a
+                  href={url}
+                  aria-label={`${label.replace(/^\[(필수|선택)\] /, "")} 보기`}
+                  onClick={(event) => {
+                    try {
+                      sessionStorage.setItem(DRAFT_KEY, JSON.stringify(agreed));
+                    } catch {
+                      // 저장소가 차단되면 별도 탭에서 열어 현재 선택을 유지한다.
+                      event.currentTarget.target = "_blank";
+                    }
+                  }}
+                  className="text-body-md text-fg-tertiary shrink-0 py-3"
+                >
                   보기
-                </button>
+                </a>
               )}
             </li>
           ))}
