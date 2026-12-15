@@ -12,6 +12,15 @@ export const NONE_AGREED: TermsAgreementsRequest = {
 
 const KEYS = Object.keys(NONE_AGREED) as (keyof TermsAgreementsRequest)[];
 
+/** 가입을 마치거나 로그아웃할 때 이전 선택을 버린다. */
+export function clearTermsDraft() {
+  try {
+    sessionStorage.removeItem(DRAFT_KEY);
+  } catch {
+    // 저장소에 접근할 수 없어도 가입과 로그아웃은 계속한다.
+  }
+}
+
 /** 약관 원문을 보러 가기 전 선택을 임시 저장한다. 원문 화면으로 이동하면 시트가 사라지기 때문이다. */
 export function saveTermsDraft(agreed: TermsAgreementsRequest) {
   try {
