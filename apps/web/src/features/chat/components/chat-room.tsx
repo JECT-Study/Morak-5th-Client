@@ -28,6 +28,7 @@ import type { ChatMessage, ChatReply } from "../type";
 import { CONNECTION_FAILED, useChatRoom } from "../use-chat-room";
 import { ChatInput, ChatReadOnlyNotice, type ReadOnlyReason } from "./chat-input";
 import ChatRoomHeader from "./chat-room-header";
+import { MemberProfile } from "./member-profile";
 import {
   DateDivider,
   IncomingMessage,
@@ -174,6 +175,9 @@ function ChatRoom({
     history.epoch,
   );
   const storyTrigger = useRef<HTMLButtonElement | null>(null);
+  // 스토리와 프로필은 동시에 열리지 않아 현재 같은 history 키를 공유한다.
+  const profileHistory = useStoryHistory<number>();
+  const profileTrigger = useRef<HTMLButtonElement | null>(null);
   const openReply = (reply: ChatReply, button: HTMLButtonElement) => {
     if (!reply.certDate) return;
     storyTrigger.current = button;
@@ -271,6 +275,10 @@ function ChatRoom({
                     message={message}
                     continued={isContinued(message, prev)}
                     onOpenReply={openReply}
+                    onOpenMember={(targetId, button) => {
+                      profileTrigger.current = button;
+                      profileHistory.open(targetId);
+                    }}
                   />
                 )}
               </Fragment>
@@ -313,6 +321,15 @@ function ChatRoom({
           readOnly={Boolean(readOnly)}
           onClose={history.close}
           restoreFocus={() => storyTrigger.current?.focus()}
+        />
+      )}
+      {profileHistory.story !== null && (
+        <MemberProfile
+          viewerId={userId}
+          challengeId={challengeId}
+          targetId={profileHistory.story}
+          onClose={profileHistory.close}
+          restoreFocus={() => profileTrigger.current?.focus()}
         />
       )}
     </div>

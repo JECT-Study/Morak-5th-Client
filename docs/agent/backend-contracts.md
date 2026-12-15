@@ -8,6 +8,12 @@
 - BFF: `apps/web/src/app/api/*`에서 `backendFetch` / `toRouteResponse`로 백엔드를 부른다. 토큰은 httpOnly 쿠키, refresh 쿠키 path는 `/api/auth`.
 - 카카오 로그인 콜백은 실패 시 `/login?error=login_failed&reason=<코드>`(`AUTH_001` 만료·`AUTH_002`·`AUTH_003`).
 
+## 채팅 팀원 프로필 메달 계약
+
+- 2026-12-15 서버 코드·배포 스웨거 추출 기준 `GET /users/{userId}/medals`는 종류별 최고 레벨 한 개만 반환하고, `GET /medals`는 전체 카탈로그를 반환한다. 타인 응답에는 레벨별 `earned`, `earnedAt`과 전체 `earnedCount`가 없다.
+- 서버 main `8e07108`의 `AwardMedalsService`·`MedalAward`는 기준을 충족한 미보유 레벨을 모두 지급하며 카탈로그 기준은 레벨에 따라 증가한다. FE는 종류별 최고 레벨 이하를 획득으로 표시하고 최고 레벨의 합을 획득 수로 계산한다. 타인의 레벨별 획득일은 응답에 없어 별도 상세 조회가 필요할 때 협의한다.
+- 챌린지별 `GET /challenges/{challengeId}/members/{userId}/record`에는 모락이 단계가 없다. 현재 그림은 단계 판정 없이 공통 일러스트로 표시한다.
+
 ## 챌린지·초대 코드
 
 - 공개 여부: `PUBLIC` / `PRIVATE`(개설 후 변경 불가). 탐색 목록은 모집 중 공개 챌린지만.
