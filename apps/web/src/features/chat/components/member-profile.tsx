@@ -10,7 +10,7 @@ import { ApiError, request } from "@/shared/api/client";
 import AppHeader from "@/shared/layout/app-header";
 import { Avatar } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
-import { Spinner } from "@/shared/ui/spinner";
+import { LoadingState } from "@/shared/ui/spinner";
 import { earnedMedalCount, medalStatus } from "../member-medal-status";
 
 export function MemberProfile({
@@ -47,7 +47,7 @@ export function MemberProfile({
       <Dialog.Portal>
         <Dialog.Overlay className="bg-surface-inverse/60 fixed inset-0 z-40" />
         <Dialog.Content
-          className="bg-background-primary max-w-app fixed inset-0 z-50 mx-auto overflow-y-auto outline-none"
+          className="bg-background-primary max-w-app fixed inset-0 z-50 mx-auto flex flex-col overflow-y-auto outline-none"
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             restoreFocus();
@@ -57,7 +57,7 @@ export function MemberProfile({
           <Dialog.Description className="sr-only">팀원 프로필과 기록</Dialog.Description>
           <AppHeader title="프로필" nested borderless onBack={onClose} />
           {profile.isPending ? (
-            <Spinner label="프로필 불러오는 중" />
+            <LoadingState label="프로필 불러오는 중" />
           ) : profile.isError ? (
             <QueryError error={profile.error} retry={() => void profile.refetch()} />
           ) : (
@@ -118,7 +118,7 @@ export function MemberProfile({
                 </Tabs.List>
                 <Tabs.Content value="record">
                   {record.isPending ? (
-                    <Spinner label="팀원 기록 불러오는 중" />
+                    <LoadingState label="팀원 기록 불러오는 중" />
                   ) : record.isError ? (
                     <QueryError error={record.error} retry={() => void record.refetch()} record />
                   ) : (
@@ -219,7 +219,7 @@ export function Record({
 export function Medals({ viewerId, targetId }: { viewerId: number; targetId: number }) {
   const earned = useUserMedals(viewerId, targetId);
   const catalog = useMedalCatalog(viewerId);
-  if (earned.isPending || catalog.isPending) return <Spinner label="메달 불러오는 중" />;
+  if (earned.isPending || catalog.isPending) return <LoadingState label="메달 불러오는 중" />;
   if (earned.isError || catalog.isError)
     return (
       <div className="flex flex-col items-center gap-4 p-8">

@@ -2,7 +2,7 @@
 
 import { formatTransactionTime } from "@/features/point/format";
 import { Button } from "@/shared/ui/button";
-import { Spinner } from "@/shared/ui/spinner";
+import { LoadingState } from "@/shared/ui/spinner";
 import { useWoodLedger } from "../use-records";
 import { AccountGate } from "./account-gate";
 
@@ -14,7 +14,7 @@ export default function WoodHistoryScreen() {
 
 function WoodHistory({ userId }: { userId: number }) {
   const query = useWoodLedger(userId);
-  if (query.isPending) return <Spinner label="장작 내역 불러오는 중" />;
+  if (query.isPending) return <LoadingState label="장작 내역 불러오는 중" />;
   if (!query.data)
     return (
       <main className="flex flex-col items-center gap-4 p-8">

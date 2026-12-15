@@ -18,7 +18,7 @@ import { ApiError } from "@/shared/api/client";
 import { todayKst } from "@/shared/lib/date";
 import { Button } from "@/shared/ui/button";
 
-import { Spinner } from "@/shared/ui/spinner";
+import { LoadingState, Spinner } from "@/shared/ui/spinner";
 
 import { chatDateKey } from "../format";
 import { markChatRead } from "../chat-api";
@@ -88,9 +88,7 @@ function ChatRoomLoading() {
   return (
     <>
       <ChatRoomHeader />
-      <div className="flex flex-1 items-center justify-center">
-        <Spinner size={48} label="채팅방을 불러오는 중" />
-      </div>
+      <LoadingState label="채팅방을 불러오는 중" />
     </>
   );
 }
@@ -236,9 +234,7 @@ function ChatRoom({
       )}
 
       {connecting ? (
-        <div className="flex flex-1 items-center justify-center">
-          <Spinner size={48} label="채팅방에 연결하는 중" />
-        </div>
+        <LoadingState label="채팅방에 연결하는 중" />
       ) : empty ? (
         <p className="text-body-lg font-body-normal text-fg-primary flex flex-1 items-center justify-center text-center">
           첫 인사를 나누고,

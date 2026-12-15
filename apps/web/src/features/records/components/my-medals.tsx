@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { Button } from "@/shared/ui/button";
-import { Spinner } from "@/shared/ui/spinner";
+import { LoadingState } from "@/shared/ui/spinner";
 import { useMyMedals } from "../use-records";
 import { AccountGate } from "./account-gate";
 
@@ -12,7 +12,7 @@ export default function MyMedalsScreen() {
 
 function MyMedals({ userId }: { userId: number }) {
   const query = useMyMedals(userId);
-  if (query.isPending) return <Spinner label="메달 불러오는 중" />;
+  if (query.isPending) return <LoadingState label="메달 불러오는 중" />;
   if (query.isError)
     return (
       <main className="flex flex-col items-center gap-4 p-8">

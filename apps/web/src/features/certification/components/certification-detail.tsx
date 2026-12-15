@@ -3,7 +3,7 @@
 import { AccountGate } from "@/features/records/components/account-gate";
 import { ApiError } from "@/shared/api/client";
 import AppHeader from "@/shared/layout/app-header";
-import { Spinner } from "@/shared/ui/spinner";
+import { LoadingState } from "@/shared/ui/spinner";
 import { Button } from "@/shared/ui/button";
 import { useCertificationDetail } from "../use-certification-detail";
 import { useMyCertificationRecord } from "../use-my-certification-record";
@@ -57,7 +57,7 @@ function DetailBody({
   certificationId: string;
 }) {
   const query = useCertificationDetail(userId, challengeId, certificationId);
-  if (query.isPending) return <Spinner label="인증 기록을 불러오는 중" />;
+  if (query.isPending) return <LoadingState label="인증 기록을 불러오는 중" />;
   if (query.isError) return <ErrorState error={query.error} retry={() => void query.refetch()} />;
   return <DetailView date={query.data.certDate} detail={query.data} />;
 }
@@ -71,7 +71,7 @@ function UnsubmittedBody({
   date: string;
 }) {
   const query = useMyCertificationRecord(userId, challengeId);
-  if (query.isPending) return <Spinner label="인증 기록을 불러오는 중" />;
+  if (query.isPending) return <LoadingState label="인증 기록을 불러오는 중" />;
   if (query.isError) return <ErrorState error={query.error} retry={() => void query.refetch()} />;
   const day = query.data.days.find(
     (item) =>

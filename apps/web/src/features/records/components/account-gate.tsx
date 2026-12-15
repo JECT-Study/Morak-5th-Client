@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { useChatIdentity } from "@/features/chat/use-chat-list";
 import { ApiError } from "@/shared/api/client";
 import { Button } from "@/shared/ui/button";
-import { Spinner } from "@/shared/ui/spinner";
+import { LoadingState } from "@/shared/ui/spinner";
 
 export function AccountGate({ children }: { children: (userId: number) => ReactNode }) {
   const identity = useChatIdentity();
@@ -27,6 +27,6 @@ export function AccountGate({ children }: { children: (userId: number) => ReactN
       </main>
     );
   }
-  if (!identity.isFetchedAfterMount || !identity.data) return <Spinner label="계정 확인 중" />;
+  if (!identity.isFetchedAfterMount || !identity.data) return <LoadingState label="계정 확인 중" />;
   return <>{children(identity.data.userId)}</>;
 }

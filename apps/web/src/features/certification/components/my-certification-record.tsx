@@ -11,7 +11,7 @@ import { AccountGate } from "@/features/records/components/account-gate";
 import { ApiError } from "@/shared/api/client";
 import { todayKst } from "@/shared/lib/date";
 import { Button } from "@/shared/ui/button";
-import { Spinner } from "@/shared/ui/spinner";
+import { LoadingState } from "@/shared/ui/spinner";
 
 import type { MyCertificationRecord } from "../types";
 import { useMyCertificationRecord } from "../use-my-certification-record";
@@ -53,7 +53,8 @@ export default function MyCertificationRecordScreen() {
 function MyRecordBody({ userId, challengeId }: { userId: number; challengeId: string }) {
   const record = useMyCertificationRecord(userId, challengeId);
   const challenge = useAccountChallenge(userId, challengeId);
-  if (record.isPending || challenge.isPending) return <Spinner label="인증 기록을 불러오는 중" />;
+  if (record.isPending || challenge.isPending)
+    return <LoadingState label="인증 기록을 불러오는 중" />;
   if (record.isError || challenge.isError || !record.data || !challenge.data) {
     const error = record.error ?? challenge.error;
     const denied =

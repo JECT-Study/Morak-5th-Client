@@ -6,7 +6,7 @@ import { ApiError } from "@/shared/api/client";
 import { Avatar } from "@/shared/ui/avatar";
 import BottomSheet from "@/shared/ui/bottom-sheet";
 import { Button } from "@/shared/ui/button";
-import { Spinner } from "@/shared/ui/spinner";
+import { LoadingState } from "@/shared/ui/spinner";
 import { CloseIcon } from "@/shared/ui/icons";
 import { useMemberRecord } from "../use-records";
 
@@ -50,7 +50,7 @@ export function MemberRecordSheet({
       }}
     >
       {query.isPending ? (
-        <Spinner label="팀원 기록 불러오는 중" />
+        <LoadingState label="팀원 기록 불러오는 중" />
       ) : query.isError ? (
         <div className="flex flex-col items-center gap-3">
           <p role="alert">{message}</p>
