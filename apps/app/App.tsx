@@ -71,7 +71,10 @@ export default function App() {
   }, [sendToWeb]);
 
   const sendPushPermission = useCallback(() => {
-    getPushPermission().then((status) => sendToWeb({ type: "PUSH_PERMISSION", status }));
+    getPushPermission()
+      .then((status) => sendToWeb({ type: "PUSH_PERMISSION", status }))
+      // 권한을 읽지 못하면 보내지 않는다. 웹은 상태를 모르면 안내를 띄우지 않는다.
+      .catch(() => undefined);
   }, [sendToWeb]);
 
   const openPath = useCallback(
@@ -121,7 +124,7 @@ export default function App() {
           break;
         case "OPEN_NOTIFICATION_SETTINGS":
           // 기기 설정의 이 앱 화면을 연다(알림 항목이 있다). 돌아오면 아래 AppState 구독이 권한을 다시 보낸다.
-          Linking.openSettings();
+          Linking.openSettings().catch(() => undefined);
           break;
         case "HAPTIC":
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);

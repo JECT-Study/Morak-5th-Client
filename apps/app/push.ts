@@ -64,11 +64,16 @@ export async function getPushToken(prompt: boolean): Promise<PushTokenResult> {
   }
 }
 
-/** 기기의 알림 권한 상태. 묻지 않는다. Android는 앱 알림을 끄면 granted가 false가 된다. */
+/**
+ * 기기의 알림 권한 상태. 묻지 않는다.
+ * granted가 아니라 status로 판정한다. Android 13+는 알림 권한(POST_NOTIFICATIONS)이 남아 있어도
+ * 설정에서 앱 알림을 끄면 granted는 true, status만 "denied"가 된다. 이 경우는 설정에서만 켤 수 있어 denied로 본다.
+ */
 export async function getPushPermission(): Promise<PushPermission> {
   const permission = await Notifications.getPermissionsAsync();
-  if (permission.granted) return "granted";
-  return permission.canAskAgain ? "undetermined" : "denied";
+  if (permission.status === "granted") return "granted";
+  if (permission.granted || !permission.canAskAgain) return "denied";
+  return "undetermined";
 }
 
 /** 웹 안에서만 열리도록 "/"로 시작하는 경로만 받는다. "//evil.com"처럼 다른 도메인으로 읽히는 값은 막는다. */

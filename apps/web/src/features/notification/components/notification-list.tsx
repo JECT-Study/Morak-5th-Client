@@ -32,7 +32,8 @@ import {
  * 서버 목록에 읽음 필터가 없어, 확인 필요 탭은 안 읽은 수만큼 모일 때까지 다음 페이지를 이어 불러온다.
  * 목록 끝에 닿으면 다음 페이지를 불러온다(무한 스크롤, 시안에 "더 보기" 버튼 없음).
  * 누르면 읽음 처리하고 대상 화면으로 이동한다. 삭제는 없다(FE-O15 기본값).
- * 앱에서 기기 알림 권한이 꺼져 있으면 목록 대신 알림 꺼짐 안내를 보인다(시안 5455:27741). 브라우저에서는 보이지 않는다.
+ * 앱에서 기기 알림 권한을 거부했으면 목록 대신 알림 꺼짐 안내를 보인다(시안 5455:27741).
+ * 아직 묻지 않은 경우와 브라우저에서는 목록을 그대로 보인다.
  */
 export default function NotificationList() {
   const router = useRouter();
@@ -203,7 +204,7 @@ function NotificationEmpty() {
   );
 }
 
-/** 앱 알림 권한 꺼짐(시안 5455:27741). 알림켜기는 기기 설정(또는 권한 팝업)으로 보낸다. */
+/** 앱 알림 권한 거부(시안 5455:27741). 알림켜기는 기기 설정을 연다. */
 function NotificationOff({ onTurnOn }: { onTurnOn: () => void }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-6 px-4 py-16 text-center">
