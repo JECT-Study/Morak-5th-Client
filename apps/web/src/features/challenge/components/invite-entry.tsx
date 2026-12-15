@@ -3,19 +3,18 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef } from "react";
 
 import { ApiError } from "@/shared/api/client";
 import { Button } from "@/shared/ui/button";
 import { LoadingState } from "@/shared/ui/spinner";
-import { TextField } from "@/shared/ui/text-field";
 
 import { fetchChallengeByCode } from "../challenge-api";
 import { normalizeInviteCode, rememberInviteCode } from "../invite-code";
 import { savePendingInvite } from "../pending-invite";
 
 /** 초대 코드 조회 실패 문구(위키 5.3, FE-O4). 링크로 들어온 경우 없는 코드는 "유효하지 않은 접근이에요". */
-const lookupErrorMessage = (error: Error, fromLink: boolean) => {
+export const lookupErrorMessage = (error: Error, fromLink: boolean) => {
   if (error instanceof ApiError) {
     if (error.status === 404)
       return fromLink ? "유효하지 않은 접근이에요" : "유효하지 않은 코드입니다";
@@ -28,9 +27,10 @@ const lookupErrorMessage = (error: Error, fromLink: boolean) => {
 
 /**
  * 초대 코드로 챌린지를 찾아 상세로 보낸다(합류하지 않는다, 위키 5.3).
- * 찾으면 코드를 기억해 두고(비공개 상세 조회·신청에 쓴다) 받은 상세를 캐시에 넣은 뒤 상세로 바꿔 간다.
+ * 찾으면 코드를 기억해 두고(비공개 상세 조회·신청에 쓴다) 받은 상세를 캐시에 넣은 뒤 상세로 간다.
+ * 링크 화면은 뒤로 가기에 남지 않게 replace, 홈의 입력 모달은 뒤로 가면 홈으로 오게 push한다.
  */
-function useInviteLookup() {
+export function useInviteLookup(navigate: "replace" | "push" = "replace") {
   const router = useRouter();
   const queryClient = useQueryClient();
   return useMutation({
@@ -40,55 +40,9 @@ function useInviteLookup() {
       const id = String(challenge.id);
       rememberInviteCode(id, normalizeInviteCode(code));
       queryClient.setQueryData(["challenges", id], challenge);
-      router.replace(`/challenges/${id}`);
+      router[navigate](`/challenges/${id}`);
     },
   });
-}
-
-/** 홈 우상단 "초대코드 입력"으로 오는 화면. 코드 길이는 정해지지 않아 길이 검사는 하지 않는다. */
-export function InviteCodeForm() {
-  const [code, setCode] = useState("");
-  const lookup = useInviteLookup();
-  const trimmed = code.trim();
-  const busy = lookup.isPending || lookup.isSuccess;
-
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (!trimmed || busy) return;
-    lookup.mutate(trimmed);
-  };
-
-  return (
-    <form onSubmit={submit} className="flex flex-1 flex-col gap-6 px-4 pt-4">
-      <p className="text-body-md font-body-normal text-fg-secondary break-keep">
-        방장에게 받은 초대 코드를 입력하면 챌린지 상세에서 참여를 신청할 수 있어요.
-      </p>
-      <TextField status={lookup.isError ? "error" : "default"} disabled={busy}>
-        <TextField.Label>초대 코드</TextField.Label>
-        <TextField.Input
-          value={code}
-          onChange={(event) => {
-            setCode(event.target.value);
-            if (lookup.isError) lookup.reset();
-          }}
-          autoComplete="off"
-          autoCapitalize="characters"
-          spellCheck={false}
-          placeholder="초대 코드를 입력해 주세요"
-        />
-        {lookup.isError && (
-          <TextField.Footer>
-            <TextField.Helper>{lookupErrorMessage(lookup.error, false)}</TextField.Helper>
-          </TextField.Footer>
-        )}
-      </TextField>
-      <div className="mt-auto pb-[calc(var(--safe-area-bottom)+16px)]">
-        <Button type="submit" fullWidth disabled={!trimmed || busy}>
-          {busy ? "찾는 중이에요" : "확인"}
-        </Button>
-      </div>
-    </form>
-  );
 }
 
 /**

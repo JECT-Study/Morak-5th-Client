@@ -1,11 +1,8 @@
-import Link from "next/link";
-
+import InviteCodeButton from "@/features/challenge/components/invite-code-button";
 import MyChallengesSection from "@/features/challenge/components/my-challenges-section";
 import NotificationBell from "@/features/notification/components/notification-bell";
 import SignupPointNotice from "@/features/onboarding/components/signup-point-notice";
 import AppHeader from "@/shared/layout/app-header";
-import { IconButton } from "@/shared/ui/icon-button";
-import { TicketIcon } from "@/shared/ui/icons";
 import { Logo } from "@/shared/ui/logo";
 
 export default function MyChallengesPage() {
@@ -16,11 +13,7 @@ export default function MyChallengesPage() {
         title={<Logo className="block" />}
         suffixAction={
           <div className="flex">
-            <IconButton asChild aria-label="초대 코드 입력">
-              <Link href="/invite">
-                <TicketIcon aria-hidden />
-              </Link>
-            </IconButton>
+            <InviteCodeButton />
             <NotificationBell />
           </div>
         }
