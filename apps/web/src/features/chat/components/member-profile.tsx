@@ -1,12 +1,12 @@
 "use client";
 
 import Image from "next/image";
+import { useRef } from "react";
 import { Dialog, Tabs } from "radix-ui";
-import { useQuery } from "@tanstack/react-query";
 import { INTERESTS } from "@/features/onboarding/profile";
-import type { UserProfile } from "@/features/profile/types";
+import { useMemberProfile } from "@/features/profile/use-user-profile";
 import { useMedalCatalog, useMemberRecord, useUserMedals } from "@/features/records/use-records";
-import { ApiError, request } from "@/shared/api/client";
+import { ApiError } from "@/shared/api/client";
 import AppHeader from "@/shared/layout/app-header";
 import { Avatar } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
@@ -26,17 +26,9 @@ export function MemberProfile({
   onClose: () => void;
   restoreFocus: () => void;
 }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
   const record = useMemberRecord(viewerId, challengeId, targetId);
-  const profile = useQuery({
-    queryKey: ["chat-member-profile", viewerId, targetId],
-    queryFn: ({ signal }) =>
-      request<UserProfile>(`/api/users/${targetId}`, {
-        signal,
-        headers: { "x-morak-user-id": String(viewerId) },
-      }),
-    staleTime: 0,
-    gcTime: 0,
-  });
+  const profile = useMemberProfile(viewerId, targetId);
   return (
     <Dialog.Root
       open
@@ -47,7 +39,12 @@ export function MemberProfile({
       <Dialog.Portal>
         <Dialog.Overlay className="bg-surface-inverse/60 fixed inset-0 z-40" />
         <Dialog.Content
+          ref={dialogRef}
           className="bg-background-primary max-w-app fixed inset-0 z-50 mx-auto flex flex-col overflow-y-auto outline-none"
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            dialogRef.current?.focus();
+          }}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             restoreFocus();

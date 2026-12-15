@@ -11,3 +11,16 @@ export const useUserProfile = (userId: number | undefined) =>
     queryFn: () => request<UserProfile>(`/api/users/${userId}`),
     enabled: userId !== undefined,
   });
+
+/** 채팅 팀원 프로필은 조회 계정별로 분리하고 화면을 닫으면 캐시를 비운다. */
+export const useMemberProfile = (viewerId: number, targetId: number) =>
+  useQuery({
+    queryKey: ["chat-member-profile", viewerId, targetId],
+    queryFn: ({ signal }) =>
+      request<UserProfile>(`/api/users/${targetId}`, {
+        signal,
+        headers: { "x-morak-user-id": String(viewerId) },
+      }),
+    staleTime: 0,
+    gcTime: 0,
+  });
