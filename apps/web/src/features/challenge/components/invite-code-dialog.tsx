@@ -9,7 +9,12 @@ import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { CloseIcon } from "@/shared/ui/icons";
 
-import { INVITE_CODE_LENGTH, normalizeInviteCode, sanitizeInviteCodeInput } from "../invite-code";
+import {
+  INVITE_CODE_LENGTH,
+  inviteCodeFooterState,
+  normalizeInviteCode,
+  readInviteCodeInput,
+} from "../invite-code";
 import { savePendingInvite } from "../pending-invite";
 import { lookupErrorMessage, useInviteLookup } from "./invite-entry";
 
@@ -42,6 +47,9 @@ function InviteCodeContent() {
   const errorId = useId();
   const [code, setCode] = useState("");
   const [focused, setFocused] = useState(false);
+  // 한글 자판·Gboard는 글자를 조합(composition) 상태로 보낸다. 조합 중에 값을 바꾸면 글자가 겹치거나 사라져서
+  // 조합이 끝날 때까지는 받은 그대로 두고, 끝나면 한 번 정리한다.
+  const composing = useRef(false);
   const keyboardInset = useKeyboardInset(focused);
   const lookup = useInviteLookup("push");
   const busy = lookup.isPending || lookup.isSuccess;
@@ -49,6 +57,7 @@ function InviteCodeContent() {
   const needsLogin = lookup.error instanceof ApiError && lookup.error.status === 401;
   const errorMessage =
     lookup.isError && !needsLogin ? lookupErrorMessage(lookup.error, false) : null;
+  const footer = inviteCodeFooterState({ complete, busy, errorMessage });
 
   // 로그인하지 않았으면 초대 링크와 같이 코드를 들고 로그인으로 간다. 로그인·온보딩 뒤 PendingInviteRedirect가 이어 준다.
   useEffect(() => {
@@ -75,7 +84,6 @@ function InviteCodeContent() {
   return (
     <Dialog.Content
       ref={contentRef}
-      aria-describedby={undefined}
       // 시안의 디폴트는 칸에 포커스가 없는 상태다. 키보드를 바로 띄우지 않고 모달에만 포커스를 둔다.
       onOpenAutoFocus={(event) => {
         event.preventDefault();
@@ -105,14 +113,17 @@ function InviteCodeContent() {
             <Dialog.Title className="text-title-2 font-title text-fg-neutral">
               초대 코드 입력
             </Dialog.Title>
-            <p className="text-body-lg font-body-normal text-fg-tertiary">
+            <Dialog.Description className="text-body-lg font-body-normal text-fg-tertiary">
               방장에게 받은 6자리 코드를 입력해주세요!
-            </p>
+            </Dialog.Description>
           </div>
           <div className="px-4 py-2">
             <div className="relative flex gap-2">
               {Array.from({ length: INVITE_CODE_LENGTH }, (_, index) => {
-                const active = focused && !busy && index === code.length;
+                // 입력할 칸에 커서를 둔다. 6칸이 다 차면 마지막 칸 테두리로 포커스를 보인다(조회 중은 시안대로 테두리 없음).
+                const cursor = focused && !busy && index === code.length;
+                const active =
+                  cursor || (focused && !busy && complete && index === code.length - 1);
                 return (
                   <div
                     key={index}
@@ -122,10 +133,12 @@ function InviteCodeContent() {
                       active ? "border-line-focus border-2" : "border-line border",
                     )}
                   >
-                    {active ? (
+                    {cursor ? (
                       <span className="bg-fg-neutral h-[22px] w-0.5" />
                     ) : (
-                      <span className="text-title-2 font-title text-fg-neutral">{code[index]}</span>
+                      <span className="text-title-2 font-title text-fg-neutral">
+                        {code[index]?.toUpperCase()}
+                      </span>
                     )}
                   </div>
                 );
@@ -134,8 +147,16 @@ function InviteCodeContent() {
                 ref={inputRef}
                 value={code}
                 onChange={(event) => {
-                  setCode(sanitizeInviteCodeInput(event.target.value));
+                  const { value } = event.target;
+                  setCode(composing.current ? value : readInviteCodeInput(value));
                   if (lookup.isError) lookup.reset();
+                }}
+                onCompositionStart={() => {
+                  composing.current = true;
+                }}
+                onCompositionEnd={(event) => {
+                  composing.current = false;
+                  setCode(readInviteCodeInput(event.currentTarget.value));
                 }}
                 onFocus={() => setFocused(true)}
                 onBlur={() => setFocused(false)}
@@ -152,7 +173,7 @@ function InviteCodeContent() {
                 autoCorrect="off"
                 spellCheck={false}
                 enterKeyHint="go"
-                maxLength={INVITE_CODE_LENGTH}
+                // maxLength는 두지 않는다. 브라우저가 붙여넣은 값을 거르기 전에 잘라 "AB-12-CD"가 "AB12"가 되기 때문이다.
                 // 글자는 칸이 그린다. iOS가 확대하지 않도록 16px로 두고 글자·커서만 숨긴다.
                 className="absolute inset-0 size-full bg-transparent text-base text-transparent caret-transparent outline-none selection:bg-transparent"
               />
@@ -160,22 +181,23 @@ function InviteCodeContent() {
           </div>
         </div>
         <div className="flex w-full flex-col gap-2 p-4">
-          {(busy || errorMessage) && (
+          {footer.message && (
             <p
-              id={errorMessage ? errorId : undefined}
-              role={errorMessage ? "alert" : "status"}
+              id={footer.tone === "error" ? errorId : undefined}
+              role={footer.tone === "error" ? "alert" : "status"}
               className={cn(
                 "text-body-md font-body-normal text-center",
-                errorMessage ? "text-danger" : "text-fg-tertiary",
+                footer.tone === "error" ? "text-danger" : "text-fg-tertiary",
               )}
             >
-              {errorMessage ?? "코드를 확인하고 있어요!"}
+              {footer.message}
             </p>
           )}
           <Button
             type="submit"
             fullWidth
-            disabled={!complete || busy}
+            disabled={footer.disabled}
+            aria-disabled={footer.ariaDisabled || undefined}
             // 누르는 순간 입력칸 포커스가 빠지면 시트가 가운데로 옮겨 가 클릭이 빗나간다. 포커스를 입력칸에 둔다.
             onMouseDown={(event) => event.preventDefault()}
             // 시안의 활성 버튼은 브랜드색이 아니라 검정(surface-neutral-inverse)이다.
