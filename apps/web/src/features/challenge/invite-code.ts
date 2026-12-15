@@ -12,6 +12,16 @@ const memory = new Map<string, string>();
 /** 코드를 서버가 받는 형식(영문 대문자·숫자)으로 맞춘다. 링크·입력창에서 소문자가 올 수 있다(위키 D-41). */
 export const normalizeInviteCode = (code: string) => code.trim().toUpperCase();
 
+/** 서버 InviteCodePolicy와 같은 형식: 영문 대문자·숫자 6자리. */
+export const INVITE_CODE_LENGTH = 6;
+
+/** 입력칸에 들어온 글자를 코드 형식으로 거른다. 소문자는 대문자로 바꾸고 공백·기호·한글은 버린다. */
+export const sanitizeInviteCodeInput = (value: string) =>
+  value
+    .toUpperCase()
+    .replace(/[^0-9A-Z]/g, "")
+    .slice(0, INVITE_CODE_LENGTH);
+
 const read = (): Record<string, string> => {
   try {
     return JSON.parse(localStorage.getItem(KEY) ?? "{}") as Record<string, string>;
