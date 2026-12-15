@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
@@ -12,7 +13,6 @@ const titles = {
   privacy: "개인정보 수집 및 이용",
   "privacy-policy": "개인정보 처리방침",
   photos: "인증 사진 수집 및 이용",
-  marketing: "광고 목적 개인정보 동의",
 } as const;
 
 export function generateStaticParams() {
@@ -48,18 +48,17 @@ export default async function TermsDocument({ params }: PageProps<"/terms/[docum
           td: ({ children }) => (
             <td className="border-line-subtle border p-2 align-top">{children}</td>
           ),
-          a: ({ href, children }) => (
-            <a
-              href={
-                href?.startsWith("/p/42e62a893ac5809385ffc953faf83e55")
-                  ? "/terms/privacy-policy"
-                  : href
-              }
-              className="text-fg-brand underline"
-            >
-              {children}
-            </a>
-          ),
+          a: ({ href, children }) =>
+            // 원문 안의 Notion 처리방침 링크는 앱 안 이동으로 열어 헤더 뒤로가기가 원문으로 돌아오게 한다.
+            href?.startsWith("/p/42e62a893ac5809385ffc953faf83e55") ? (
+              <Link href="/terms/privacy-policy" className="text-fg-brand underline">
+                {children}
+              </Link>
+            ) : (
+              <a href={href} className="text-fg-brand underline">
+                {children}
+              </a>
+            ),
         }}
       >
         {content[key]}
