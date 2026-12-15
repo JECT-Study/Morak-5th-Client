@@ -13,6 +13,7 @@ import {
   INVITE_CODE_LENGTH,
   inviteCodeFooterState,
   normalizeInviteCode,
+  extractInviteCode,
   readInviteCodeInput,
 } from "../invite-code";
 import { savePendingInvite } from "../pending-invite";
@@ -45,7 +46,10 @@ function InviteCodeContent() {
   const contentRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const errorId = useId();
-  const [code, setCode] = useState("");
+  // input은 입력칸에 들어 있는 그대로의 값(조합 중 글자 포함), code는 그것을 정리한 코드다.
+  // 칸 표시·활성화·제출은 모두 code로 해서 조합 중인 한글·소문자가 섞여 제출되지 않게 한다.
+  const [input, setInput] = useState("");
+  const code = readInviteCodeInput(input);
   const [focused, setFocused] = useState(false);
   // 한글 자판·Gboard는 글자를 조합(composition) 상태로 보낸다. 조합 중에 값을 바꾸면 글자가 겹치거나 사라져서
   // 조합이 끝날 때까지는 받은 그대로 두고, 끝나면 한 번 정리한다.
@@ -136,19 +140,31 @@ function InviteCodeContent() {
                     {cursor ? (
                       <span className="bg-fg-neutral h-[22px] w-0.5" />
                     ) : (
-                      <span className="text-title-2 font-title text-fg-neutral">
-                        {code[index]?.toUpperCase()}
-                      </span>
+                      <span className="text-title-2 font-title text-fg-neutral">{code[index]}</span>
                     )}
                   </div>
                 );
               })}
               <input
                 ref={inputRef}
-                value={code}
+                value={input}
                 onChange={(event) => {
                   const { value } = event.target;
-                  setCode(composing.current ? value : readInviteCodeInput(value));
+                  // Gboard 클립보드 추천처럼 paste 이벤트 없이 6글자 이상이 한 번에 들어오면 붙여넣기와 같이 읽는다.
+                  const inserted = (event.nativeEvent as InputEvent).data;
+                  if (!composing.current && inserted && inserted.length >= INVITE_CODE_LENGTH) {
+                    setInput(extractInviteCode(inserted));
+                  } else {
+                    setInput(composing.current ? value : readInviteCodeInput(value));
+                  }
+                  if (lookup.isError) lookup.reset();
+                }}
+                // 붙여넣기는 이어 붙이지 않고 붙여넣은 글에서 찾은 코드로 통째로 바꾼다(다 찬 뒤에도, 공유 문구째여도).
+                onPaste={(event) => {
+                  const text = event.clipboardData.getData("text");
+                  if (!text || busy) return;
+                  event.preventDefault();
+                  setInput(extractInviteCode(text));
                   if (lookup.isError) lookup.reset();
                 }}
                 onCompositionStart={() => {
@@ -156,7 +172,7 @@ function InviteCodeContent() {
                 }}
                 onCompositionEnd={(event) => {
                   composing.current = false;
-                  setCode(readInviteCodeInput(event.currentTarget.value));
+                  setInput(readInviteCodeInput(event.currentTarget.value));
                 }}
                 onFocus={() => setFocused(true)}
                 onBlur={() => setFocused(false)}

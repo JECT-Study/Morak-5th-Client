@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { inviteCodeFooterState, readInviteCodeInput } from "../invite-code";
+import { extractInviteCode, inviteCodeFooterState, readInviteCodeInput } from "../invite-code";
+import { buildShareContent } from "../share-link";
 
 describe("초대 코드 입력 읽기", () => {
   it("소문자는 대문자로 바꾸고 영문·숫자만 남긴다", () => {
@@ -13,16 +14,52 @@ describe("초대 코드 입력 읽기", () => {
     // 다 찬 뒤 한 글자 더 쳐도 앞 6자리를 유지한다
     expect(readInviteCodeInput("ABC12XY")).toBe("ABC12X");
   });
+});
 
-  it("붙여넣은 값은 기호·공백을 먼저 거른 뒤 자른다", () => {
-    expect(readInviteCodeInput("AB-12-CD")).toBe("AB12CD");
-    expect(readInviteCodeInput(" ab12cd")).toBe("AB12CD");
-    expect(readInviteCodeInput("AB 12 CD\n")).toBe("AB12CD");
+describe("붙여넣은 글에서 초대 코드 찾기", () => {
+  it("기호·공백을 먼저 거른 뒤 자른다", () => {
+    expect(extractInviteCode("AB-12-CD")).toBe("AB12CD");
+    expect(extractInviteCode(" ab12cd")).toBe("AB12CD");
+    expect(extractInviteCode("AB 12 CD\n")).toBe("AB12CD");
   });
 
-  it("문장째 붙여넣으면 그 안의 6자리 코드를 쓴다", () => {
-    expect(readInviteCodeInput("초대코드: AB12CD")).toBe("AB12CD");
-    expect(readInviteCodeInput("Morak 초대 코드 ab12cd 입니다")).toBe("AB12CD");
+  it("앞에 나온 6글자 영단어가 아니라 '코드' 뒤의 코드를 쓴다", () => {
+    expect(extractInviteCode("'Coding 30일' 초대 코드: AB12CD")).toBe("AB12CD");
+    expect(extractInviteCode("초대코드: ab12cd")).toBe("AB12CD");
+  });
+
+  it("초대 링크만 붙여넣으면 경로의 코드를 쓴다", () => {
+    expect(extractInviteCode("https://morak.app/invite/AB12CD")).toBe("AB12CD");
+    expect(
+      extractInviteCode(
+        "https://morak.onelink.me/AbCd?deep_link_value=invite&deep_link_sub1=AB12CD",
+      ),
+    ).toBe("AB12CD");
+  });
+
+  it("6자리 덩어리가 딱 하나면 그것을 쓴다", () => {
+    expect(extractInviteCode("이 코드로 들어와 ab12cd 기다릴게")).toBe("AB12CD");
+  });
+
+  describe("우리 앱 공유 문구(공유 창 실패 시 클립보드에 '문구\n링크'로 들어간다)", () => {
+    const challenge = { id: 7, title: "Coding 30일", visibility: "PRIVATE" };
+    const toClipboard = (content: ReturnType<typeof buildShareContent>) =>
+      `${content?.title}\n${content?.url}`;
+
+    it("웹 초대 링크", () => {
+      const content = buildShareContent(challenge, "AB12CD", { origin: "https://morak.app" });
+      expect(extractInviteCode(toClipboard(content))).toBe("AB12CD");
+      expect(extractInviteCode(content?.title ?? "")).toBe("AB12CD");
+    });
+
+    it("OneLink 초대 링크", () => {
+      const content = buildShareContent({ ...challenge, title: "매일 Health 체크" }, "XY34ZW", {
+        origin: "https://morak.app",
+        oneLinkUrl: "https://morak.onelink.me/AbCd",
+      });
+      expect(extractInviteCode(toClipboard(content))).toBe("XY34ZW");
+      expect(extractInviteCode(content?.url ?? "")).toBe("XY34ZW");
+    });
   });
 });
 
