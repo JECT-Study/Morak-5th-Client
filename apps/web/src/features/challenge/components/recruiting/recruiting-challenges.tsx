@@ -2,7 +2,7 @@
 
 import { ChevronDown, RotateCcw, Search, SlidersHorizontal, XCircle } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { DropdownMenu } from "radix-ui";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
@@ -19,6 +19,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { Slider } from "@/shared/ui/slider";
 
 import { filterAndSortChallenges, type RecruitingSort } from "../../recruiting-filter";
+import { parseRecruitingQuery, toRecruitingQuery } from "../../recruiting-query";
 import type { RecruitingFilter } from "../../recruiting-types";
 import { useRecruitingChallenges } from "../../use-recruiting-challenges";
 import { CATEGORY_META } from "../category-picker";
@@ -32,8 +33,19 @@ const FILTER_CATEGORIES = ["STUDY", "EXERCISE", "CAREER", "LIFESTYLE", "READING"
  * 서버 검색 결과를 수집한 뒤 기간과 포인트를 적용한다.
  */
 export default function RecruitingChallenges() {
-  const [filter, setFilter] = useState<RecruitingFilter>({});
-  const [keywordInput, setKeywordInput] = useState("");
+  // 검색 조건은 URL 쿼리에 둔다. 상세에 다녀와도(뒤로가기) 그대로 남는다.
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const { filter, sort } = parseRecruitingQuery(searchParams);
+  const replaceQuery = (nextFilter: RecruitingFilter, nextSort: RecruitingSort) => {
+    const query = toRecruitingQuery(nextFilter, nextSort);
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  };
+  const setFilter = (next: RecruitingFilter | ((prev: RecruitingFilter) => RecruitingFilter)) =>
+    replaceQuery(typeof next === "function" ? next(filter) : next, sort);
+  const setSort = (next: RecruitingSort) => replaceQuery(filter, next);
+  const [keywordInput, setKeywordInput] = useState(filter.keyword ?? "");
   const searchRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const categoryButtonRef = useRef<HTMLButtonElement>(null);
@@ -43,7 +55,6 @@ export default function RecruitingChallenges() {
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [sheet, setSheet] = useState<"all" | "duration" | "point" | null>(null);
   const [draft, setDraft] = useState<RecruitingFilter>({});
-  const [sort, setSort] = useState<RecruitingSort>("deadline");
   const activeCount =
     Number(filter.category !== undefined) +
     Number(filter.duration !== undefined) +
