@@ -4,6 +4,7 @@ import { Lock } from "lucide-react";
 
 import CertificationFeed from "@/features/certification/components/certification-feed";
 import { useChatIdentity } from "@/features/chat/use-chat-list";
+import { RequestsEntryCard } from "@/features/participation-request/components/requests-entry-card";
 import { useMemberRecords } from "@/features/records/use-records";
 import { ApiError } from "@/shared/api/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
@@ -78,6 +79,7 @@ export default function ChallengeDetailTabs({
         )}
       </TabsContent>
       <TabsContent value="members">
+        <RequestsEntryCard challengeId={certification.challengeId} isParticipant={isParticipant} />
         {members ? (
           isParticipant ? (
             <ParticipantMembers members={members} challengeId={Number(certification.challengeId)} />
