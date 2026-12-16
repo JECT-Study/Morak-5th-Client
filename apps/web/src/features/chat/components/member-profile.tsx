@@ -9,6 +9,7 @@ import { useMedalCatalog, useMemberRecord, useUserMedals } from "@/features/reco
 import { ApiError } from "@/shared/api/client";
 import AppHeader from "@/shared/layout/app-header";
 import { Avatar } from "@/shared/ui/avatar";
+import { SkeletonImage } from "@/shared/ui/skeleton-image";
 import { Button } from "@/shared/ui/button";
 import { LoadingState } from "@/shared/ui/spinner";
 import { earnedMedalCount, medalStatus } from "../member-medal-status";
@@ -254,7 +255,11 @@ export function Medals({ viewerId, targetId }: { viewerId: number; targetId: num
               >
                 <div className="bg-surface-tertiary rounded-32 flex size-24 items-center justify-center">
                   {isEarned ? (
-                    icon && <Image src={icon} width={80} height={80} alt="" unoptimized />
+                    <SkeletonImage
+                      src={icon}
+                      className="rounded-24 size-20"
+                      imgClassName="object-contain"
+                    />
                   ) : (
                     <Image src="/images/chat-profile-lock.svg" width={34} height={34} alt="" />
                   )}

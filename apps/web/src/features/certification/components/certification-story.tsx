@@ -1,13 +1,15 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, ImageOff, UserRound } from "lucide-react";
+import { ChevronLeft, ChevronRight, ImageOff } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { useState, type ComponentProps, type ReactNode } from "react";
 
 import AppHeader from "@/shared/layout/app-header";
 import { cn } from "@/shared/lib/utils";
+import { Avatar } from "@/shared/ui/avatar";
 import { IconButton } from "@/shared/ui/icon-button";
 import { Button } from "@/shared/ui/button";
+import { SkeletonImage } from "@/shared/ui/skeleton-image";
 
 import type { CertificationFeedItem } from "../types";
 
@@ -74,14 +76,11 @@ export default function CertificationStory({
                 ))}
               </div>
               <div className="flex items-center gap-2 px-4 py-3">
-                <span className="bg-surface-secondary text-fg-tertiary flex size-9 items-center justify-center overflow-hidden rounded-full">
-                  {item.profileImageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={item.profileImageUrl} alt="" className="size-full object-cover" />
-                  ) : (
-                    <UserRound aria-hidden className="size-5" />
-                  )}
-                </span>
+                <Avatar
+                  imageUrl={item.profileImageUrl}
+                  variant="chat"
+                  className="size-9 rounded-full"
+                />
                 <div className="min-w-0">
                   <p className="text-label-md font-label-strong text-fg-primary truncate">
                     {item.nickname ?? "알 수 없음"}
@@ -147,32 +146,30 @@ export default function CertificationStory({
 }
 
 function StoryImage({ item, onRetry }: { item: CertificationFeedItem; onRetry: () => void }) {
-  const [failed, setFailed] = useState(false);
-  if (!item.imageUrl || failed)
-    return (
-      <div className="bg-surface-secondary text-fg-tertiary rounded-12 flex h-full w-full flex-col items-center justify-center gap-2">
-        <ImageOff aria-hidden />
-        <p>사진을 불러오지 못했어요.</p>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            setFailed(false);
-            onRetry();
-          }}
-        >
-          다시 시도
-        </Button>
-      </div>
-    );
+  const [attempt, setAttempt] = useState(0);
   return (
-    // 서명 URL은 최적화하지 않는다.
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <SkeletonImage
+      key={attempt}
       src={item.imageUrl}
       alt={`${item.nickname ?? "팀원"}의 인증 사진`}
-      onError={() => setFailed(true)}
-      className="bg-surface-secondary rounded-12 max-h-full w-full object-contain"
+      className="rounded-12 bg-surface-secondary h-full w-full"
+      imgClassName="object-contain"
+      fallback={
+        <div className="text-fg-tertiary flex h-full w-full flex-col items-center justify-center gap-2">
+          <ImageOff aria-hidden />
+          <p>사진을 불러오지 못했어요.</p>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setAttempt((value) => value + 1);
+              onRetry();
+            }}
+          >
+            다시 시도
+          </Button>
+        </div>
+      }
     />
   );
 }

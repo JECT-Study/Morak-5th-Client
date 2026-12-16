@@ -1,9 +1,10 @@
 "use client";
 
 import { UserRound } from "lucide-react";
-import { useState } from "react";
 
 import { cn } from "@/shared/lib/utils";
+
+import { SkeletonImage } from "./skeleton-image";
 
 export function Avatar({
   imageUrl,
@@ -16,7 +17,6 @@ export function Avatar({
   iconClassName?: string;
   variant?: "default" | "chat";
 }) {
-  const [failedUrl, setFailedUrl] = useState<string | null>(null);
   return (
     <span
       aria-hidden
@@ -28,20 +28,25 @@ export function Avatar({
         className,
       )}
     >
-      {imageUrl && imageUrl !== failedUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={imageUrl}
-          alt=""
-          className="size-full object-cover"
-          onError={() => setFailedUrl(imageUrl)}
-        />
-      ) : variant === "chat" ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src="/images/default-avatar.svg" alt="" className="h-5/6 w-5/6 object-contain" />
-      ) : (
-        <UserRound aria-hidden className={cn("size-1/2", iconClassName)} />
-      )}
+      <SkeletonImage
+        src={imageUrl}
+        className="absolute inset-0"
+        fallback={
+          variant === "chat" ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src="/images/default-avatar.svg"
+              alt=""
+              className="absolute inset-0 m-auto h-5/6 w-5/6 object-contain"
+            />
+          ) : (
+            <UserRound
+              aria-hidden
+              className={cn("absolute inset-0 m-auto size-1/2", iconClassName)}
+            />
+          )
+        }
+      />
     </span>
   );
 }
