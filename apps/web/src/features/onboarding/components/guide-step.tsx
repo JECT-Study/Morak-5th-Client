@@ -80,7 +80,7 @@ export default function GuideStep({ confirmed, onConfirmChange }: GuideStepProps
                 </div>
               </div>
               <Accordion.Content className="pt-2 pb-4">
-                <div className="text-body-md font-body-normal text-fg-secondary">
+                <div className="text-body-md font-body-normal text-fg-secondary break-keep">
                   {(value === "point" ? body.slice(0, 1) : body).map((line) => (
                     <p key={line}>{line}</p>
                   ))}

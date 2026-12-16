@@ -26,7 +26,8 @@ function MessageTime({ createdAt }: { createdAt: string }) {
   );
 }
 
-const bubbleText = "text-body-lg font-body-normal break-all whitespace-pre-wrap";
+// 한글은 어절 단위로 줄바꿈하고, 띄어쓰기 없는 긴 URL만 글자 단위로 끊는다.
+const bubbleText = "text-body-lg font-body-normal break-keep wrap-anywhere whitespace-pre-wrap";
 
 /** 스토리 화면 연결 전에는 서버가 반환한 인용 정보만 표시한다. */
 function ReplyQuote({
