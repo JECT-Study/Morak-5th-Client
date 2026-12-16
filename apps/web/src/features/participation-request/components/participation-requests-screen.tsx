@@ -1,16 +1,16 @@
 "use client";
 
-import { Info, Users } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
+import { ManageChallengePicker } from "@/features/challenge/components/manage-challenge-picker";
 import { useChallenge } from "@/features/challenge/use-challenge";
-import { formatPoint } from "@/features/point/format";
 import { ApiError } from "@/shared/api/client";
 import { Button } from "@/shared/ui/button";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { Skeleton } from "@/shared/ui/skeleton";
+import { Toast, useToast } from "@/shared/ui/toast";
 
 import type { ParticipationRequest, RequestAction } from "../types";
 import {
@@ -37,14 +37,16 @@ const listErrorMessage = (error: Error) =>
 type Decision = { request: ParticipationRequest; action: "approve" | "reject" };
 
 /**
- * 방장 전용 참여 신청 관리. Figma "04. 방장 전용 관리 화면 — 참여 신청 관리".
- * - 대기중: 승인 대기 + 확인 전 무효 신청. 승인·거절은 확인 팝업을 거친다.
+ * 방장 전용 참여 신청 관리. Figma 대기중 `7132:30515`, 처리 완료 `7084:29231`, 빈 상태 `7255:36040`.
+ * - 위 챌린지 카드로 내가 방장인 다른 모집 중 챌린지로 바꿀 수 있다.
+ * - 대기중: 승인 대기 + 확인 전 무효 신청. 승인·거절은 확인 팝업을 거치고 끝나면 토스트로 알린다.
  * - 처리 완료: 승인(참여 확정)·거절한 신청.
- * 거절 사유 입력은 1차 MVP 범위가 아니다(시안 메모).
+ * 거절 사유 시트(`7084:28765`)는 서버 거절 API가 사유를 받지 않아 보류한다(be-handoff).
  */
 export default function ParticipationRequestsScreen() {
   const { id } = useParams<{ id: string }>();
   const { data: challenge } = useChallenge(id);
+  const toast = useToast();
   const pendingList = useParticipationRequests(id, "PENDING");
   const approvedList = useParticipationRequests(id, "ACTIVE");
   const rejectedList = useParticipationRequests(id, "REJECTED");
@@ -54,7 +56,14 @@ export default function ParticipationRequestsScreen() {
   const run = (request: ParticipationRequest, action: RequestAction) =>
     decide.mutate(
       { participationId: request.participationId, action },
-      { onSettled: () => setDecision(null) },
+      {
+        onSuccess: () => {
+          const name = request.applicant.nickname;
+          if (action === "approve") toast.show(`${name}님의 참여 신청이 승인 됐습니다.`);
+          if (action === "reject") toast.show(`${name}님의 참여 신청이 거절 됐습니다.`);
+        },
+        onSettled: () => setDecision(null),
+      },
     );
 
   const pendingItems = pendingList.data?.items ?? [];
@@ -64,51 +73,40 @@ export default function ParticipationRequestsScreen() {
     ...(rejectedList.data?.items ?? []),
   ].sort((a, b) => b.appliedAt.localeCompare(a.appliedAt));
   const pointAmount = challenge?.pointAmount ?? 0;
+  const processedLoaded = approvedList.data && rejectedList.data;
 
   return (
     <Tabs defaultValue="pending" className="flex flex-1 flex-col">
-      <TabsList>
-        <TabsTrigger value="pending" className="text-label-md h-9">
+      <ManageChallengePicker
+        challengeId={id}
+        current={challenge}
+        detail={pendingList.data ? `신청 대기 ${pendingItems.length}명` : undefined}
+        roles={["HOST"]}
+        statuses={["RECRUITING", "START_HELD"]}
+        hrefFor={(next) => `/challenges/${next}/manage/requests`}
+      />
+      <TabsList className="px-4">
+        <TabsTrigger value="pending">
           대기중{pendingList.data ? ` ${pendingItems.length}` : ""}
         </TabsTrigger>
-        <TabsTrigger value="processed" className="text-label-md h-9">
-          처리 완료
+        <TabsTrigger value="processed">
+          처리 완료{processedLoaded ? ` ${processedItems.length}` : ""}
         </TabsTrigger>
       </TabsList>
 
-      <p className="text-label-sm text-fg-tertiary flex items-center gap-2 px-6 py-3">
-        <Info aria-hidden className="size-4 shrink-0" />
-        {/* TODO: 문구는 PM 확인 전 임시. 참여 포인트는 신청할 때 이미 걸어 둔다(백엔드 위키). */}
-        {pointAmount > 0
-          ? `신청자는 참여 포인트 ${formatPoint(pointAmount)}를 걸고 신청했어요. 거절하면 전액 돌려줘요.`
-          : "승인하면 신청자에게 알림이 가고 참여가 바로 확정돼요."}
-      </p>
-
       {decide.isError && (
-        <p role="alert" className="text-label-sm text-danger px-6 pb-2">
+        <p role="alert" className="text-label-sm text-danger px-4 pt-3">
           {errorMessage(decide.error)}
         </p>
       )}
 
-      <TabsContent value="pending" className="flex flex-col">
-        {challenge && (
-          <div className="px-6">
-            <div className="rounded-12 flex items-center gap-3 px-4 py-3">
-              <span className="bg-surface-tertiary flex size-10 shrink-0 items-center justify-center rounded-full">
-                <Users aria-hidden className="text-fg-secondary size-6" />
-              </span>
-              <div className="flex flex-col gap-0.5">
-                <p className="text-body-sm font-body-normal text-fg-primary">
-                  현재 확정 {challenge.currentCount}/{challenge.capacity}명
-                </p>
-                <p className="text-label-sm text-fg-tertiary">승인 즉시 참여가 확정돼요.</p>
-              </div>
-            </div>
-          </div>
-        )}
+      <TabsContent value="pending" className="flex flex-1 flex-col">
         <RequestList
           query={pendingList}
-          empty="승인을 기다리는 신청이 없어요."
+          empty={{
+            title: "신청한 팀원이 없어요!",
+            description: "새로운 참여자가 있을 경우\n확인할 수 있어요",
+          }}
           items={pendingItems}
           render={(request) => (
             <PendingRequestCard
@@ -123,7 +121,7 @@ export default function ParticipationRequestsScreen() {
         />
       </TabsContent>
 
-      <TabsContent value="processed" className="flex flex-col">
+      <TabsContent value="processed" className="flex flex-1 flex-col">
         <RequestList
           query={{
             isPending: approvedList.isPending || rejectedList.isPending,
@@ -131,7 +129,7 @@ export default function ParticipationRequestsScreen() {
             refetch: () => Promise.all([approvedList.refetch(), rejectedList.refetch()]),
             isRefetching: approvedList.isRefetching || rejectedList.isRefetching,
           }}
-          empty="처리한 신청이 없어요."
+          empty={{ title: "처리한 신청이 없어요." }}
           items={processedItems}
           render={(request) => (
             <ProcessedRequestCard key={request.participationId} request={request} />
@@ -157,6 +155,8 @@ export default function ParticipationRequestsScreen() {
         onConfirm={() => decision && run(decision.request, decision.action)}
         pending={decide.isPending}
       />
+
+      <Toast message={toast.message} />
     </Tabs>
   );
 }
@@ -164,7 +164,7 @@ export default function ParticipationRequestsScreen() {
 type RequestListProps = {
   query: { isPending: boolean; error: Error | null; refetch: () => unknown; isRefetching: boolean };
   items: ParticipationRequest[];
-  empty: string;
+  empty: { title: string; description?: string };
   render: (request: ParticipationRequest) => ReactNode;
 };
 
@@ -174,7 +174,7 @@ function RequestList({ query, items, empty, render }: RequestListProps) {
       <div
         aria-busy="true"
         aria-label="신청 목록을 불러오는 중"
-        className="flex flex-col gap-3 px-6 pt-3"
+        className="flex flex-col gap-4 px-4 pt-4"
       >
         {[0, 1].map((key) => (
           <Skeleton key={key} className="rounded-12 h-40" />
@@ -185,7 +185,7 @@ function RequestList({ query, items, empty, render }: RequestListProps) {
   if (query.error) {
     const retryable = !(query.error instanceof ApiError && query.error.status === 403);
     return (
-      <div className="flex flex-col items-center gap-4 px-6 py-16">
+      <div className="flex flex-col items-center gap-4 px-4 py-16">
         <p className="text-body-md font-body-normal text-fg-tertiary">
           {listErrorMessage(query.error)}
         </p>
@@ -204,10 +204,15 @@ function RequestList({ query, items, empty, render }: RequestListProps) {
   }
   if (items.length === 0) {
     return (
-      <p className="text-body-md font-body-normal text-fg-tertiary px-6 py-16 text-center">
-        {empty}
-      </p>
+      <div className="flex flex-1 flex-col items-center justify-center gap-1 px-4 py-16 text-center break-keep">
+        <p className="text-title-0 font-title text-fg-primary">{empty.title}</p>
+        {empty.description && (
+          <p className="text-body-sm font-body-normal text-fg-tertiary whitespace-pre-line">
+            {empty.description}
+          </p>
+        )}
+      </div>
     );
   }
-  return <ul className="flex flex-col gap-3 px-6 pt-3 pb-8">{items.map(render)}</ul>;
+  return <ul className="flex flex-col gap-4 px-4 pt-4 pb-8">{items.map(render)}</ul>;
 }
