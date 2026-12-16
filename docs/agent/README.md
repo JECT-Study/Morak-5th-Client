@@ -6,6 +6,7 @@
 | -------------------------------------------------- | ------------------------------------------------------------------------- |
 | [status.md](status.md)                             | 지금까지 만든 것, 남은 것, BE 대기 항목, 이번 주 계획                     |
 | [figma.md](figma.md)                               | Figma 파일·페이지·섹션 노드 ID, 시안 확인 방법                            |
+| [figma-gap.md](figma-gap.md)                       | 새 Figma 시안·BE 대비 남은 차이(화면별, 노드 ID·파일 경로)                |
 | [frontend-wiki.md](frontend-wiki.md)               | BE가 정리한 화면·UX·정책 스펙(단일 기준). 화면 만들기 전 해당 절을 읽는다 |
 | [backend-contracts.md](backend-contracts.md)       | 코드로 확인한 백엔드 계약(채팅, 초대 코드, 푸시, 이미지, 인증 규칙 등)    |
 | [../webview-app-guide.md](../webview-app-guide.md) | Expo 앱(WebView 껍데기)과 브릿지 구조                                     |

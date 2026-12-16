@@ -1,7 +1,8 @@
 # Figma 시안 지도
 
-- 파일: **7팀 작업 페이지** — fileKey `tGYYF2eEWmtmJDc97IEvnl`
-  - URL 형식: `https://www.figma.com/design/tGYYF2eEWmtmJDc97IEvnl/?node-id=<노드ID의 :를 ->`
+- 파일: **7팀 작업 페이지 (NEW)** — fileKey `JPBJaIcnQtrlMqlf2LxXrr` (12월부터 기준 파일, 노드 ID는 예전 파일과 같다). 최신 차이 목록은 [figma-gap.md](figma-gap.md).
+  - URL 형식: `https://www.figma.com/design/JPBJaIcnQtrlMqlf2LxXrr/?node-id=<노드ID의 :를 ->`
+  - 예전 파일: **7팀 작업 페이지** — fileKey `tGYYF2eEWmtmJDc97IEvnl`
 - Figma MCP로 읽을 때: 섹션 노드는 메타데이터만 오므로 그 안의 **화면(frame) 노드 ID**로 `get_design_context`를 다시 부른다. 페이지 전체 메타데이터는 매우 크다(수십만 자).
 - 구현 규칙: 시안 코드를 그대로 쓰지 말고 프로젝트 토큰·`shared/ui` 컴포넌트로 옮긴다. 시안 문구는 [frontend-wiki.md](frontend-wiki.md) 정책과 충돌하면 위키·기획을 따른다(예: 약관의 이벤트·혜택 알림은 시안에 [필수]지만 광고성 수신 동의라 [선택]으로 구현).
 
