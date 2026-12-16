@@ -9,8 +9,23 @@ export const REFRESH_URL = "/api/auth/refresh";
 /** 진행 중인 재발급. 없으면 null */
 let refreshing: Promise<boolean> | null = null;
 
+/**
+ * 재발급이 401(리프레시 토큰 없음·만료·폐기)로 실패해 세션이 없다고 본 상태.
+ * 비로그인 둘러보기에서 화면마다 401 → 재발급 401이 되풀이되지 않게, 이 상태면 재발급을 보내지 않는다.
+ * 로그인은 모두 서버 리다이렉트(전체 새로고침)라 모듈이 새로 올라오며 풀린다.
+ * 다른 탭에서 로그인했을 수 있으므로 화면이 다시 보이면 풀어 한 번은 다시 시도한다.
+ */
+let sessionGone = false;
+
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") sessionGone = false;
+  });
+}
+
 /** 재발급을 시도하고 성공 여부를 돌려준다. 동시에 불리면 같은 결과를 기다린다. */
 export function refreshOnce(): Promise<boolean> {
+  if (sessionGone) return Promise.resolve(false);
   refreshing ??= requestRefresh().finally(() => {
     // 끝나면 비워서, 다음에 또 만료됐을 때 다시 재발급할 수 있게 한다.
     refreshing = null;
@@ -25,6 +40,8 @@ async function requestRefresh(): Promise<boolean> {
       credentials: "same-origin",
     });
     // TODO: 실패 코드(AUTH_007 / AUTH_003)를 구분할 필요가 있으면 본문을 읽어서 돌려준다.
+    // 401은 다시 보내도 같다(쿠키가 없거나 정리됐다). 서버 오류·네트워크 오류는 다음에 다시 시도한다.
+    if (response.status === 401) sessionGone = true;
     return response.ok;
   } catch {
     // 네트워크 오류도 실패로 본다.
