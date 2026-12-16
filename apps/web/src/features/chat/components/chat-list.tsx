@@ -1,7 +1,6 @@
 "use client";
 
 import { ChevronLeft, Image as ImageIcon, Search } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -12,6 +11,7 @@ import AppHeader from "@/shared/layout/app-header";
 import { IconButton } from "@/shared/ui/icon-button";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
+import { SkeletonImage } from "@/shared/ui/skeleton-image";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 
 import type { ChatRoomItem, ChatRoomStatus } from "../chat-api";
@@ -231,22 +231,15 @@ function ChatRow({ room }: { room: ChatRoomItem }) {
             room.status === "ENDED" && "opacity-60",
           )}
         >
-          <div className="rounded-12 bg-surface-secondary relative size-15 shrink-0 overflow-hidden">
-            {room.coverImageUrl ? (
-              <Image
-                src={room.coverImageUrl}
-                alt=""
-                fill
-                sizes="60px"
-                unoptimized
-                className="object-cover"
-              />
-            ) : (
+          <SkeletonImage
+            src={room.coverImageUrl}
+            className="rounded-12 bg-surface-secondary size-15"
+            fallback={
               <span className="text-fg-disabled absolute inset-0 flex items-center justify-center">
                 <ImageIcon aria-hidden className="size-5" />
               </span>
-            )}
-          </div>
+            }
+          />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <div className="flex items-center gap-2">
               <p className="text-label-md font-label-strong text-fg-primary min-w-0 flex-1 truncate">
