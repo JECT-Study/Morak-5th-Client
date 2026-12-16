@@ -121,6 +121,7 @@ export default function PeriodField({ control }: { control: Control<ChallengeCre
         {target && (
           <PeriodCalendar
             value={draft}
+            today={todayKst()}
             minDate={
               target === "startDate"
                 ? addDays(todayKst(), 1)
@@ -185,10 +186,13 @@ function DateButton({
  */
 function PeriodCalendar({
   value,
+  today,
   minDate,
   onSelect,
 }: {
   value: string;
+  /** KST 오늘("YYYY-MM-DD"). 달력 기본값은 기기 시간대라 KST와 날짜가 다를 수 있어 직접 넘긴다. */
+  today: string;
   minDate: string;
   onSelect: (value: string) => void;
 }) {
@@ -199,6 +203,7 @@ function PeriodCalendar({
       mode="single"
       required
       selected={selected}
+      today={fromDateString(today)}
       defaultMonth={selected ?? fromDateString(minDate)}
       disabled={(date: Date) => toDateString(date) < minDate}
       onSelect={(date) => onSelect(toDateString(date))}
