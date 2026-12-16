@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { useMyRole } from "@/features/challenge/use-my-role";
+import { ArrowRightIcon } from "@/shared/ui/icons";
 
 import { useParticipationRequests } from "../use-participation-requests";
 
@@ -38,7 +39,7 @@ export function RequestsEntryCard({
             새로운 참여 신청이 도착했어요!
           </span>
         </span>
-        <Image src="/images/arrow-right.svg" alt="" width={24} height={24} />
+        <ArrowRightIcon aria-hidden className="text-icon-sub shrink-0" />
       </Link>
     </div>
   );
