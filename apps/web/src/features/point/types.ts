@@ -1,8 +1,8 @@
 /**
- * 거래 유형. GRANT 지급, DEPOSIT 챌린지 참여로 차감, REFUND 챌린지 참여 포인트 반환.
- * 백엔드가 새 값을 더할 수 있어 string도 받는다.
+ * 거래 유형. GRANT 지급, DEPOSIT 챌린지 참여로 차감, REFUND 챌린지 참여 포인트 전액 반환,
+ * SETTLE 챌린지 결과 정산으로 반환. 백엔드가 새 값을 더할 수 있어 string도 받는다.
  */
-export type PointTransactionType = "GRANT" | "DEPOSIT" | "REFUND" | (string & {});
+export type PointTransactionType = "GRANT" | "DEPOSIT" | "REFUND" | "SETTLE" | (string & {});
 
 /** GET /points/me 거래 한 건 (Swagger TransactionResponse) */
 export type PointTransaction = {

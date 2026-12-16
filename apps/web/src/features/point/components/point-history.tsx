@@ -1,25 +1,19 @@
 "use client";
 
-import { Fragment } from "react";
+import Image from "next/image";
 
-import WatchAdCard from "@/features/ad/components/watch-ad-card";
+import WatchAdFooter from "@/features/ad/components/watch-ad-footer";
 import { Button } from "@/shared/ui/button";
-import { Separator } from "@/shared/ui/separator";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Spinner } from "@/shared/ui/spinner";
 
-import {
-  formatPoint,
-  formatPointChange,
-  formatTransactionTime,
-  toTransactionLabel,
-} from "../format";
+import { formatPointChange, formatTransactionDate, toTransactionLabel } from "../format";
 import { usePointLedger } from "../use-point-ledger";
 
 /**
- * 포인트 내역(위키 6.7). 사용 가능한 포인트와 거래 내역을 최신순으로 보여 준다.
- * 시안이 없어 기존 토큰으로 임시 구성했다.
- * 광고 보고 받기는 앱에서만 보인다(WatchAdCard). TODO: 출석 안내는 시안이 나오면 추가한다.
+ * 포인트 내역(위키 6.7, Figma `4261:35200`). 보유 포인트와 거래 내역을 최신순으로 보여 준다.
+ * 광고 보고 받기는 앱에서만 하단에 고정해 보인다(WatchAdFooter).
+ * 시안의 보유 장작·장작 탭은 장작 화면을 숨긴 결정에 따라 넣지 않았다.
  */
 export default function PointHistory() {
   const {
@@ -61,70 +55,67 @@ export default function PointHistory() {
   const transactions = data.pages.flatMap((page) => page.transactions);
 
   return (
-    <main className="flex flex-1 flex-col gap-4 p-4">
-      <section className="bg-surface-primary rounded-12 flex flex-col gap-1 p-4">
-        <h2 className="text-label-md font-label-normal text-fg-tertiary">사용 가능한 포인트</h2>
-        <p className="text-title-3 font-title text-fg-primary">{formatPoint(balance)}</p>
-      </section>
-
-      <WatchAdCard />
-
-      <section aria-label="포인트 내역" className="flex flex-col gap-2">
-        {transactions.length === 0 ? (
-          <p className="text-body-md font-body-normal text-fg-tertiary py-16 text-center">
-            아직 포인트 내역이 없어요.
+    <>
+      <main className="flex flex-1 flex-col gap-4 px-4 pt-4 pb-6">
+        <section
+          aria-label="보유 포인트"
+          className="bg-surface-selected rounded-16 flex h-[84px] flex-col justify-center gap-1 px-4 py-3"
+        >
+          <h2 className="text-label-sm font-label-normal text-fg-primary">보유 포인트</h2>
+          <p className="flex h-[30px] items-center gap-1">
+            <Image src="/images/grapic-point.svg" alt="" width={20} height={20} />
+            <span className="text-title-2-5 font-title text-fg-primary">
+              {balance.toLocaleString("ko-KR")}
+            </span>
           </p>
-        ) : (
-          <ul className="bg-surface-primary rounded-12 flex flex-col px-4">
-            {transactions.map((transaction, index) => (
-              <Fragment key={transaction.id}>
-                {index > 0 && <Separator />}
-                <li className="flex items-center justify-between gap-3 py-3">
-                  <div className="flex min-w-0 flex-col gap-0.5">
-                    <span className="text-label-lg font-label-strong text-fg-primary">
+        </section>
+
+        <section aria-label="포인트 내역" className="flex flex-col gap-2">
+          {transactions.length === 0 ? (
+            <p className="text-body-md font-body-normal text-fg-tertiary py-16 text-center">
+              아직 포인트 내역이 없어요.
+            </p>
+          ) : (
+            <ul className="divide-line-subtle flex flex-col divide-y">
+              {transactions.map((transaction) => (
+                <li key={transaction.id} className="flex h-16 items-center justify-between gap-3">
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <span className="text-label-md font-label-normal text-fg-primary truncate">
                       {toTransactionLabel(transaction)}
                     </span>
-                    {transaction.challengeTitle && (
-                      <span className="text-body-sm font-body-normal text-fg-secondary truncate">
-                        {transaction.challengeTitle}
-                      </span>
-                    )}
                     <time
                       dateTime={transaction.createdAt}
-                      className="text-body-xs font-body-normal text-fg-quaternary"
+                      className="text-body-xs font-body-normal text-fg-secondary"
                     >
-                      {formatTransactionTime(transaction.createdAt)}
+                      {formatTransactionDate(transaction.createdAt)}
                     </time>
                   </div>
-                  <div className="flex shrink-0 flex-col items-end gap-0.5">
-                    <span
-                      className={`text-label-lg font-label-strong ${transaction.amount > 0 ? "text-fg-brand-strong" : "text-fg-primary"}`}
-                    >
-                      {formatPointChange(transaction.amount)}
-                    </span>
-                    <span className="text-body-xs font-body-normal text-fg-quaternary">
-                      잔액 {formatPoint(transaction.balanceAfter)}
-                    </span>
-                  </div>
+                  <span
+                    className={`text-title-0 font-title shrink-0 ${transaction.amount > 0 ? "text-fg-brand" : "text-fg-tertiary"}`}
+                  >
+                    {formatPointChange(transaction.amount)}
+                  </span>
                 </li>
-              </Fragment>
-            ))}
-          </ul>
-        )}
+              ))}
+            </ul>
+          )}
 
-        {hasNextPage && (
-          <div className="flex justify-center">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => fetchNextPage()}
-              disabled={isFetchingNextPage}
-            >
-              {isFetchingNextPage ? <Spinner size={20} /> : "더 보기"}
-            </Button>
-          </div>
-        )}
-      </section>
-    </main>
+          {hasNextPage && (
+            <div className="flex justify-center">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => fetchNextPage()}
+                disabled={isFetchingNextPage}
+              >
+                {isFetchingNextPage ? <Spinner size={20} /> : "더 보기"}
+              </Button>
+            </div>
+          )}
+        </section>
+      </main>
+
+      <WatchAdFooter />
+    </>
   );
 }
