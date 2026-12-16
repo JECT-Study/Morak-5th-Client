@@ -113,6 +113,7 @@ export default function JudgmentScreen() {
       roles={["HOST", "DEPUTY"]}
       statuses={["IN_PROGRESS", "FINALIZING"]}
       hrefFor={(next) => `/challenges/${next}/manage/certifications`}
+      onRetry={challenge.isError ? () => void challenge.refetch() : undefined}
     />
   );
 

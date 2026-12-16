@@ -37,6 +37,8 @@ type Props = {
   statuses: readonly ChallengeStatus[];
   /** 다른 챌린지를 고르면 갈 주소 */
   hrefFor: (challengeId: number) => string;
+  /** 지금 챌린지를 불러오지 못했을 때 다시 부른다. 있으면 빈 카드 대신 안내와 재시도 버튼을 보인다. */
+  onRetry?: () => void;
 };
 
 const subtitle = (status: ChallengeStatus, detail?: string) =>
@@ -54,6 +56,7 @@ export function ManageChallengePicker({
   roles,
   statuses,
   hrefFor,
+  onRetry,
 }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -83,6 +86,24 @@ export function ManageChallengePicker({
       {canSwitch && <ArrowDownIcon aria-hidden className="text-icon-default shrink-0" />}
     </>
   ) : null;
+
+  if (!current && onRetry) {
+    return (
+      <div className="bg-background-secondary px-4 py-3">
+        <div
+          role="alert"
+          className="bg-surface-primary rounded-16 shadow-flat flex min-h-[94px] w-full items-center gap-2.5 px-4 py-2"
+        >
+          <span className="text-body-sm font-body-normal text-fg-secondary flex-1">
+            챌린지 정보를 불러오지 못했어요.
+          </span>
+          <Button variant="neutral" size="sm" onClick={onRetry}>
+            다시 시도
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   const cardClass =
     "bg-surface-primary rounded-16 shadow-flat flex min-h-[94px] w-full items-center gap-2.5 px-4 py-2";
