@@ -94,3 +94,33 @@ FE main [`edcc8be`](https://github.com/JECT-Study/Morak-5th-Client/commit/edcc8b
 FE 약관 원문에서 개인정보·인증 사진 안내의 탈퇴 후 3개월 삭제와 개인정보 처리방침의 사진 보관 기간이 일치하지 않는다. 정책 담당자가 대상·기간, 법정 보존 및 공동 기록의 예외를 확정해야 한다. [탈퇴 서비스](https://github.com/JECT-Study/Morak-5th-Server/blob/8e0710851865dae0c27685faf58502f61bef5b6b/src/main/java/com/morak/feature/user/application/service/WithdrawUserService.java), 사용자 모델과 서버 스케줄러를 확인한 범위에서는 즉시 비식별화 및 직접 업로드한 프로필 사진 삭제 시도는 있으나 탈퇴 후 3개월 삭제 작업은 찾지 못했다. 프로필 사진 삭제 성공·재시도도 보장되지 않는다.
 
 인증 사진·썸네일·채팅·기록·소셜 식별자 등 대상별 처리, 저장소와 DB 삭제, 실패 재시도·멱등성, 재가입 및 기존 데이터 이행·검증을 합의한다. 소셜 식별자 삭제와 재가입 중복 방지의 관계도 결정해야 한다. 3개월은 원문상 기간이며 구현 완료나 확정 정책을 뜻하지 않는다.
+
+## 2026-12-17 추가 요청 (새 Figma 파일 방장 관리 시안)
+
+BE main `8e07108`(변경 없음) 기준. 시안은 새 파일 `JPBJaIcnQtrlMqlf2LxXrr`. 전체 차이 목록은 [figma-gap.md](figma-gap.md).
+
+### P1 · 인증 관리 "처리완료" 탭
+
+[처리완료](https://www.figma.com/design/JPBJaIcnQtrlMqlf2LxXrr/?node-id=7084-28901) · [거절 완료 예시](https://www.figma.com/design/JPBJaIcnQtrlMqlf2LxXrr/?node-id=7255-36605)
+
+`GET /challenges/{challengeId}/certifications/pending-judgments`는 판정 대기만 준다. 인증 피드(`GET .../certifications?date=`)는 다른 팀원의 APPROVED·AUTO_APPROVED만 주고 거절은 빠지며 날짜별이라 탭을 채울 수 없다.
+
+요청: 내가 판정할 수 있는 범위(방장은 본인 제외 전원, 부방장은 방장)에서 **판정이 끝난 인증 목록**(예: `GET .../certifications/judged`, 신규 제안). 항목은 `PendingJudgment`와 같은 필드 + `status`(APPROVED·REJECTED·AUTO_APPROVED), `judgedAt`, 거절이면 `rejectReason`. 정렬·페이지(커서)·보관 기간(진행 중 챌린지 전체인지 최근 N일인지)과 탭 숫자(전체 건수)를 함께 정한다.
+
+완료 조건: 승인·거절 직후 처리완료 탭에 같은 항목이 배지와 함께 보이고 숫자가 맞는다. 판정 권한 밖 인증은 보이지 않는다.
+
+### P2 · 인증 글(캡션)
+
+[인증 카드](https://www.figma.com/design/JPBJaIcnQtrlMqlf2LxXrr/?node-id=7255-36950) · [상세 인증 탭(작업중)](https://www.figma.com/design/JPBJaIcnQtrlMqlf2LxXrr/?node-id=4127-29595)
+
+시안 인증 카드에 사진 위 한 줄 글이 있다. 지금 제출(`POST .../certifications`, multipart `image` + `certDate`)과 조회 응답에 글 필드가 없다. 제출 화면 시안에 입력 칸이 있는지 디자이너 확인이 먼저이고, 넣는다면 길이·필수 여부와 판정 대기·피드·상세 응답의 필드명을 정한다.
+
+### P3 · 참여 신청 처리 시각
+
+[처리 완료](https://www.figma.com/design/JPBJaIcnQtrlMqlf2LxXrr/?node-id=7084-29231)
+
+`GET /challenges/{challengeId}/participation-requests?status=ACTIVE|REJECTED` 항목에 승인·거절 시각(`decidedAt`)이 없어 처리 완료 탭을 처리 순으로 정렬하지 못하고 신청 시각으로 정렬한다. 거절 사유(P1 참여 신청 거절 사유)가 생기면 같은 항목에 `rejectReason`도 넣어 달라.
+
+### 참고 · 포인트 거래
+
+시안 포인트 내역의 "출석 보상", "챌린지 인증 실패(-5,000P)" 거래 유형은 서버에 없다(`PointGrantReason`은 SIGNUP_GIFT·AD_REWARD, 인증 실패 차감 없음). 기획상 생길 예정인지 확인만 필요하다. `SETTLE`은 FE에서 "챌린지 포인트 환급"으로 표시하도록 고쳤다(#341).
