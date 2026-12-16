@@ -9,6 +9,7 @@ import { toOnboardingRequest, type ProfileForm } from "@/features/onboarding/pro
 import { useProfileForm } from "@/features/onboarding/use-profile-form";
 import { NICKNAME_TAKEN } from "@/features/onboarding/use-onboarding-mutations";
 import AppHeader from "@/shared/layout/app-header";
+import { canGoBackInApp } from "@/shared/navigation/history";
 import { Button } from "@/shared/ui/button";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -98,7 +99,9 @@ function ProfileEditForm({ profile, nickname }: { profile: UserProfile; nickname
   const [leaving, setLeaving] = useState(false);
   const dirty = !sameRequest(form, initial);
 
-  const goMyPage = () => router.replace("/my");
+  // 정보 수정은 마이페이지에서만 들어오므로 기록을 되돌려 나간다. replace로 가면 마이페이지가 두 번 쌓여
+  // 뒤로가기를 한 번 더 눌러야 한다. 이 화면으로 바로 들어왔으면(기록 없음) 마이페이지로 바꿔 넣는다.
+  const goMyPage = () => (canGoBackInApp() ? router.back() : router.replace("/my"));
 
   const submit = () => {
     if (!validate()) return;
