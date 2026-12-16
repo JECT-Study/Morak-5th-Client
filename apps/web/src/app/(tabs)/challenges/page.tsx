@@ -1,4 +1,5 @@
 import { SquarePlus } from "lucide-react";
+import { Suspense } from "react";
 
 import LoginRequiredLink from "@/features/auth/components/login-required-link";
 import RecruitingChallenges from "@/features/challenge/components/recruiting/recruiting-challenges";
@@ -18,7 +19,10 @@ export default function RecruitingChallengesPage() {
           </IconButton>
         }
       />
-      <RecruitingChallenges />
+      {/* 검색 조건을 URL 쿼리에서 읽으므로 Suspense로 감싼다. */}
+      <Suspense>
+        <RecruitingChallenges />
+      </Suspense>
     </>
   );
 }
