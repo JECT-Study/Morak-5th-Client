@@ -40,8 +40,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="ko" className="antialiased">
       <body className="bg-surface-tertiary">
         <Providers>
-          {/* 모바일 화면 폭으로 가운데 정렬한다. 넓은 화면에서는 양옆에 바깥 배경이 보인다. */}
-          <div className="max-w-app bg-background-primary mx-auto flex min-h-dvh w-full flex-col">
+          {/* 모바일 화면 폭으로 가운데 정렬한다. 넓은 화면에서는 양옆에 바깥 배경이 보인다.
+              단계 전환 슬라이드처럼 옆에서 들어오는 화면이 가로 스크롤을 만들지 않게 가로 넘침을 자른다. */}
+          <div className="max-w-app bg-background-primary mx-auto flex min-h-dvh w-full flex-col overflow-x-clip">
             {children}
           </div>
         </Providers>
