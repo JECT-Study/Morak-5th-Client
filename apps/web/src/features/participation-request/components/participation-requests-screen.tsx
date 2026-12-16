@@ -45,7 +45,8 @@ type Decision = { request: ParticipationRequest; action: "approve" | "reject" };
  */
 export default function ParticipationRequestsScreen() {
   const { id } = useParams<{ id: string }>();
-  const { data: challenge } = useChallenge(id);
+  const challengeQuery = useChallenge(id);
+  const challenge = challengeQuery.data;
   const toast = useToast();
   const pendingList = useParticipationRequests(id, "PENDING");
   const approvedList = useParticipationRequests(id, "ACTIVE");
@@ -84,6 +85,7 @@ export default function ParticipationRequestsScreen() {
         roles={["HOST"]}
         statuses={["RECRUITING", "START_HELD"]}
         hrefFor={(next) => `/challenges/${next}/manage/requests`}
+        onRetry={challengeQuery.isError ? () => void challengeQuery.refetch() : undefined}
       />
       <TabsList className="px-4">
         <TabsTrigger value="pending">
