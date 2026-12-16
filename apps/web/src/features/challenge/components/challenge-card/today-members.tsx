@@ -23,7 +23,11 @@ export default function TodayMembers({ members, certifiedCount, targetCount }: T
           <span className="font-body-normal text-fg-tertiary">/ {targetCount}명</span>
         </span>
       </p>
-      <ul className="flex scrollbar-none gap-1 overflow-x-auto [&::-webkit-scrollbar]:hidden">
+      <ul
+        // 홈 캐러셀이 이 영역의 터치 스와이프를 가져가지 않게 표시한다.
+        data-horizontal-scroll
+        className="flex scrollbar-none gap-1 overflow-x-auto [&::-webkit-scrollbar]:hidden"
+      >
         {members.map((member) => (
           <li
             key={member.key}

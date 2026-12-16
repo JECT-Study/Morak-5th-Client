@@ -43,7 +43,8 @@ function ReplyQuote({
       type="button"
       disabled={!reply.certDate || !onOpen}
       onClick={(event) => onOpen?.(reply, event.currentTarget)}
-      className={`rounded-8 mb-2 px-3 py-2 ${mine ? "bg-surface-primary/20" : "bg-surface-tertiary"}`}
+      // 버튼은 기본이 인라인이라 본문이 옆으로 붙는다. 한 줄을 다 차지하게 해 본문을 아래에 둔다.
+      className={`rounded-8 mb-2 block w-full px-3 py-2 ${mine ? "bg-surface-primary/20" : "bg-surface-tertiary"}`}
     >
       <p className="text-label-xs font-label-strong">
         {reply.authorNickname
