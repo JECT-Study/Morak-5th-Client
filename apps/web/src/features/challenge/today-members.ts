@@ -3,6 +3,8 @@ import type { ChallengeView, MyChallengeCardData } from "./types";
 /** 홈 카드 "오늘 인증한 팀원" 한 칸 */
 export type TodayMember = {
   key: string;
+  userId?: number;
+  submittedAt?: string;
   /** "나" 또는 닉네임. 팀원 목록을 못 받았으면 null(이름 줄을 비운다) */
   name: string | null;
   /** 오늘 승인된 인증 사진. 없으면 빈 아바타 */
@@ -65,6 +67,8 @@ export const buildTodayMembers = (
     return [
       ...photos.map((photo) => ({
         key: String(photo.memberId),
+        userId: photo.memberId,
+        submittedAt: photo.certifiedAt,
         name: photo.memberId === myUserId ? "나" : null,
         imageUrl: photo.imageUrl,
         label: formatMemberTime(photo.certifiedAt),
@@ -99,6 +103,8 @@ export const buildTodayMembers = (
       const submitted = isMe && challenge.myTodayStatus !== null;
       return {
         key: String(p.userId),
+        userId: photo ? p.userId : undefined,
+        submittedAt: photo?.certifiedAt,
         name: isMe ? "나" : (p.nickname ?? "알 수 없음"),
         imageUrl: photo?.imageUrl ?? null,
         label: photo ? formatMemberTime(photo.certifiedAt) : submitted ? "인증완료" : "인증 전",

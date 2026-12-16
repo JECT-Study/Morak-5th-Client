@@ -2,6 +2,18 @@
 
 import { Camera, ChevronRight, CircleCheck } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
+
+import CertificationStory from "@/features/certification/components/certification-story";
+import {
+  StoryReplyForm,
+  useStoryReply,
+} from "@/features/certification/components/story-reply-composer";
+import { useCertificationFeed } from "@/features/certification/use-certification";
+import { useStoryHistory } from "@/features/certification/use-story-history";
+import { useChatRoom } from "@/features/chat/use-chat-room";
+import { todayKst } from "@/shared/lib/date";
 
 import { useMyInfo } from "@/features/auth/use-my-info";
 import { cn } from "@/shared/lib/utils";
@@ -51,6 +63,9 @@ export default function ChallengeCard({
   nearby = true,
   className,
 }: ChallengeCardProps) {
+  const history = useStoryHistory<{ userId: number; date: string; submittedAt: string }>();
+  const router = useRouter();
+  const trigger = useRef<HTMLButtonElement | null>(null);
   const pending = challenge.phase === "PENDING_APPROVAL";
   const today = challenge.todayCertifications;
   const showMembers = pending || (challenge.phase === "IN_PROGRESS" && today !== null);
@@ -108,6 +123,10 @@ export default function ChallengeCard({
           <div className="bg-surface-primary rounded-16 flex flex-col gap-2.5 px-3 pt-4 pb-3">
             {showMembers && (
               <TodayMembers
+                onOpen={(userId, submittedAt, button) => {
+                  trigger.current = button;
+                  history.open({ userId, date: todayKst(), submittedAt });
+                }}
                 members={members}
                 certifiedCount={today?.certifiedCount ?? 0}
                 targetCount={today?.targetCount ?? challenge.memberCount}
@@ -142,6 +161,84 @@ export default function ChallengeCard({
           </div>
         )}
       </div>
+      {history.story && (
+        <HomeStory
+          challengeId={String(challenge.id)}
+          target={history.story}
+          onClose={history.close}
+          onSent={() => {
+            history.finish();
+            router.push(`/challenges/${challenge.id}/chat`);
+          }}
+          epoch={history.epoch}
+          trigger={trigger}
+        />
+      )}
     </article>
+  );
+}
+
+function HomeStory({
+  challengeId,
+  target,
+  onClose,
+  trigger,
+  onSent,
+  epoch,
+}: {
+  challengeId: string;
+  target: { userId: number; date: string; submittedAt: string };
+  onClose: () => void;
+  trigger: React.RefObject<HTMLButtonElement | null>;
+  onSent: () => void;
+  epoch: React.RefObject<number>;
+}) {
+  const feed = useCertificationFeed(challengeId, target.date, true);
+  const room = useChatRoom(Number(challengeId));
+  const reply = useStoryReply(
+    room,
+    (sentEpoch) => {
+      if (sentEpoch === epoch.current) onSent();
+    },
+    epoch,
+  );
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const items = (feed.data?.certDate === target.date ? feed.data.items : []).filter(
+    (item) =>
+      item.imageUrl && (item.mine || item.status === "APPROVED" || item.status === "AUTO_APPROVED"),
+  );
+  const initial = items.find(
+    (item) =>
+      item.userId === target.userId &&
+      Date.parse(item.submittedAt) === Date.parse(target.submittedAt),
+  );
+  const active = items.find(
+    (item) => item.certificationId === (selectedId ?? initial?.certificationId),
+  );
+  return (
+    <CertificationStory
+      items={items}
+      selectedId={selectedId ?? initial?.certificationId ?? -1}
+      onSelect={setSelectedId}
+      onClose={onClose}
+      locked={reply.sentId !== null}
+      footer={
+        active && (active.status === "APPROVED" || active.status === "AUTO_APPROVED") ? (
+          <StoryReplyForm
+            room={room}
+            reply={reply}
+            certificationId={active.certificationId}
+            allowSending
+          />
+        ) : null
+      }
+      loading={feed.isPending}
+      failed={feed.isError}
+      onRetryImage={() => void feed.refetch()}
+      onCloseAutoFocus={(event) => {
+        event.preventDefault();
+        trigger.current?.focus();
+      }}
+    />
   );
 }

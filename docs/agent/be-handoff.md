@@ -12,6 +12,8 @@
 
 현재 `GET /users/me/participations?status=HOME`의 `todayTeamCertifications`는 `certifiedCount`(당일 제출 인원), `targetCount`, `photos[{userId, thumbnailUrl, submittedAt}]`(승인 사진만)이다. `myTodayStatus`는 본인 것. FE는 닉네임을 위해 카드별 `GET /challenges/{id}`의 `participants`를 조합하지만, 다른 팀원이 **제출 후 검수 중**인지 식별하지 못한다. 요약은 이미 제출 수 `certifiedCount`를 사용한다.
 
+- 추가 요청: `MyChallengeItem.TodayTeamCertifications.Photo` 레코드와 조회 select에 `certificationId`(long)를 포함해 기존 `GET /challenges/{challengeId}/certifications/{certificationId}` 또는 피드에서 누른 인증을 정확히 먼저 열 수 있도록 한다. FE는 ID가 제공되면 우선 사용하고 없으면 팀원 ID와 당일 피드 대조로 폴백한다.
+
 요청: 기존 HOME 행에 팀원별 `members[{userId,nickname,profileImageUrl,submissionStatus,submittedAt,thumbnailUrl}]` 또는 동등한 일괄 필드 제공. 예시 상태 `NOT_SUBMITTED | PENDING_REVIEW | APPROVED | REJECTED`는 제안이며 재제출·거절 및 노출 정책은 BE와 확정한다. 당일 기준 시간대(KST), 대상 멤버·정렬, 비인증일 null, 비공개 사진 권한·서명 URL을 명세한다. `status=PENDING`의 승인대기 카드에 필요한 멤버 닉네임 제공 가능 여부와 비공개 노출 범위도 별도 합의한다.
 
 완료 조건: 제출 2명(승인 1·검수 중 1)과 미제출자를 이름별로 구분하고 요약 2명이 일치한다. 카드별 상세 N+1 없이 조회하며, 검수 중 사진은 권한 정책을 지킨다. 승인대기 카드의 노출 허용 범위도 확인한다.
