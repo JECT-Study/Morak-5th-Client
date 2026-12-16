@@ -25,7 +25,7 @@ import { markChatRead } from "../chat-api";
 import { chatReadOnlyReason } from "../read-only";
 import { chatRoomsKey, useChatChallenge, useChatRoomIdentity } from "../use-chat-list";
 import type { ChatMessage, ChatReply } from "../type";
-import { CONNECTION_FAILED, useChatRoom } from "../use-chat-room";
+import { useChatRoom } from "../use-chat-room";
 import { ChatInput, ChatReadOnlyNotice, type ReadOnlyReason } from "./chat-input";
 import ChatRoomHeader from "./chat-room-header";
 import { MemberProfile } from "./member-profile";
@@ -414,12 +414,10 @@ function ConnectionNotice({
             로그인
           </Link>
         )}
-        {/* 여러 번 연결하지 못해 재연결을 멈춘 경우. 사용자가 눌러야 다시 시도한다 */}
-        {error?.code === CONNECTION_FAILED && (
-          <button type="button" onClick={onReconnect} className="ml-1 underline">
-            다시 연결
-          </button>
-        )}
+        {/* 다시 연결해도 소용없는 에러라 자동 재연결을 멈춘 경우. 사용자가 눌러야 다시 시도한다 */}
+        <button type="button" onClick={onReconnect} className="ml-1 underline">
+          다시 연결
+        </button>
       </p>
     );
   }

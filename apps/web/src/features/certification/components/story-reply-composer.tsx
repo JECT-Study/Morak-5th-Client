@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef, useState, type FormEvent } from "react";
 
-import { CONNECTION_FAILED, useChatRoom } from "@/features/chat/use-chat-room";
+import { useChatRoom } from "@/features/chat/use-chat-room";
 import { Button } from "@/shared/ui/button";
 
 export function useStoryReply(
@@ -98,7 +98,7 @@ export function StoryReplyForm({
           {room.error?.message ?? "채팅에 연결하는 중이에요."}
         </p>
       )}
-      {room.error?.code === CONNECTION_FAILED && (
+      {room.status === "error" && (
         <Button type="button" size="sm" variant="outline" onClick={room.reconnect}>
           다시 연결
         </Button>
