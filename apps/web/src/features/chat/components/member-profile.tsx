@@ -58,7 +58,7 @@ export function MemberProfile({
           ) : profile.isError ? (
             <QueryError error={profile.error} retry={() => void profile.refetch()} />
           ) : (
-            <div>
+            <div className="flex flex-1 flex-col">
               <section className="flex flex-col gap-6 p-4" aria-label="프로필 정보">
                 <div className="flex items-center gap-4">
                   <Avatar imageUrl={profile.data.profileImageUrl} className="!rounded-16 size-14" />
@@ -96,7 +96,7 @@ export function MemberProfile({
                   )}
                 </div>
               </section>
-              <Tabs.Root defaultValue="record">
+              <Tabs.Root defaultValue="record" className="flex flex-1 flex-col">
                 <Tabs.List aria-label="프로필 탭" className="border-line-subtle flex border-b px-4">
                   {(
                     [
@@ -113,7 +113,7 @@ export function MemberProfile({
                     </Tabs.Trigger>
                   ))}
                 </Tabs.List>
-                <Tabs.Content value="record">
+                <Tabs.Content value="record" className="flex flex-1 flex-col">
                   {record.isPending ? (
                     <LoadingState label="팀원 기록 불러오는 중" />
                   ) : record.isError ? (
@@ -122,7 +122,7 @@ export function MemberProfile({
                     <Record record={record.data} />
                   )}
                 </Tabs.Content>
-                <Tabs.Content value="medal">
+                <Tabs.Content value="medal" className="flex flex-1 flex-col">
                   <Medals viewerId={viewerId} targetId={targetId} />
                 </Tabs.Content>
               </Tabs.Root>
