@@ -1,8 +1,5 @@
 import { Client, ReconnectionTimeMode } from "@stomp/stompjs";
 
-/** 연결에 성공하지 못한 채 연속으로 이만큼 끊기면 재연결을 멈춘다(5·10·20·30·30초, 약 1분 반) */
-export const MAX_CONNECT_FAILURES = 5;
-
 type CreateChatSocketOptions = {
   brokerURL: string;
   getConnectHeaders: () => Promise<Record<string, string>>; // 연결할 때마다 티켓을 새로 받음
@@ -14,17 +11,13 @@ type CreateChatSocketOptions = {
    * 다시 연결해도 소용없는 에러(예: 참가자가 아님)면 받는 쪽에서 client.deactivate()로 멈춘다.
    */
   onError?: (error: { code: string | undefined; message: string }, client: Client) => void;
-  /**
-   * 연결하지 못하고 연속으로 MAX_CONNECT_FAILURES번 끊겨 재연결을 멈췄을 때(서버 다운·프록시 설정 오류 등).
-   * 그대로 두면 끊길 때마다 티켓을 새로 받으며 끝없이 재시도한다. 다시 연결하려면 client.activate()를 부른다.
-   */
-  onGiveUp?: () => void;
 };
 
+/**
+ * 채팅 STOMP 클라이언트. 끊기면 멈추지 않고 계속 다시 연결한다(받는 쪽이 deactivate하기 전까지).
+ * 다시 연결할 때마다 beforeConnect에서 티켓을 새로 받는다.
+ */
 export function createChatSocket(options: CreateChatSocketOptions): Client {
-  /** 마지막으로 연결에 성공한 뒤 연속으로 끊긴 횟수 */
-  let failures = 0;
-
   const client = new Client({
     brokerURL: options.brokerURL,
     webSocketFactory: options.webSocketFactory,
@@ -34,23 +27,14 @@ export function createChatSocket(options: CreateChatSocketOptions): Client {
     maxReconnectDelay: 30_000,
     heartbeatIncoming: 10000,
     heartbeatOutgoing: 10000,
+    // 하트비트가 끊기면 닫힘 응답을 기다리지 않고 소켓을 버린다.
+    // 네트워크가 죽은 소켓은 close()가 오래 걸려 그동안 '연결됨'으로 남고 재연결도 시작되지 않는다.
+    discardWebsocketOnCommFailure: true,
     beforeConnect: async (c) => {
       c.connectHeaders = await options.getConnectHeaders();
     },
-    onConnect: () => {
-      failures = 0;
-      options.onConnect(client);
-    },
-    onWebSocketClose: () => {
-      options.onDisconnect?.();
-      // 직접 멈춘(deactivate) 경우는 세지 않는다.
-      if (!client.active) return;
-      failures += 1;
-      if (failures < MAX_CONNECT_FAILURES) return;
-      failures = 0; // 다시 activate하면 처음부터 센다
-      void client.deactivate();
-      options.onGiveUp?.();
-    },
+    onConnect: () => options.onConnect(client),
+    onWebSocketClose: () => options.onDisconnect?.(),
     onStompError: (frame) => {
       // 백엔드는 에러 코드를 code 헤더로 보낸다 (예: CHAT_008 티켓 만료)
       options.onError?.(
@@ -61,4 +45,30 @@ export function createChatSocket(options: CreateChatSocketOptions): Client {
   });
 
   return client;
+}
+
+/**
+ * 기다리던 재연결 간격을 버리고 지금 바로 다시 연결한다(간격도 5초부터 다시 센다).
+ * 멈춘(deactivate) client도 다시 시작한다. 이미 연결돼 있으면 그대로 둔다.
+ */
+export async function reconnectNow(client: Client) {
+  if (client.connected) return;
+  await client.deactivate({ force: true });
+  client.activate();
+}
+
+/**
+ * 네트워크가 돌아오거나(online) 화면이 다시 보이면(visibilitychange → visible) onResume을 부른다.
+ * 앱 WebView가 백그라운드에서 돌아올 때도 visibilitychange가 온다. 해제 함수를 돌려준다.
+ */
+export function watchResume(onResume: () => void) {
+  const onVisibilityChange = () => {
+    if (document.visibilityState === "visible") onResume();
+  };
+  window.addEventListener("online", onResume);
+  document.addEventListener("visibilitychange", onVisibilityChange);
+  return () => {
+    window.removeEventListener("online", onResume);
+    document.removeEventListener("visibilitychange", onVisibilityChange);
+  };
 }
