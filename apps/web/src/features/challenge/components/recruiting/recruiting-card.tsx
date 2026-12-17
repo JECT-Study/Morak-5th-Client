@@ -12,17 +12,25 @@ import { CATEGORY_META } from "../category-picker";
 /**
  * 모집중 목록의 챌린지 한 줄(위키 5.2: 카테고리, 제목, 기간, 참여 포인트, 인원). 누르면 상세로 간다.
  * 인증 방법은 목록 응답에 없어 표시하지 않는다.
+ * 같은 카드를 마이페이지 "챌린지 기록"(Figma `7321:27368`)이 `ended`로 쓴다. 끝난 챌린지라 모집 마감 배지와 시작 D-day는 숨긴다.
  */
-export default function RecruitingCard({ challenge }: { challenge: ChallengeListItem }) {
+export default function RecruitingCard({
+  challenge,
+  ended = false,
+}: {
+  challenge: ChallengeListItem;
+  ended?: boolean;
+}) {
   const { id, title, category, startDate, endDate, capacity, currentCount, pointAmount } =
     challenge;
-  const isFull = currentCount >= capacity;
+  const isFull = !ended && currentCount >= capacity;
   const [today, setToday] = useState<Date | null>(null);
 
   useEffect(() => {
+    if (ended) return;
     const timer = window.setTimeout(() => setToday(new Date()), 0);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [ended]);
 
   return (
     <Link
