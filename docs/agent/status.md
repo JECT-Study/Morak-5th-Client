@@ -11,7 +11,7 @@ main `e37b096` 기준. 화면 스펙은 [frontend-wiki.md](frontend-wiki.md), �
   - #337(리뷰 중) 참여 신청 관리 새 시안(`7132:30515`): 탭 건수, 새 카드·배지, 상대 신청 시각, 빈 상태, 토스트. 거절 사유 시트는 BE 대기.
   - #339(머지) 팀원 탭 참여 신청 진입 카드(`7084:28135`).
   - #341(머지) 포인트 내역 새 시안(`4261:35200`): 보유 포인트 카드, 줄 목록, 하단 고정 광고 버튼, 시안 라벨, `SETTLE` → "챌린지 포인트 환급". 장작 칸·탭은 오너 결정 대기.
-  - #363 마이페이지 챌린지 기록(`7321:27368`): `/my/challenges` 제목을 "챌린지 기록"으로, 카드를 시안의 모집 카드(`RecruitingCard`의 `ended`: 모집 마감 배지·시작 D-day 숨김)로 바꿨다. 데이터는 기존 `GET /users/me/participations?status=ARCHIVE`로 충분해 BE 요청 없음. 옆의 참고 이미지(도전 기록 요약·진행중/지난 구분·완주/퇴장 배지)는 프레임 밖 래스터라 반영하지 않았다. 캡처 `docs/agent/verification/challenge-record/`.
+  - #366 마이페이지 챌린지 기록(`7321:27368`): `/my/challenges` 제목을 "챌린지 기록"으로, 카드를 시안의 모집 카드(`RecruitingCard`의 `ended`: 모집 마감 배지·시작 D-day 숨김)로 바꿨다. 데이터는 기존 `GET /users/me/participations?status=ARCHIVE`로 충분해 BE 요청 없음. 옆의 참고 이미지(도전 기록 요약·진행중/지난 구분·완주/퇴장 배지)는 프레임 밖 래스터라 반영하지 않았다. 캡처 `docs/agent/verification/challenge-record/`.
   - 캡처는 `docs/agent/verification/<주제>/`(격리 모의 응답 375px).
 
 - BE 계약 요청: [팀 전달용 갱신본](be-handoff.md)에 참여 거절 사유, 초대 코드, 푸시, 광고 동의와 탈퇴 보관 기간을 정리했다. 초대 코드 시안 추가 확인과 BE·정책 담당자 합의가 남았다.
