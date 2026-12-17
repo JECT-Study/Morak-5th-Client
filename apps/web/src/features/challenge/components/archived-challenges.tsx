@@ -1,19 +1,15 @@
 "use client";
 
-import { ChevronRight, ImageIcon } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
-
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 import type { MyParticipationItem } from "../types";
 import { useArchivedChallenges } from "../use-archived-challenges";
-import { formatPeriod } from "../utils";
-import { CATEGORY_META } from "./category-picker";
+import RecruitingCard from "./recruiting/recruiting-card";
 
 /**
- * 종료된 챌린지 전체 기록(위키 6.8). 과거 챌린지를 최근 순으로 보이고, 정상·조기 종료를 구분해 표시하지 않는다.
+ * 챌린지 기록(Figma `7321:27368`, 위키 6.8). 과거 챌린지를 최근 순으로 보이고, 정상·조기 종료를 구분해 표시하지 않는다.
+ * 카드는 시안대로 모집 카드(`Challge card/`)를 쓴다.
  * 누르면 당시 상세로 간다(종료된 챌린지는 상세가 읽기 전용이고, 인증 탭에서 지난 인증 사진을 볼 수 있다).
  * TODO: 범위(폐기된 챌린지 포함 여부 등)는 [OPEN, FE-O8]이라 서버가 주는 보관함 목록을 그대로 보인다.
  */
@@ -34,11 +30,11 @@ export default function ArchivedChallenges() {
       <main
         aria-busy="true"
         aria-label="지난 챌린지를 불러오는 중"
-        className="flex flex-col gap-3 p-4"
+        className="flex flex-col gap-4 p-4"
       >
-        <Skeleton className="rounded-12 h-20" />
-        <Skeleton className="rounded-12 h-20" />
-        <Skeleton className="rounded-12 h-20" />
+        <Skeleton className="rounded-16 h-30" />
+        <Skeleton className="rounded-16 h-30" />
+        <Skeleton className="rounded-16 h-30" />
       </main>
     );
   }
@@ -67,10 +63,10 @@ export default function ArchivedChallenges() {
 
   return (
     <main className="flex flex-col gap-3 p-4">
-      <ul aria-label="지난 챌린지" className="flex flex-col gap-3">
+      <ul aria-label="지난 챌린지" className="flex flex-col gap-4">
         {items.map((item) => (
           <li key={item.participationId}>
-            <ArchivedItem item={item} />
+            <RecruitingCard challenge={toCard(item)} ended />
           </li>
         ))}
       </ul>
@@ -89,39 +85,15 @@ export default function ArchivedChallenges() {
   );
 }
 
-function ArchivedItem({ item }: { item: MyParticipationItem }) {
-  return (
-    <Link
-      href={`/challenges/${item.challengeId}`}
-      className="bg-surface-primary rounded-12 focus-visible:ring-line-focus flex items-center gap-3 p-3 focus-visible:ring-2 focus-visible:outline-none"
-    >
-      <span className="bg-surface-secondary text-fg-quaternary rounded-8 relative flex size-14 shrink-0 items-center justify-center overflow-hidden">
-        {item.coverImageUrl ? (
-          // 5분짜리 서명 주소라 최적화하지 않는다
-          <Image
-            src={item.coverImageUrl}
-            alt=""
-            fill
-            sizes="56px"
-            unoptimized
-            className="object-cover"
-          />
-        ) : (
-          <ImageIcon aria-hidden className="size-6" />
-        )}
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-label-sm font-label-normal text-fg-tertiary">
-          {CATEGORY_META[item.category]?.label ?? item.category}
-        </span>
-        <span className="text-label-lg font-label-strong text-fg-primary truncate">
-          {item.title}
-        </span>
-        <span className="text-label-sm text-fg-tertiary">
-          {formatPeriod(item.startDate, item.endDate)}
-        </span>
-      </span>
-      <ChevronRight aria-hidden className="text-fg-tertiary size-5 shrink-0" />
-    </Link>
-  );
-}
+const toCard = (item: MyParticipationItem) => ({
+  id: item.challengeId,
+  title: item.title,
+  description: item.description,
+  category: item.category,
+  startDate: item.startDate,
+  endDate: item.endDate,
+  capacity: item.capacity,
+  currentCount: item.currentCount,
+  pointAmount: item.pointAmount,
+  coverImageUrl: item.coverImageUrl,
+});

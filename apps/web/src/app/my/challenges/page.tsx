@@ -4,7 +4,7 @@ import AppHeader from "@/shared/layout/app-header";
 export default function ArchivedChallengesPage() {
   return (
     <>
-      <AppHeader nested title="종료된 챌린지" backHref="/my" />
+      <AppHeader nested title="챌린지 기록" backHref="/my" />
       <ArchivedChallenges />
     </>
   );
