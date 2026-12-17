@@ -9,7 +9,7 @@ export type TodayMember = {
   name: string | null;
   /** 오늘 승인된 인증 사진. 없으면 빈 아바타 */
   imageUrl: string | null;
-  /** 인증 시각("6:12분") · "인증 전" · "인증완료" · "승인대기" · "???" */
+  /** 인증 시각("06:12") · "인증 전" · "인증완료" · "승인대기" · "???" */
   label: string;
   /** 승인 대기 카드라 잠금 아이콘을 보인다 */
   locked: boolean;
@@ -18,13 +18,10 @@ export type TodayMember = {
 type Participant = NonNullable<ChallengeView["participants"]>[number];
 
 /**
- * "2026-10-05T06:12:00+09:00" → "6:12분"(시안 표기).
+ * "2026-10-05T06:12:00+09:00" → "06:12". 인증 탭·스토리와 같은 24시간 표기다.
  * 서버가 KST 오프셋을 붙여 준다고 보고 문자열에서 꺼낸다(서버 렌더링 시간대와 무관하게 같게 나온다).
  */
-export const formatMemberTime = (submittedAt: string) => {
-  const [hour, minute] = submittedAt.slice(11, 16).split(":");
-  return `${Number(hour)}:${minute}분`;
-};
+export const formatMemberTime = (submittedAt: string) => submittedAt.slice(11, 16);
 
 /**
  * 카드에 보일 팀원 칸. 나를 맨 앞에, 그다음 오늘 인증한 순, 나머지 순으로 둔다.

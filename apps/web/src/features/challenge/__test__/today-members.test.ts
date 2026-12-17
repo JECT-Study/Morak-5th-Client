@@ -34,8 +34,8 @@ const participants = [
 ];
 
 describe("formatMemberTime", () => {
-  it("시안처럼 앞자리 0을 빼고 분을 붙인다", () => {
-    expect(formatMemberTime("2026-12-14T06:12:00+09:00")).toBe("6:12분");
+  it("24시간 시:분으로 앞자리 0을 살려 보인다", () => {
+    expect(formatMemberTime("2026-12-14T06:12:00+09:00")).toBe("06:12");
   });
 });
 
@@ -44,7 +44,7 @@ describe("buildTodayMembers", () => {
     const members = buildTodayMembers(card(), participants, 10);
     expect(members.map((m) => [m.name, m.label, m.imageUrl])).toEqual([
       ["나", "인증 전", null],
-      ["양파깡", "6:12분", "/a.png"],
+      ["양파깡", "06:12", "/a.png"],
       ["혜진", "인증 전", null],
     ]);
   });
@@ -57,7 +57,7 @@ describe("buildTodayMembers", () => {
   it("팀원 목록이 없으면 사진 칸과 남은 빈칸만 이름 없이 만든다", () => {
     const members = buildTodayMembers(card(), undefined, 10);
     expect(members.map((m) => [m.name, m.label])).toEqual([
-      [null, "6:12분"],
+      [null, "06:12"],
       [null, "인증 전"],
       [null, "인증 전"],
     ]);
@@ -70,7 +70,7 @@ describe("buildTodayMembers", () => {
       undefined,
       10,
     );
-    expect(members.map((m) => m.label)).toEqual(["6:12분", "인증완료", "인증 전"]);
+    expect(members.map((m) => m.label)).toEqual(["06:12", "인증완료", "인증 전"]);
   });
 
   it("승인 대기면 나는 승인대기, 다른 팀원은 잠금과 ???로 보인다", () => {
