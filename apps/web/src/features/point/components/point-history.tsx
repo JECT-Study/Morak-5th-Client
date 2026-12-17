@@ -2,11 +2,13 @@
 
 import Image from "next/image";
 import { Tabs } from "radix-ui";
+import { useState } from "react";
 
 import WatchAdFooter from "@/features/ad/components/watch-ad-footer";
 import { AccountGate } from "@/features/records/components/account-gate";
 import { WoodHistory } from "@/features/records/components/wood-history";
 import { useWoodLedger } from "@/features/records/use-records";
+import AppHeader from "@/shared/layout/app-header";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Spinner } from "@/shared/ui/spinner";
@@ -19,14 +21,30 @@ import { usePointLedger } from "../use-point-ledger";
  * 광고 보고 받기는 앱에서만 하단에 고정해 보인다(WatchAdFooter).
  */
 export default function PointHistory() {
-  return <AccountGate>{(userId) => <History userId={userId} key={userId} />}</AccountGate>;
+  const [tab, setTab] = useState("point");
+  return (
+    <>
+      <AppHeader nested title={tab === "wood" ? "장작 내역" : "포인트 내역"} />
+      <AccountGate>
+        {(userId) => <History userId={userId} key={userId} tab={tab} setTab={setTab} />}
+      </AccountGate>
+    </>
+  );
 }
 
-function History({ userId }: { userId: number }) {
+function History({
+  userId,
+  tab,
+  setTab,
+}: {
+  userId: number;
+  tab: string;
+  setTab: (value: string) => void;
+}) {
   const points = usePointLedger();
   const wood = useWoodLedger(userId);
   return (
-    <Tabs.Root defaultValue="point" className="flex flex-1 flex-col">
+    <Tabs.Root value={tab} onValueChange={setTab} className="flex flex-1 flex-col">
       <section
         aria-label="보유 재화"
         className="bg-surface-selected rounded-16 mx-4 mt-4 mb-2 flex h-[84px] items-center px-4"
@@ -42,7 +60,8 @@ function History({ userId }: { userId: number }) {
         </div>
         <div className="flex flex-1 flex-col gap-1">
           <h2 className="text-label-sm font-label-normal text-fg-primary">보유 장작</h2>
-          <p className="text-title-2-5 font-title text-fg-primary h-[30px]">
+          <p className="text-title-2-5 font-title text-fg-primary flex h-[30px] items-center gap-1">
+            <Image src="/images/icon-wood.svg" alt="" width={20} height={20} />
             {wood.data ? wood.data.pages[0].balance.toLocaleString("ko-KR") : "-"}
           </p>
           {wood.isError && !wood.data && (

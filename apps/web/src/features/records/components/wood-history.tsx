@@ -1,6 +1,6 @@
 "use client";
 
-import { formatTransactionTime } from "@/features/point/format";
+import { formatTransactionDate, formatTransactionTime } from "@/features/point/format";
 import { Button } from "@/shared/ui/button";
 import { LoadingState } from "@/shared/ui/spinner";
 import { useWoodLedger } from "../use-records";
@@ -43,26 +43,51 @@ export function WoodHistory({
         {transactions.length === 0 ? (
           <p className="text-fg-tertiary py-16 text-center">아직 장작 내역이 없어요.</p>
         ) : (
-          <ul className="bg-surface-primary rounded-12 divide-line-subtle divide-y px-4">
+          <ul
+            className={
+              showBalance
+                ? "bg-surface-primary rounded-12 divide-line-subtle divide-y px-4"
+                : "divide-line-subtle divide-y"
+            }
+          >
             {transactions.map((item) => (
-              <li key={item.id} className="flex justify-between gap-3 py-3">
+              <li
+                key={item.id}
+                className={
+                  showBalance
+                    ? "flex justify-between gap-3 py-3"
+                    : "flex h-16 items-center justify-between gap-3"
+                }
+              >
                 <div className="flex flex-col">
                   <span className="text-label-lg text-fg-primary">
                     {item.type === "SETTLE" ? "챌린지 정산" : "장작 변동"}
                   </span>
-                  {item.challengeTitle && (
+                  {showBalance && item.challengeTitle && (
                     <span className="text-body-sm text-fg-secondary">{item.challengeTitle}</span>
                   )}
                   <time dateTime={item.createdAt} className="text-body-xs text-fg-tertiary">
-                    {formatTransactionTime(item.createdAt)}
+                    {showBalance
+                      ? formatTransactionTime(item.createdAt)
+                      : formatTransactionDate(item.createdAt)}
                   </time>
                 </div>
                 <div className="text-right">
-                  <p className="text-label-lg text-fg-primary">
+                  <p
+                    className={
+                      showBalance
+                        ? "text-label-lg text-fg-primary"
+                        : `text-title-0 font-title ${item.amount > 0 ? "text-fg-brand" : "text-fg-tertiary"}`
+                    }
+                  >
                     {item.amount > 0 ? "+" : ""}
                     {amount(item.amount)}
                   </p>
-                  <p className="text-body-xs text-fg-tertiary">잔액 {amount(item.balanceAfter)}</p>
+                  {showBalance && (
+                    <p className="text-body-xs text-fg-tertiary">
+                      잔액 {amount(item.balanceAfter)}
+                    </p>
+                  )}
                 </div>
               </li>
             ))}
