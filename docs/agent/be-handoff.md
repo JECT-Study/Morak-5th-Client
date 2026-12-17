@@ -40,11 +40,13 @@
 
 완료 조건: 일반 완료·비례 반환·추가 보상·퇴장·조기 종료를 실제 지급 내역과 일치하게 표시하며, 확정 전 409/재시도 정책과 기존 결과의 소급 가능 여부가 정해진다.
 
-## P1 · 초대 코드 형식과 재조회
+## P1 · 초대 코드 재조회
+
+> 2026-12-18 오너 결정: MVP는 서버 `InviteCodePolicy`대로 **영문 대문자+숫자 6자리**를 쓴다. 숫자 키패드 시안(`7057:27652`)은 적용하지 않으므로 형식 전환 요청은 닫는다. 아래 재조회 요청만 남는다.
 
 [입력 모달](https://www.figma.com/design/JPBJaIcnQtrlMqlf2LxXrr/?node-id=7057-27652) · [입력 중](https://www.figma.com/design/JPBJaIcnQtrlMqlf2LxXrr/?node-id=7057-27870) · [활성](https://www.figma.com/design/JPBJaIcnQtrlMqlf2LxXrr/?node-id=7057-28119)
 
-서버 `InviteCodePolicy`는 6자리 영문 대문자+숫자이며 소문자는 허용하지 않는다. 시안의 숫자 키패드와 맞지 않으므로 **숫자 전용 전환 또는 영숫자 UI 중 정책 결정**이 필요하다. 기존 발급 코드는 마이그레이션·유효기간을 함께 결정한다. 발급 응답 `inviteCode` 외에 현재 재조회 경로는 확인되지 않았고 FE sessionStorage는 기기 변경·삭제를 견디지 못한다.
+서버 `InviteCodePolicy`는 6자리 영문 대문자+숫자이며 소문자는 허용하지 않는다. FE는 일반 키보드(`inputMode="text"`, `autoCapitalize="characters"`)로 받아 대문자로 바꾸고 영문·숫자 외 글자를 버린다. 발급 응답 `inviteCode` 외에 현재 재조회 경로는 확인되지 않았고 FE sessionStorage는 기기 변경·삭제를 견디지 못한다.
 
 요청: 예를 들어 `GET /challenges/{challengeId}/invite-code`(신규 제안)에서 권한 있는 방장·부방장에게 `inviteCode`를 반환할지, 상세 응답에 넣을지 합의한다. 기존 `GET /challenges/by-code/{code}`는 코드를 이미 아는 사람의 조회이지 재발급/재조회가 아니다.
 
@@ -103,28 +105,48 @@ FE 약관 원문에서 개인정보·인증 사진 안내의 탈퇴 후 3개월 
 
 BE main `8e07108`(변경 없음) 기준. 시안은 새 파일 `JPBJaIcnQtrlMqlf2LxXrr`. 전체 차이 목록은 [figma-gap.md](figma-gap.md).
 
-### P1 · 인증 관리 "처리완료" 탭
+### P1 · 인증 관리 "처리완료" 탭 (12/18 재확인: BE 없음, FE 보류)
 
 [처리완료](https://www.figma.com/design/JPBJaIcnQtrlMqlf2LxXrr/?node-id=7084-28901) · [거절 완료 예시](https://www.figma.com/design/JPBJaIcnQtrlMqlf2LxXrr/?node-id=7255-36605)
 
 `GET /challenges/{challengeId}/certifications/pending-judgments`는 판정 대기만 준다. 인증 피드(`GET .../certifications?date=`)는 다른 팀원의 APPROVED·AUTO_APPROVED만 주고 거절은 빠지며 날짜별이라 탭을 채울 수 없다.
 
-요청: 내가 판정할 수 있는 범위(방장은 본인 제외 전원, 부방장은 방장)에서 **판정이 끝난 인증 목록**(예: `GET .../certifications/judged`, 신규 제안). 항목은 `PendingJudgment`와 같은 필드 + `status`(APPROVED·REJECTED·AUTO_APPROVED), `judgedAt`, 거절이면 `rejectReason`. 정렬·페이지(커서)·보관 기간(진행 중 챌린지 전체인지 최근 N일인지)과 탭 숫자(전체 건수)를 함께 정한다.
+12/18 재확인(BE main `abc492e`): 피드 쿼리(`JdbcCertificationFeedStore`)는 다른 팀원 인증을 `status IN ('APPROVED','AUTO_APPROVED')`로만 고르고, 상세(`ReadCertificationFeedService.readDetail`)도 다른 팀원 것은 승인만 연다. 운영진 검수 API(`CertificationReviewView`)는 ADMIN 전용이다. 그래서 FE 필터링으로는 "승인 완료"만 날짜별로 모을 수 있고 "거절 완료"는 받을 길이 없다. 거절이 빠진 탭은 방장에게 거절한 인증이 사라진 것처럼 보이므로 **FE는 탭을 보류**한다(오너·코디네이터 결정).
+
+요청: 내가 판정할 수 있는 범위(방장은 본인 제외 전원, 부방장은 방장)에서 **승인·거절을 모두 포함한, 판정이 끝난 인증 목록**(예: `GET .../certifications/judged`, 신규 제안). 항목은 `PendingJudgment`와 같은 필드 + `status`(APPROVED·REJECTED·AUTO_APPROVED), `judgedAt`, 거절이면 `rejectReason`. 정렬·페이지(커서)·보관 기간(진행 중 챌린지 전체인지 최근 N일인지)과 탭 숫자(전체 건수)를 함께 정한다.
 
 완료 조건: 승인·거절 직후 처리완료 탭에 같은 항목이 배지와 함께 보이고 숫자가 맞는다. 판정 권한 밖 인증은 보이지 않는다.
 
-### P2 · 인증 글(캡션)
+### P2 · 인증 글(캡션) (12/18 재확인: BE 없음)
 
 [인증 카드](https://www.figma.com/design/JPBJaIcnQtrlMqlf2LxXrr/?node-id=7255-36950) · [상세 인증 탭(작업중)](https://www.figma.com/design/JPBJaIcnQtrlMqlf2LxXrr/?node-id=4127-29595)
 
-시안 인증 카드에 사진 위 한 줄 글이 있다. 지금 제출(`POST .../certifications`, multipart `image` + `certDate`)과 조회 응답에 글 필드가 없다. 제출 화면 시안에 입력 칸이 있는지 디자이너 확인이 먼저이고, 넣는다면 길이·필수 여부와 판정 대기·피드·상세 응답의 필드명을 정한다.
+시안 인증 카드에 사진 위 한 줄 글이 있다. 12/18 BE main `abc492e` 기준으로 DB에는 `certification.content`('인증 메시지') 컬럼이 있지만, 제출(`POST .../certifications` multipart `image`+`certDate`, #129의 JSON `SubmitUploadedCertificationRequest{certDate,imageKey}`) 어디에서도 받지 않고 응답에도 없다.
 
-### P3 · 참여 신청 처리 시각
+요청(오너 의견대로 피드 기준): `GET /challenges/{challengeId}/certifications`의 `CertificationFeed.Item`에 인증 글(예: `content`, nullable)을 추가하고, 같은 값을 제출 두 경로에서 받는다. 판정 대기(`PendingJudgment`)·상세(`CertificationDetail`)·위 처리완료 목록에도 같은 필드명으로 넣어 달라. 길이·필수 여부와 제출 화면 입력 칸은 디자이너 확인이 필요하다.
+
+### P3 · 참여 신청 처리 시각 (12/18 재확인: BE 없음)
 
 [처리 완료](https://www.figma.com/design/JPBJaIcnQtrlMqlf2LxXrr/?node-id=7084-29231)
 
-`GET /challenges/{challengeId}/participation-requests?status=ACTIVE|REJECTED` 항목에 승인·거절 시각(`decidedAt`)이 없어 처리 완료 탭을 처리 순으로 정렬하지 못하고 신청 시각으로 정렬한다. 거절 사유(P1 참여 신청 거절 사유)가 생기면 같은 항목에 `rejectReason`도 넣어 달라.
+`GET /challenges/{challengeId}/participation-requests?status=ACTIVE|REJECTED` 항목(`ApplicationView{participationId,status,message,appliedAt,applicant}`)에 승인·거절 시각(`decidedAt`)이 없어 처리 완료 탭을 처리 순으로 정렬하지 못하고 신청 시각으로 정렬한다. 거절 사유(P1 참여 신청 거절 사유)가 생기면 같은 항목에 `rejectReason`도 넣어 달라.
 
-### 참고 · 포인트 거래
+### 참고 · 포인트 거래 (12/18 재확인: BE 없음, 요청 유지)
 
 시안 포인트 내역의 "출석 보상", "챌린지 인증 실패(-5,000P)" 거래 유형은 서버에 없다(`PointGrantReason`은 SIGNUP_GIFT·AD_REWARD, 인증 실패 차감 없음). 기획상 생길 예정인지 확인만 필요하다. `SETTLE`은 FE에서 "챌린지 포인트 환급"으로 표시하도록 고쳤다(#341).
+
+## 2026-12-18 재확인 (BE main `abc492e`, 오너 의견 반영)
+
+BE main [`abc492e`](https://github.com/JECT-Study/Morak-5th-Server/commit/abc492e) 코드를 다시 읽었다. 12/15 `8e07108` 이후 바뀐 것은 #129 사진 직접 업로드(`POST .../upload-url`, JSON 제출)뿐이라 아래 응답 계약은 그대로다. 운영 서버·DB는 조회하지 않았다.
+
+| #   | 항목                                          | BE 코드 경로                                                                                                                                         | 결론                                                                                                                                                                       |
+| --- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | 인증 관리 처리완료 탭 (`7084:28901`)          | `CertificationController.feed`·`detail`, `ReadCertificationFeedService`, `JdbcCertificationFeedStore`(승인만), `CertificationReviewView`(ADMIN 전용) | **없음.** 다른 팀원 거절 인증은 어떤 방장 API로도 안 온다. FE 부분 구현(승인만)은 오해 소지로 보류. 위 P1 처리완료 요청(승인·거절 모두) 유지                               |
+| 2   | 인증 글                                       | `CertificationFeed.Item`, `SubmitUploadedCertificationRequest`, DB `certification.content`                                                           | **없음.** 컬럼만 있고 API 미노출. 위 P2를 `GET /challenges/{challengeId}/certifications` 기준으로 정리                                                                     |
+| 3   | 참여 신청 거절 사유 (`7084:28765`, 50자)      | `ParticipationController.reject` — 본문 없음, Swagger 설명 "거절 사유는 제공하지 않습니다"                                                           | **없음.** 시트 미연결, 위 P1 참여 신청 거절 사유 유지                                                                                                                      |
+| 4   | 참여 신청 처리 시각 (`7084:29231`)            | `ParticipationRequestController.list`, `ApplicationView`, `JdbcParticipationQuery`(신청 시각 순)                                                     | **없음.** `appliedAt`뿐. DB `joined_at`은 응답에 없다. 위 P3 유지                                                                                                          |
+| 5   | 포인트 출석 보상·인증 실패                    | `PointTransactionType`(GRANT·DEPOSIT·REFUND·SETTLE), `PointGrantReason`(SIGNUP_GIFT·AD_REWARD)                                                       | **없음.** 요청 유지(확인만)                                                                                                                                                |
+| 6   | 홈 카드 팀원 검수 중 (`5518:39332`)           | `MyChallengeItem.TodayTeamCertifications`(`certifiedCount`, `targetCount`, 승인 `photos[{userId,thumbnailUrl,submittedAt}]`)                         | **없음.** 변경 없음. 위 P1 홈 카드 유지                                                                                                                                    |
+| 7   | 초대 코드 형식 (`7057:27652`)                 | `InviteCodePolicy`(대문자+숫자 6자리)                                                                                                                | **결정 완료.** 서버 형식 유지, 숫자 키패드 미적용. FE 입력은 대문자 변환·일반 키보드·붙여넣기 추출을 이미 한다(`invite-code.ts`, 테스트 11개). 재조회만 요청               |
+| 8   | 알림 "확인 필요" (`3440:37409`, `3860:41000`) | `NotificationController.list`(`before`, `limit`만)                                                                                                   | **서버 필터 없음, FE 구현됨.** 오너 결정대로 확인 필요 = 안 읽은 알림. FE main이 이미 클라이언트에서 거른다(`notification-list.tsx`). `read=false` 필터는 성능용 선택 요청 |
+| 9   | 결과 정산 세부값·메달 (`3533:17945`)          | `ChallengeResultController`, `ChallengeResultView.Mine`(TODO D-28), 포인트·장작 내역은 `challengeTitle`만 있고 `challengeId` 없음                    | **없음.** 내역을 제목으로 맞추는 건 동명 챌린지에서 틀릴 수 있어 쓰지 않는다. 위 P1 결과·정산 유지. 대안으로 내역 항목에 `challengeId` 추가도 가능                         |
