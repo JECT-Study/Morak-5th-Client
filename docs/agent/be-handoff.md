@@ -20,6 +20,10 @@
 
 ## P1 · 참여 신청 거절 사유
 
+2026-12-17 재확인: BE main `8e0710851865dae0c27685faf58502f61bef5b6b`의 `ParticipationController.reject`는 본문과 사유를 받지 않는다. 오너가 지정한 BottomSheet `7084:28765`는 선택 사유와 직접 입력 50자를 포함하지만 저장·신청자 전달이 불가능하므로 FE는 입력을 표시하거나 버리지 않고 기존 방장 거절 확인과 처리를 유지한다. 사유 저장·신청자 전달 및 기존 본문 없는 요청과 자동 거절 호환 계약이 마련되면 시트를 연결한다.
+
+장작은 같은 BE main의 `GET /woods/me/balance`, `GET /woods/me/transactions`가 제공되며 후자는 동일 시점의 잔액과 커서 내역을 반환한다. 현재 거래 유형은 `SETTLE`만 있어 시안의 꾸미기 구매 내역은 실제 거래가 생기기 전 표시하지 않는다. 시안의 빈 내역 원본은 확보되지 않았다.
+
 [거절 시트](https://www.figma.com/design/JPBJaIcnQtrlMqlf2LxXrr/?node-id=7084-28765) · [선택](https://www.figma.com/design/JPBJaIcnQtrlMqlf2LxXrr/?node-id=7084-29030) · [직접 입력](https://www.figma.com/design/JPBJaIcnQtrlMqlf2LxXrr/?node-id=7084-29009)
 
 현재 `POST /challenges/{challengeId}/applications/{participationId}/reject`에는 요청 본문이 없다. 인증 거절 사유와 별개다. 해당 엔드포인트에 선택 사유와 직접 입력을 표현하는 `reason` 또는 `reasonCode`+`reasonText`를 제안하고 길이·필수 여부·자동 정원 마감 거절의 사유를 합의해 달라. 신청자에게 `PARTICIPATION_REJECTED`의 본문이나 조회 필드로 전달해야 한다.

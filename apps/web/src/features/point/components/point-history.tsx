@@ -1,8 +1,12 @@
 "use client";
 
 import Image from "next/image";
+import { Tabs } from "radix-ui";
 
 import WatchAdFooter from "@/features/ad/components/watch-ad-footer";
+import { AccountGate } from "@/features/records/components/account-gate";
+import { WoodHistory } from "@/features/records/components/wood-history";
+import { useWoodLedger } from "@/features/records/use-records";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Spinner } from "@/shared/ui/spinner";
@@ -13,9 +17,70 @@ import { usePointLedger } from "../use-point-ledger";
 /**
  * 포인트 내역(위키 6.7, Figma `4261:35200`). 보유 포인트와 거래 내역을 최신순으로 보여 준다.
  * 광고 보고 받기는 앱에서만 하단에 고정해 보인다(WatchAdFooter).
- * 시안의 보유 장작·장작 탭은 장작 화면을 숨긴 결정에 따라 넣지 않았다.
  */
 export default function PointHistory() {
+  return <AccountGate>{(userId) => <History userId={userId} key={userId} />}</AccountGate>;
+}
+
+function History({ userId }: { userId: number }) {
+  const points = usePointLedger();
+  const wood = useWoodLedger(userId);
+  return (
+    <Tabs.Root defaultValue="point" className="flex flex-1 flex-col">
+      <section
+        aria-label="보유 재화"
+        className="bg-surface-selected rounded-16 mx-4 mt-4 mb-2 flex h-[84px] items-center px-4"
+      >
+        <div className="flex flex-1 flex-col gap-1">
+          <h2 className="text-label-sm font-label-normal text-fg-primary">보유 포인트</h2>
+          <p className="flex h-[30px] items-center gap-1">
+            <Image src="/images/grapic-point.svg" alt="" width={20} height={20} />
+            <span className="text-title-2-5 font-title text-fg-primary">
+              {points.data ? points.data.pages[0].balance.toLocaleString("ko-KR") : "-"}
+            </span>
+          </p>
+        </div>
+        <div className="flex flex-1 flex-col gap-1">
+          <h2 className="text-label-sm font-label-normal text-fg-primary">보유 장작</h2>
+          <p className="text-title-2-5 font-title text-fg-primary h-[30px]">
+            {wood.data ? wood.data.pages[0].balance.toLocaleString("ko-KR") : "-"}
+          </p>
+          {wood.isError && !wood.data && (
+            <button
+              type="button"
+              onClick={() => void wood.refetch()}
+              className="text-body-xs text-fg-secondary text-left underline"
+            >
+              다시 시도
+            </button>
+          )}
+        </div>
+      </section>
+      <Tabs.List aria-label="내역 탭" className="border-line-subtle flex border-b px-4">
+        {[
+          ["point", "포인트"],
+          ["wood", "장작"],
+        ].map(([value, label]) => (
+          <Tabs.Trigger
+            key={value}
+            value={value}
+            className="text-title-0 font-title text-fg-tertiary data-[state=active]:border-line-brand data-[state=active]:text-fg-brand focus-visible:ring-line-focus h-12 flex-1 outline-none focus-visible:ring-2 focus-visible:ring-inset data-[state=active]:border-b-[2.5px]"
+          >
+            {label}
+          </Tabs.Trigger>
+        ))}
+      </Tabs.List>
+      <Tabs.Content value="point" className="flex flex-1 flex-col">
+        <PointLedger />
+      </Tabs.Content>
+      <Tabs.Content value="wood" className="flex flex-1 flex-col">
+        <WoodHistory userId={userId} showBalance={false} />
+      </Tabs.Content>
+    </Tabs.Root>
+  );
+}
+
+function PointLedger() {
   const {
     data,
     error,
@@ -51,25 +116,11 @@ export default function PointHistory() {
     );
   }
 
-  const balance = data.pages[0].balance;
   const transactions = data.pages.flatMap((page) => page.transactions);
 
   return (
     <>
       <main className="flex flex-1 flex-col gap-4 px-4 pt-4 pb-6">
-        <section
-          aria-label="보유 포인트"
-          className="bg-surface-selected rounded-16 flex h-[84px] flex-col justify-center gap-1 px-4 py-3"
-        >
-          <h2 className="text-label-sm font-label-normal text-fg-primary">보유 포인트</h2>
-          <p className="flex h-[30px] items-center gap-1">
-            <Image src="/images/grapic-point.svg" alt="" width={20} height={20} />
-            <span className="text-title-2-5 font-title text-fg-primary">
-              {balance.toLocaleString("ko-KR")}
-            </span>
-          </p>
-        </section>
-
         <section aria-label="포인트 내역" className="flex flex-col gap-2">
           {transactions.length === 0 ? (
             <p className="text-body-md font-body-normal text-fg-tertiary py-16 text-center">

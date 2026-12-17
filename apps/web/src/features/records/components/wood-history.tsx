@@ -12,7 +12,13 @@ export default function WoodHistoryScreen() {
   return <AccountGate>{(userId) => <WoodHistory key={userId} userId={userId} />}</AccountGate>;
 }
 
-function WoodHistory({ userId }: { userId: number }) {
+export function WoodHistory({
+  userId,
+  showBalance = true,
+}: {
+  userId: number;
+  showBalance?: boolean;
+}) {
   const query = useWoodLedger(userId);
   if (query.isPending) return <LoadingState label="장작 내역 불러오는 중" />;
   if (!query.data)
@@ -27,10 +33,12 @@ function WoodHistory({ userId }: { userId: number }) {
   const transactions = query.data.pages.flatMap((page) => page.transactions);
   return (
     <main className="flex flex-col gap-4 p-4">
-      <section className="bg-surface-primary rounded-12 p-4">
-        <h2 className="text-label-md text-fg-tertiary">보유 장작</h2>
-        <p className="text-title-2 text-fg-primary">{amount(query.data.pages[0].balance)}</p>
-      </section>
+      {showBalance && (
+        <section className="bg-surface-primary rounded-12 p-4">
+          <h2 className="text-label-md text-fg-tertiary">보유 장작</h2>
+          <p className="text-title-2 text-fg-primary">{amount(query.data.pages[0].balance)}</p>
+        </section>
+      )}
       <section aria-label="장작 내역">
         {transactions.length === 0 ? (
           <p className="text-fg-tertiary py-16 text-center">아직 장작 내역이 없어요.</p>
