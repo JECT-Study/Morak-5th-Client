@@ -1,38 +1,17 @@
-import type { Client } from "@stomp/stompjs";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { ApiError } from "@/shared/api/client";
-
-import { fetchChatMessages, fetchChatTicket } from "./chat-api";
-import { createChatSocket, reconnectNow, watchResume } from "./chat-socket";
+import { fetchChatMessages } from "./chat-api";
+import { type ChatConnectionState, openChatConnection } from "./chat-connection";
 import { mergeMessages } from "./merge-messages";
 import { createMissedMessageSync } from "./missed-messages";
 import type { ChatMessage, ChatSendError, PendingMessage, SendChatMessage } from "./type";
 
-export type ChatStatus = "connecting" | "connected" | "disconnected" | "error";
+export type { ChatStatus } from "./chat-connection";
 
 /** 보낸 메시지가 이 시간 안에 구독으로 돌아오지 않으면 실패로 본다 */
 const SEND_TIMEOUT = 10_000;
 const PAGE_SIZE = 30;
 const MAX_CONTENT_LENGTH = 1000;
-/**
- * 연결 에러 중 새 티켓으로 다시 연결하면 되는 것 (티켓 만료·인증 안 됨).
- * code가 없는 에러(서버 내부 오류 등)도 다시 연결한다. 그 밖의 code(예: 참가자가 아님)는 재연결을 멈춘다.
- */
-const RETRYABLE_CONNECT_ERRORS = new Set(["CHAT_008", "CHAT_009"]);
-
-/** STOMP ERROR를 받은 뒤 다시 연결할지 */
-export const isRetryableStompError = (code: string | undefined) =>
-  !code || RETRYABLE_CONNECT_ERRORS.has(code);
-
-/**
- * 티켓을 받지 못한 이유가 다시 연결해도 소용없는 것인지.
- * request가 401이면 토큰을 재발급해 한 번 더 받으므로, 여기까지 온 401은 재발급도 실패한 것이다(로그인 만료).
- * 403은 온보딩 전이다. 그 밖의 실패(네트워크·서버 오류)는 다음 재연결 때 다시 받는다.
- */
-export const isFatalTicketError = (cause: unknown): cause is ApiError =>
-  cause instanceof ApiError && (cause.status === 401 || cause.status === 403);
-
 /**
  * 챌린지 채팅방 하나의 실시간 연결과 메시지 상태.
  *
@@ -40,17 +19,18 @@ export const isFatalTicketError = (cause: unknown): cause is ApiError =>
  * - 첫 연결: 최신 메시지 30개
  * - 재연결: 마지막으로 받은 id 이후(after)
  *
- * 끊기면 5초부터 최대 30초 간격으로 계속 다시 연결하고, 네트워크가 돌아오거나 바뀌거나 화면이 다시 보이면 바로 연결한다.
- * 다시 연결해도 소용없는 에러(로그인 만료·참가자 아님 등)에서만 멈추고, 화면의 "다시 연결"로 다시 시작한다.
+ * 연결·재연결 규칙은 openChatConnection(chat-connection.ts)에 있다.
  *
  * 보내기: clientMessageId(UUID)를 붙여 보내고 pending에 "보내는 중"으로 둔다.
  * 같은 clientMessageId가 구독으로 돌아오면 성공, 전송 실패 알림·10초 무응답·연결 끊김이면 실패.
  * 다시 보낼 때는 같은 clientMessageId를 써서 서버에 중복 저장되지 않게 한다.
  */
 export function useChatRoom(challengeId: number) {
-  const [status, setStatus] = useState<ChatStatus>("connecting");
-  /** 다시 연결해도 소용없는 에러(예: 참가자가 아님). 있으면 화면에서 접근 불가 안내 */
-  const [error, setError] = useState<{ code: string; message: string } | null>(null);
+  const [connection, setConnection] = useState<ChatConnectionState>({
+    status: "connecting",
+    error: null,
+    stalled: false,
+  });
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [pending, setPending] = useState<Map<string, PendingMessage>>(() => new Map());
   const [hasOlder, setHasOlder] = useState(true);
@@ -59,7 +39,7 @@ export function useChatRoom(challengeId: number) {
   /** 첫 메시지 조회가 끝났는지(실패 포함). 화면이 첫 로딩 스피너를 거둘 때 쓴다 */
   const [initialSettled, setInitialSettled] = useState(false);
 
-  const clientRef = useRef<Client | null>(null);
+  const connectionRef = useRef<ReturnType<typeof openChatConnection> | null>(null);
   /** 재연결 시 놓친 메시지를 불러올 기준 (가장 최근에 받은 id) */
   const lastIdRef = useRef<number | null>(null);
   /** clientMessageId → 10초 응답 대기 타이머 */
@@ -141,25 +121,10 @@ export function useChatRoom(challengeId: number) {
       }
     };
 
-    const client = createChatSocket({
+    const opened = openChatConnection({
       brokerURL: process.env.NEXT_PUBLIC_WS_URL ?? "",
-      // 티켓은 30초·1회용이라 연결할 때마다 새로 받는다
-      getConnectHeaders: async (): Promise<Record<string, string>> => {
-        try {
-          const { ticket } = await fetchChatTicket();
-          return { ticket };
-        } catch (cause) {
-          if (isFatalTicketError(cause)) {
-            setError({ code: cause.code, message: cause.message });
-            setStatus("error");
-            void clientRef.current?.deactivate();
-          }
-          return {};
-        }
-      },
+      onState: setConnection,
       onConnect: (c) => {
-        setStatus("connected");
-        setError(null);
         // 구독을 먼저 걸어야 놓친 메시지를 불러오는 동안 온 메시지도 받는다
         c.subscribe(`/topic/challenges/${challengeId}/chat`, (frame) => {
           addMessages([JSON.parse(frame.body) as ChatMessage]);
@@ -171,38 +136,15 @@ export function useChatRoom(challengeId: number) {
         // 실패해도 다음 재연결 때 after로 다시 채운다
         catchUp().catch(() => undefined);
       },
-      onDisconnect: () => {
-        setStatus((prev) => (prev === "error" ? prev : "disconnected"));
-        failAllSending("연결이 끊겨 보내지 못했어요.");
-      },
-      onError: ({ code, message }, c) => {
-        if (isRetryableStompError(code)) return; // 재연결하면서 새 티켓을 받는다
-        setError({ code: code ?? "UNKNOWN", message });
-        setStatus("error");
-        void c.deactivate();
-      },
+      onDisconnect: () => failAllSending("연결이 끊겨 보내지 못했어요."),
     });
-
-    clientRef.current = client;
-    client.activate();
-
-    // 멈춘 상태(error)가 아니면, 재연결 간격을 기다리지 않고 바로 다시 연결한다.
-    // 네트워크가 바뀌면 연결돼 보여도 옛 소켓을 버린다(하트비트로 알아채려면 최대 30초가 걸린다).
-    const stopWatching = watchResume(
-      () => {
-        if (client.active) void reconnectNow(client);
-      },
-      () => {
-        if (client.active) void reconnectNow(client, { force: true });
-      },
-    );
+    connectionRef.current = opened;
 
     return () => {
-      stopWatching();
       timers.forEach(clearTimeout);
       timers.clear();
-      clientRef.current = null;
-      void client.deactivate();
+      connectionRef.current = null;
+      opened.close();
     };
   }, [challengeId, addMessages, markFailed, failAllSending]);
 
@@ -213,7 +155,7 @@ export function useChatRoom(challengeId: number) {
     publishingRef.current.add(clientMessageId);
     setPending((prev) => new Map(prev).set(clientMessageId, { ...message, status: "sending" }));
 
-    const client = clientRef.current;
+    const client = connectionRef.current?.client;
     if (!client?.connected) {
       markFailed(clientMessageId, "연결되지 않아 보내지 못했어요.");
       return;
@@ -262,13 +204,7 @@ export function useChatRoom(challengeId: number) {
   };
 
   /** 사용자가 "다시 연결"을 누르면 멈췄거나 기다리던 연결을 바로 다시 시작한다 */
-  const reconnect = () => {
-    const client = clientRef.current;
-    if (!client || client.connected) return;
-    setError(null);
-    setStatus("connecting");
-    void reconnectNow(client);
-  };
+  const reconnect = () => connectionRef.current?.reconnect();
 
   /** 위로 스크롤했을 때 더 오래된 메시지를 불러온다 */
   const loadOlder = async () => {
@@ -285,8 +221,10 @@ export function useChatRoom(challengeId: number) {
   };
 
   return {
-    status,
-    error,
+    status: connection.status,
+    /** 끊긴 뒤 오래 다시 연결하지 못함(status는 disconnected). 다시 연결 버튼을 보인다 */
+    stalled: connection.stalled,
+    error: connection.error,
     messages,
     initialLoaded,
     initialSettled,

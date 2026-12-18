@@ -23,6 +23,18 @@ if (typeof document !== "undefined") {
   });
 }
 
+/**
+ * 재발급이 서버에서 401로 거절돼 세션이 없다고 본 상태인지.
+ * 재발급이 네트워크 오류·시간 초과·서버 오류로 실패한 경우는 false다(request는 이때도 원래의 401을 던진다).
+ */
+export const isSessionGone = () => sessionGone;
+
+/**
+ * 재발급 요청이 이 시간 안에 끝나지 않으면 네트워크 오류로 본다.
+ * 네트워크가 바뀌는 중에는 요청이 응답 없이 멈출 수 있고, 그동안 다른 요청의 재발급도 모두 이 요청을 기다린다.
+ */
+const REFRESH_TIMEOUT = 15_000;
+
 /** 재발급을 시도하고 성공 여부를 돌려준다. 동시에 불리면 같은 결과를 기다린다. */
 export function refreshOnce(): Promise<boolean> {
   if (sessionGone) return Promise.resolve(false);
@@ -34,17 +46,22 @@ export function refreshOnce(): Promise<boolean> {
 }
 
 async function requestRefresh(): Promise<boolean> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REFRESH_TIMEOUT);
   try {
     const response = await fetch(REFRESH_URL, {
       method: "POST",
       credentials: "same-origin",
+      signal: controller.signal,
     });
     // TODO: 실패 코드(AUTH_007 / AUTH_003)를 구분할 필요가 있으면 본문을 읽어서 돌려준다.
     // 401은 다시 보내도 같다(쿠키가 없거나 정리됐다). 서버 오류·네트워크 오류는 다음에 다시 시도한다.
     if (response.status === 401) sessionGone = true;
     return response.ok;
   } catch {
-    // 네트워크 오류도 실패로 본다.
+    // 네트워크 오류·시간 초과도 실패로 본다. 세션이 없다고 보지는 않는다(sessionGone 그대로).
     return false;
+  } finally {
+    clearTimeout(timer);
   }
 }

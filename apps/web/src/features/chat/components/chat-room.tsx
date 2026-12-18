@@ -223,7 +223,12 @@ function ChatRoom({
   return (
     <div className="bg-background-primary flex flex-1 flex-col">
       <ChatRoomHeader challenge={challenge.data} />
-      <ConnectionNotice status={room.status} error={room.error} onReconnect={room.reconnect} />
+      <ConnectionNotice
+        status={room.status}
+        stalled={room.stalled}
+        error={room.error}
+        onReconnect={room.reconnect}
+      />
       {challenge.isError && room.status === "connected" && (
         <p role="alert" className="text-body-sm text-fg-tertiary px-4 py-2">
           채팅 상태를 확인하지 못했어요.{" "}
@@ -397,10 +402,12 @@ function ChatReplyStory({
 /** 연결이 끊겼거나 들어갈 수 없을 때만 위에 한 줄 안내를 띄운다(연결되면 숨김). */
 function ConnectionNotice({
   status,
+  stalled,
   error,
   onReconnect,
 }: {
   status: ReturnType<typeof useChatRoom>["status"];
+  stalled: boolean;
   error: { code: string; message: string } | null;
   onReconnect: () => void;
 }) {
@@ -415,6 +422,17 @@ function ConnectionNotice({
           </Link>
         )}
         {/* 다시 연결해도 소용없는 에러라 자동 재연결을 멈춘 경우. 사용자가 눌러야 다시 시도한다 */}
+        <button type="button" onClick={onReconnect} className="ml-1 underline">
+          다시 연결
+        </button>
+      </p>
+    );
+  }
+  if (status === "disconnected" && stalled) {
+    // 자동 재연결은 계속하지만 오래 실패했으므로 사용자가 바로 다시 시도할 수 있게 한다
+    return (
+      <p role="status" className="text-body-2xs text-fg-tertiary bg-surface-secondary px-4 py-2">
+        연결이 끊겼어요.
         <button type="button" onClick={onReconnect} className="ml-1 underline">
           다시 연결
         </button>
