@@ -36,4 +36,5 @@ jobs:
       - name: Deploy
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: npx --yes vercel@68.0.0 deploy --prod --yes
+        # 채팅 연결 진단 줄에 웹 버전(커밋)을 보이려고 빌드 환경 변수로 넘긴다.
+        run: npx --yes vercel@68.0.0 deploy --prod --yes --build-env NEXT_PUBLIC_APP_COMMIT=${{ github.sha }}

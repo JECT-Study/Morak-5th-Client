@@ -26,6 +26,7 @@ import { chatReadOnlyReason } from "../read-only";
 import { chatRoomsKey, useChatChallenge, useChatRoomIdentity } from "../use-chat-list";
 import type { ChatMessage, ChatReply } from "../type";
 import { useChatRoom } from "../use-chat-room";
+import { ChatDiagnosticsLine } from "./chat-diagnostics-line";
 import { ChatInput, ChatReadOnlyNotice, type ReadOnlyReason } from "./chat-input";
 import ChatRoomHeader from "./chat-room-header";
 import { MemberProfile } from "./member-profile";
@@ -229,6 +230,7 @@ function ChatRoom({
         error={room.error}
         onReconnect={room.reconnect}
       />
+      {room.status !== "connected" && <ChatDiagnosticsLine diagnostics={room.diagnostics} />}
       {challenge.isError && room.status === "connected" && (
         <p role="alert" className="text-body-sm text-fg-tertiary px-4 py-2">
           채팅 상태를 확인하지 못했어요.{" "}

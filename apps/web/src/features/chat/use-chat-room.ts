@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { fetchChatMessages } from "./chat-api";
 import { type ChatConnectionState, openChatConnection } from "./chat-connection";
+import { type ChatDiagnostics, initialDiagnostics } from "./chat-diagnostics";
 import { mergeMessages } from "./merge-messages";
 import { createMissedMessageSync } from "./missed-messages";
 import type { ChatMessage, ChatSendError, PendingMessage, SendChatMessage } from "./type";
@@ -26,6 +27,8 @@ const MAX_CONTENT_LENGTH = 1000;
  * 다시 보낼 때는 같은 clientMessageId를 써서 서버에 중복 저장되지 않게 한다.
  */
 export function useChatRoom(challengeId: number) {
+  /** 진단(임시): 화면 연결 안내 아래 한 줄 */
+  const [diagnostics, setDiagnostics] = useState<ChatDiagnostics>(initialDiagnostics);
   const [connection, setConnection] = useState<ChatConnectionState>({
     status: "connecting",
     error: null,
@@ -124,6 +127,7 @@ export function useChatRoom(challengeId: number) {
     const opened = openChatConnection({
       brokerURL: process.env.NEXT_PUBLIC_WS_URL ?? "",
       onState: setConnection,
+      onDiagnostics: setDiagnostics,
       onConnect: (c) => {
         // 구독을 먼저 걸어야 놓친 메시지를 불러오는 동안 온 메시지도 받는다
         c.subscribe(`/topic/challenges/${challengeId}/chat`, (frame) => {
@@ -225,6 +229,7 @@ export function useChatRoom(challengeId: number) {
     /** 끊긴 뒤 오래 다시 연결하지 못함(status는 disconnected). 다시 연결 버튼을 보인다 */
     stalled: connection.stalled,
     error: connection.error,
+    diagnostics,
     messages,
     initialLoaded,
     initialSettled,

@@ -1,5 +1,7 @@
 import { Client, ReconnectionTimeMode } from "@stomp/stompjs";
 
+import type { ChatSocketEvent } from "./chat-diagnostics";
+
 type CreateChatSocketOptions = {
   brokerURL: string;
   getConnectHeaders: () => Promise<Record<string, string>>; // 연결할 때마다 티켓을 새로 받음
@@ -11,6 +13,8 @@ type CreateChatSocketOptions = {
    * 다시 연결해도 소용없는 에러(예: 참가자가 아님)면 받는 쪽에서 client.deactivate()로 멈춘다.
    */
   onError?: (error: { code: string | undefined; message: string }, client: Client) => void;
+  /** 진단(임시): 연결 과정의 사건. 티켓 값·프레임 원문은 넘기지 않는다 */
+  onDiagnostic?: (event: ChatSocketEvent) => void;
 };
 
 /**
@@ -25,9 +29,12 @@ export const CONNECT_TIMEOUT = 10_000;
 export const TICKET_TIMEOUT = 10_000;
 
 /** 시간 안에 끝나지 않으면 fallback으로 끝낸다 */
-const withTimeout = <T>(promise: Promise<T>, ms: number, fallback: T) =>
+const withTimeout = <T>(promise: Promise<T>, ms: number, fallback: T, onTimeout?: () => void) =>
   new Promise<T>((resolve) => {
-    const timer = setTimeout(() => resolve(fallback), ms);
+    const timer = setTimeout(() => {
+      onTimeout?.();
+      resolve(fallback);
+    }, ms);
     promise.then(resolve, () => resolve(fallback)).finally(() => clearTimeout(timer));
   });
 
@@ -36,6 +43,7 @@ const withTimeout = <T>(promise: Promise<T>, ms: number, fallback: T) =>
  * 다시 연결할 때마다 beforeConnect에서 티켓을 새로 받는다.
  */
 export function createChatSocket(options: CreateChatSocketOptions): Client {
+  const diagnose = options.onDiagnostic ?? (() => undefined);
   const client = new Client({
     brokerURL: options.brokerURL,
     webSocketFactory: options.webSocketFactory,
@@ -50,11 +58,40 @@ export function createChatSocket(options: CreateChatSocketOptions): Client {
     discardWebsocketOnCommFailure: true,
     connectionTimeout: CONNECT_TIMEOUT,
     beforeConnect: async (c) => {
-      c.connectHeaders = await withTimeout(options.getConnectHeaders(), TICKET_TIMEOUT, {});
+      diagnose({ type: "ticket" });
+      c.connectHeaders = await withTimeout(options.getConnectHeaders(), TICKET_TIMEOUT, {}, () =>
+        diagnose({ type: "ticket-timeout" }),
+      );
     },
-    onConnect: () => options.onConnect(client),
-    onWebSocketClose: () => options.onDisconnect?.(),
+    // 진단(임시): 소켓 열기·열림·연결 시간 초과는 stompjs가 debug 문구로만 알린다.
+    // 정해진 문구만 맞춰 보고, 프레임 원문(티켓이 들어 있다)은 어디에도 남기지 않는다.
+    debug: (message) => {
+      if (message === "Opening Web Socket...") diagnose({ type: "socket" });
+      else if (message === "Web Socket Opened...") diagnose({ type: "socket-open" });
+      else if (message.startsWith("Connection not established in")) {
+        diagnose({ type: "connect-timeout" });
+      }
+    },
+    onHeartbeatLost: () => diagnose({ type: "heartbeat-lost" }),
+    onConnect: () => {
+      diagnose({ type: "connected" });
+      options.onConnect(client);
+    },
+    onWebSocketClose: (event: CloseEvent) => {
+      diagnose({
+        type: "close",
+        code: event.code,
+        reason: event.reason,
+        wasClean: event.wasClean,
+      });
+      options.onDisconnect?.();
+    },
     onStompError: (frame) => {
+      diagnose({
+        type: "stomp-error",
+        code: frame.headers.code,
+        message: frame.headers.message ?? "STOMP error",
+      });
       // 백엔드는 에러 코드를 code 헤더로 보낸다 (예: CHAT_008 티켓 만료)
       options.onError?.(
         { code: frame.headers.code, message: frame.headers.message ?? "STOMP error" },

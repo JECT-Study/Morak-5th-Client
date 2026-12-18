@@ -4,6 +4,13 @@ import { ApiError } from "@/shared/api/client";
 import { isSessionGone } from "@/shared/api/refresh";
 
 import { fetchChatTicket } from "./chat-api";
+import {
+  applySocketEvent,
+  type ChatDiagnostics,
+  describeTicketError,
+  formatDiagnostics,
+  initialDiagnostics,
+} from "./chat-diagnostics";
 import { createChatSocket, reconnectNow, watchResume } from "./chat-socket";
 
 export type ChatStatus = "connecting" | "connected" | "disconnected" | "error";
@@ -47,6 +54,8 @@ type OpenChatConnectionOptions = {
   onConnect: (client: Client) => void;
   /** 소켓이 닫힐 때마다(버린 경우 포함) */
   onDisconnect: () => void;
+  /** 진단(임시): 연결 과정이 바뀔 때마다. 같은 내용을 콘솔에도 남긴다 */
+  onDiagnostics?: (diagnostics: ChatDiagnostics) => void;
 };
 
 /**
@@ -63,6 +72,14 @@ export function openChatConnection(options: OpenChatConnectionOptions) {
   let permanentStop = false;
   /** 끊긴 뒤 stalled로 바꿀 타이머. 끊길 때마다가 아니라 처음 끊긴 때부터 센다 */
   let stallTimer: ReturnType<typeof setTimeout> | null = null;
+  let diagnostics = initialDiagnostics;
+  const diagnose = (event: Parameters<typeof applySocketEvent>[1]) => {
+    diagnostics = applySocketEvent(diagnostics, event);
+    options.onDiagnostics?.(diagnostics);
+    if (event.type !== "socket" && event.type !== "socket-open") {
+      console.info("[chat-diagnostics]", formatDiagnostics(diagnostics, options.brokerURL));
+    }
+  };
 
   const update = (next: Partial<ChatConnectionState>) => {
     state = { ...state, ...next };
@@ -82,12 +99,14 @@ export function openChatConnection(options: OpenChatConnectionOptions) {
   const client = createChatSocket({
     brokerURL: options.brokerURL,
     webSocketFactory: options.webSocketFactory,
+    onDiagnostic: diagnose,
     // 티켓은 30초·1회용이라 연결할 때마다 새로 받는다
     getConnectHeaders: async (): Promise<Record<string, string>> => {
       try {
         const { ticket } = await fetchChatTicket();
         return { ticket };
       } catch (cause) {
+        diagnose({ type: "ticket-failed", reason: describeTicketError(cause) });
         if (isFatalTicketError(cause)) {
           stop({ code: cause.code, message: cause.message }, cause.status === 403);
         }
