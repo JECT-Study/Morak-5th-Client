@@ -40,7 +40,7 @@ export const isFatalTicketError = (cause: unknown): cause is ApiError =>
  * - 첫 연결: 최신 메시지 30개
  * - 재연결: 마지막으로 받은 id 이후(after)
  *
- * 끊기면 5초부터 최대 30초 간격으로 계속 다시 연결하고, 네트워크가 돌아오거나 화면이 다시 보이면 바로 연결한다.
+ * 끊기면 5초부터 최대 30초 간격으로 계속 다시 연결하고, 네트워크가 돌아오거나 바뀌거나 화면이 다시 보이면 바로 연결한다.
  * 다시 연결해도 소용없는 에러(로그인 만료·참가자 아님 등)에서만 멈추고, 화면의 "다시 연결"로 다시 시작한다.
  *
  * 보내기: clientMessageId(UUID)를 붙여 보내고 pending에 "보내는 중"으로 둔다.
@@ -186,10 +186,16 @@ export function useChatRoom(challengeId: number) {
     clientRef.current = client;
     client.activate();
 
-    // 멈춘 상태(error)가 아니면, 재연결 간격을 기다리지 않고 바로 다시 연결한다
-    const stopWatching = watchResume(() => {
-      if (client.active) void reconnectNow(client);
-    });
+    // 멈춘 상태(error)가 아니면, 재연결 간격을 기다리지 않고 바로 다시 연결한다.
+    // 네트워크가 바뀌면 연결돼 보여도 옛 소켓을 버린다(하트비트로 알아채려면 최대 30초가 걸린다).
+    const stopWatching = watchResume(
+      () => {
+        if (client.active) void reconnectNow(client);
+      },
+      () => {
+        if (client.active) void reconnectNow(client, { force: true });
+      },
+    );
 
     return () => {
       stopWatching();

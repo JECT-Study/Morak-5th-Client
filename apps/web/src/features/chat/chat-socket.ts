@@ -14,6 +14,24 @@ type CreateChatSocketOptions = {
 };
 
 /**
+ * 소켓을 연 뒤 이 시간 안에 CONNECTED를 받지 못하면 소켓을 버리고 다시 연결한다.
+ * 네트워크가 바뀌는 중(와이파이 → 데이터)에 연 소켓은 열리지도 닫히지도 않은 채 멈출 수 있다.
+ */
+export const CONNECT_TIMEOUT = 10_000;
+/**
+ * 티켓을 이 시간 안에 받지 못하면 티켓 없이 연결을 시도한다(서버가 CHAT_008로 거절하면 다시 연결한다).
+ * 바뀌기 전 네트워크에 묶인 요청은 응답 없이 멈출 수 있는데, 기다리는 동안은 재연결도 시작되지 않는다.
+ */
+export const TICKET_TIMEOUT = 10_000;
+
+/** 시간 안에 끝나지 않으면 fallback으로 끝낸다 */
+const withTimeout = <T>(promise: Promise<T>, ms: number, fallback: T) =>
+  new Promise<T>((resolve) => {
+    const timer = setTimeout(() => resolve(fallback), ms);
+    promise.then(resolve, () => resolve(fallback)).finally(() => clearTimeout(timer));
+  });
+
+/**
  * 채팅 STOMP 클라이언트. 끊기면 멈추지 않고 계속 다시 연결한다(받는 쪽이 deactivate하기 전까지).
  * 다시 연결할 때마다 beforeConnect에서 티켓을 새로 받는다.
  */
@@ -30,8 +48,9 @@ export function createChatSocket(options: CreateChatSocketOptions): Client {
     // 하트비트가 끊기면 닫힘 응답을 기다리지 않고 소켓을 버린다.
     // 네트워크가 죽은 소켓은 close()가 오래 걸려 그동안 '연결됨'으로 남고 재연결도 시작되지 않는다.
     discardWebsocketOnCommFailure: true,
+    connectionTimeout: CONNECT_TIMEOUT,
     beforeConnect: async (c) => {
-      c.connectHeaders = await options.getConnectHeaders();
+      c.connectHeaders = await withTimeout(options.getConnectHeaders(), TICKET_TIMEOUT, {});
     },
     onConnect: () => options.onConnect(client),
     onWebSocketClose: () => options.onDisconnect?.(),
@@ -49,26 +68,44 @@ export function createChatSocket(options: CreateChatSocketOptions): Client {
 
 /**
  * 기다리던 재연결 간격을 버리고 지금 바로 다시 연결한다(간격도 5초부터 다시 센다).
- * 멈춘(deactivate) client도 다시 시작한다. 이미 연결돼 있으면 그대로 둔다.
+ * 멈춘(deactivate) client도 다시 시작한다. 이미 연결돼 있으면 그대로 두고,
+ * force면 연결돼 보여도 소켓을 버리고 새로 연결한다(네트워크가 바뀌어 옛 소켓이 죽었을 때).
  */
-export async function reconnectNow(client: Client) {
-  if (client.connected) return;
+export async function reconnectNow(client: Client, { force = false } = {}) {
+  if (client.connected && !force) return;
   await client.deactivate({ force: true });
   client.activate();
 }
 
+/** navigator.connection(Network Information API). Android Chrome·WebView에만 있고 iOS에는 없다 */
+type NetworkConnection = EventTarget & { type?: string };
+
 /**
- * 네트워크가 돌아오거나(online) 화면이 다시 보이면(visibilitychange → visible) onResume을 부른다.
- * 앱 WebView가 백그라운드에서 돌아올 때도 visibilitychange가 온다. 해제 함수를 돌려준다.
+ * 화면이 다시 보이면(visibilitychange → visible) onResume을,
+ * 네트워크가 바뀌면 onNetworkChange를 부른다. 해제 함수를 돌려준다.
+ * - online: 끊겼다가 돌아온 것이므로 그 사이의 소켓은 믿을 수 없다.
+ * - navigator.connection change에서 종류(type: wifi·cellular 등)가 바뀜: 와이파이 → 데이터 전환.
+ *   기기는 계속 online이라 online 이벤트가 오지 않고, 옛 소켓은 닫힘 이벤트 없이 남을 수 있다.
+ *   종류가 그대로인 change(속도 추정치 변화)는 onResume으로 본다.
+ * 앱 WebView가 백그라운드에서 돌아올 때도 visibilitychange가 온다.
  */
-export function watchResume(onResume: () => void) {
+export function watchResume(onResume: () => void, onNetworkChange: () => void = onResume) {
+  const connection = (navigator as Navigator & { connection?: NetworkConnection }).connection;
+  let connectionType = connection?.type;
   const onVisibilityChange = () => {
     if (document.visibilityState === "visible") onResume();
   };
-  window.addEventListener("online", onResume);
+  const onConnectionChange = () => {
+    if (connection?.type === connectionType) return onResume();
+    connectionType = connection?.type;
+    onNetworkChange();
+  };
+  window.addEventListener("online", onNetworkChange);
   document.addEventListener("visibilitychange", onVisibilityChange);
+  connection?.addEventListener("change", onConnectionChange);
   return () => {
-    window.removeEventListener("online", onResume);
+    window.removeEventListener("online", onNetworkChange);
     document.removeEventListener("visibilitychange", onVisibilityChange);
+    connection?.removeEventListener("change", onConnectionChange);
   };
 }
