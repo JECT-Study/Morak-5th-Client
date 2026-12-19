@@ -20,6 +20,7 @@ import ChallengeCreatedDialog from "./challenge-created-dialog";
 import CoverImagePicker from "./cover-image-picker";
 import LeaveConfirmDialog from "./leave-confirm-dialog";
 import PeriodField from "./period-field";
+import { useEntryKey } from "./use-entry-key";
 import { type Step, useStepHistory } from "./use-step-history";
 
 /**
@@ -45,8 +46,13 @@ const STEP_TITLE: Record<Step, string> = {
  * - 필수 칸이 비어 있으면 "다음"을 끈다. 눌렀을 때 형식 오류가 있으면 그 칸으로 포커스를 준다.
  * - 단계는 브라우저 기록(?step=)에 쌓여 헤더·시스템 뒤로가기 모두 이전 단계로 간다.
  *   1단계에서 뒤로 갈 때 입력이 있으면 나가기 확인 모달을 띄운다(use-step-history).
+ * - 다시 들어오면 이전 입력·개설 결과 없이 1단계부터 새로 시작한다(use-entry-key).
  */
 export default function DailyChallengeForm() {
+  return <DailyChallengeFormSteps key={useEntryKey()} />;
+}
+
+function DailyChallengeFormSteps() {
   const [leaveOpen, setLeaveOpen] = useState(false);
   // 대표 사진은 선택 항목이고 파일이라 폼 검증(zod) 밖에서 들고 있는다.
   const [coverImage, setCoverImage] = useState<File | null>(null);
