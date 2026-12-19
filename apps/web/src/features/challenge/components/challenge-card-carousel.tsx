@@ -40,6 +40,9 @@ export default function ChallengeCardCarousel({ challenges }: ChallengeCardCarou
   useEffect(() => {
     if (!emblaApi) return;
     const onSelect = () => setActiveIndex(emblaApi.selectedScrollSnap());
+    // 다른 탭에 갔다 오면 화면이 Activity로 남아 activeIndex는 그대로인데, Embla는 새로 만들어져 첫 카드부터 시작한다.
+    // 새 인스턴스가 붙을 때마다 순번을 실제 위치에 맞춘다.
+    onSelect();
     emblaApi.on("select", onSelect).on("reInit", onSelect);
     return () => {
       emblaApi.off("select", onSelect).off("reInit", onSelect);
