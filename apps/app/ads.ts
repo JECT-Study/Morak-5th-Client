@@ -53,7 +53,7 @@ const AD_OPEN_TIMEOUT_MS = 10_000;
 function readAdErrorCode(error: unknown, fallback: string): string {
   if (typeof error !== "object" || error === null || !("code" in error)) return fallback;
   const { code } = error;
-  // ?? ???? ?? ?? ID, ?? ??? ???? ??? ???.
+  // 오류 메시지, 광고 단위 ID, 시청 토큰은 브릿지로 보내지 않는다.
   return typeof code === "string" && /^(?:googleMobileAds\/)?[a-z0-9-]{1,40}$/.test(code)
     ? code
     : fallback;
@@ -87,7 +87,7 @@ export async function showRewardedAd({ userId, token }: ShowRewardedAdOptions): 
     let timeout: ReturnType<typeof setTimeout> | undefined;
     let loaded = false;
 
-    // ??? ? ?? ???. ?? ?? ? ??? ???? ????.
+    // 결과는 한 번만 보낸다. 닫힘·오류 이벤트가 겹쳐 와도 첫 결과만 쓴다.
     const finish = (status: AdStatus, errorCode?: string) => {
       if (settled) return;
       settled = true;
@@ -105,7 +105,7 @@ export async function showRewardedAd({ userId, token }: ShowRewardedAdOptions): 
     };
 
     try {
-      // ?? SSV ??? userId?customData? ??? ???. ??? ??? ?? ??? ????.
+      // 구글 SSV 알림에 userId·customData가 그대로 실린다. 서버가 주인과 시청 토큰을 확인한다.
       const requestedAd = RewardedAd.createForAdRequest(adUnitId, {
         serverSideVerificationOptions: { userId, customData: token },
       });
