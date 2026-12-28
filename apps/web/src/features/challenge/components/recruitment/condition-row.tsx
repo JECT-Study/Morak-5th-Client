@@ -5,7 +5,6 @@ type ConditionRowProps = {
   id: string;
   label: string;
   description: string;
-  required?: boolean;
   error?: string;
   /** 오른쪽 조작 요소(스위치, 스테퍼) */
   children: ReactNode;
@@ -18,7 +17,6 @@ export default function ConditionRow({
   id,
   label,
   description,
-  required,
   error,
   children,
 }: ConditionRowProps) {
@@ -26,16 +24,8 @@ export default function ConditionRow({
     <div className="flex flex-col gap-1 py-3">
       <div className="flex items-center justify-between gap-3">
         <div className="flex w-[180px] min-w-0 flex-col gap-1">
-          <span
-            id={`${id}-label`}
-            className="text-label-lg font-title text-fg-neutral flex items-start gap-0.5 px-0.5"
-          >
+          <span id={`${id}-label`} className="text-label-lg font-title text-fg-neutral px-0.5">
             {label}
-            {required && (
-              <span aria-hidden className="text-danger">
-                *
-              </span>
-            )}
           </span>
           <span
             id={`${id}-description`}

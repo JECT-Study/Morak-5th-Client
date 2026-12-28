@@ -55,7 +55,6 @@ export default function RecruitmentSection({ control }: RecruitmentSectionProps)
       <ConditionRow
         id="visibility"
         label="공개 여부"
-        required
         description={VISIBILITY_DESCRIPTION[visibility.field.value]}
       >
         <Switch
@@ -69,7 +68,6 @@ export default function RecruitmentSection({ control }: RecruitmentSectionProps)
       <ConditionRow
         id="capacity"
         label="함께 할 인원"
-        required
         description={`방장 포함 최소 ${minCapacity}명`}
         error={capacity.fieldState.error?.message}
       >
@@ -87,7 +85,6 @@ export default function RecruitmentSection({ control }: RecruitmentSectionProps)
         <ConditionRow
           id="use-point"
           label="참여 포인트"
-          required
           description="포인트를 걸면 챌린지 결과에 따라 돌려받아요"
           error={usePoint.fieldState.error?.message}
         >
@@ -104,7 +101,6 @@ export default function RecruitmentSection({ control }: RecruitmentSectionProps)
         <ConditionRow
           id="point-amount"
           label="1인당 참여 포인트"
-          required
           // 시안은 "방장 포함 최소 3명"(위 줄 복사)이라 기존 안내를 유지한다.
           description="1,000 ~ 5,000P (500P 단위)"
           error={pointAmount.fieldState.error?.message}
