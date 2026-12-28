@@ -1,4 +1,4 @@
-import type { AdStatus } from "@morak/bridge";
+import type { AdResult } from "@morak/bridge";
 
 import { createUuid } from "@/shared/lib/uuid";
 
@@ -24,22 +24,26 @@ export function requestRewardedAd({
   userId,
   token,
   timeoutMs = AD_RESULT_TIMEOUT_MS,
-}: RequestRewardedAdOptions): Promise<AdStatus> {
+}: RequestRewardedAdOptions): Promise<AdResult> {
   return new Promise((resolve) => {
     const id = createUuid();
 
-    const finish = (status: AdStatus) => {
+    const finish = (result: AdResult) => {
       clearTimeout(timer);
       unsubscribe();
-      resolve(status);
+      resolve(result);
     };
 
-    const timer = setTimeout(() => finish("failed"), timeoutMs);
+    const timer = setTimeout(
+      () => finish({ status: "failed", errorCode: "bridge-timeout" }),
+      timeoutMs,
+    );
     const unsubscribe = onAppMessage((message) => {
       if (message.type !== "AD_RESULT" || message.id !== id) return;
-      finish(message.status);
+      finish({ status: message.status, errorCode: message.errorCode });
     });
 
-    if (!sendToApp({ type: "SHOW_REWARDED_AD", id, userId, token })) finish("unavailable");
+    if (!sendToApp({ type: "SHOW_REWARDED_AD", id, userId, token }))
+      finish({ status: "unavailable" });
   });
 }

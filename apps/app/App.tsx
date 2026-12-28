@@ -115,8 +115,8 @@ export default function App() {
           );
           break;
         case "SHOW_REWARDED_AD":
-          showRewardedAd({ userId: message.userId, token: message.token }).then((status) =>
-            sendToWeb({ type: "AD_RESULT", id: message.id, status }),
+          showRewardedAd({ userId: message.userId, token: message.token }).then((result) =>
+            sendToWeb({ type: "AD_RESULT", id: message.id, ...result }),
           );
           break;
         case "GET_PUSH_PERMISSION":

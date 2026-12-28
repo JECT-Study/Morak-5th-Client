@@ -1,4 +1,4 @@
-import type { AdStatus } from "@morak/bridge";
+import type { AdResult, AdStatus } from "@morak/bridge";
 import MobileAds, {
   AdEventType,
   RewardedAd,
@@ -47,6 +47,17 @@ export function initializeAds(): Promise<boolean> {
 
 /** 광고를 한 번에 하나만 보여준다. 이미 재생 중이면 새 요청은 failed로 답한다. */
 let showing = false;
+const AD_LOAD_TIMEOUT_MS = 20_000;
+const AD_OPEN_TIMEOUT_MS = 10_000;
+
+function readAdErrorCode(error: unknown, fallback: string): string {
+  if (typeof error !== "object" || error === null || !("code" in error)) return fallback;
+  const { code } = error;
+  // ?? ???? ?? ?? ID, ?? ??? ???? ??? ???.
+  return typeof code === "string" && /^(?:googleMobileAds\/)?[a-z0-9-]{1,40}$/.test(code)
+    ? code
+    : fallback;
+}
 
 type ShowRewardedAdOptions = {
   /** Spring 사용자 ID 문자열. SSV 알림의 user_id로 서버에 간다. */
@@ -63,43 +74,65 @@ type ShowRewardedAdOptions = {
  * - unavailable: SDK 초기화 실패, 광고 단위 ID 없음.
  * 포인트는 여기서 지급하지 않는다. 구글이 서버로 보내는 SSV 알림을 서버가 확인해 지급한다.
  */
-export async function showRewardedAd({ userId, token }: ShowRewardedAdOptions): Promise<AdStatus> {
+export async function showRewardedAd({ userId, token }: ShowRewardedAdOptions): Promise<AdResult> {
   const adUnitId = getRewardedAdUnitId();
-  if (!adUnitId || !(await initializeAds())) return "unavailable";
-  if (showing) return "failed";
+  if (!adUnitId || !(await initializeAds())) return { status: "unavailable" };
+  if (showing) return { status: "failed", errorCode: "ad-busy" };
   showing = true;
 
-  return new Promise<AdStatus>((resolve) => {
+  return new Promise<AdResult>((resolve) => {
     let rewarded = false;
     let settled = false;
     let ad: RewardedAd | undefined;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    let loaded = false;
 
-    // 결과는 한 번만 보낸다. 닫힘·오류 이벤트가 겹쳐 와도 첫 결과만 쓴다.
-    const finish = (status: AdStatus) => {
+    // ??? ? ?? ???. ?? ?? ? ??? ???? ????.
+    const finish = (status: AdStatus, errorCode?: string) => {
       if (settled) return;
       settled = true;
-      showing = false;
-      ad?.removeAllListeners();
-      ad?.destroy();
-      resolve(status);
+      clearTimeout(timeout);
+      try {
+        ad?.destroy();
+      } finally {
+        showing = false;
+        resolve(errorCode ? { status, errorCode } : { status });
+      }
+    };
+    const fail = (error: unknown, fallback: string) => {
+      if (rewarded) finish("rewarded");
+      else finish("failed", readAdErrorCode(error, fallback));
     };
 
     try {
-      // 구글 SSV 알림에 userId·customData가 그대로 실린다. 서버가 주인과 시청 토큰을 확인한다.
-      ad = RewardedAd.createForAdRequest(adUnitId, {
+      // ?? SSV ??? userId?customData? ??? ???. ??? ??? ?? ??? ????.
+      const requestedAd = RewardedAd.createForAdRequest(adUnitId, {
         serverSideVerificationOptions: { userId, customData: token },
       });
+      ad = requestedAd;
       ad.addAdEventListener(RewardedAdEventType.LOADED, () => {
-        ad?.show().catch(() => finish("failed"));
+        if (settled || loaded) return;
+        loaded = true;
+        clearTimeout(timeout);
+        timeout = setTimeout(() => finish("failed", "ad-open-timeout"), AD_OPEN_TIMEOUT_MS);
+        try {
+          void requestedAd.show().catch((error: unknown) => fail(error, "ad-show-failed"));
+        } catch (error) {
+          fail(error, "ad-show-failed");
+        }
       });
+      ad.addAdEventListener(AdEventType.OPENED, () => clearTimeout(timeout));
       ad.addAdEventListener(RewardedAdEventType.EARNED_REWARD, () => {
         rewarded = true;
       });
-      ad.addAdEventListener(AdEventType.ERROR, () => finish(rewarded ? "rewarded" : "failed"));
+      ad.addAdEventListener(AdEventType.ERROR, (error) =>
+        fail(error, loaded ? "ad-show-failed" : "ad-load-failed"),
+      );
       ad.addAdEventListener(AdEventType.CLOSED, () => finish(rewarded ? "rewarded" : "closed"));
+      timeout = setTimeout(() => finish("failed", "ad-load-timeout"), AD_LOAD_TIMEOUT_MS);
       ad.load();
-    } catch {
-      finish("failed");
+    } catch (error) {
+      fail(error, "ad-load-failed");
     }
   });
 }

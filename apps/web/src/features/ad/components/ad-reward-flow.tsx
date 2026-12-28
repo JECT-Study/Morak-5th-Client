@@ -37,7 +37,7 @@ type Props = {
 };
 
 export function AdRewardFlow({ children, unavailable = null, onRewarded }: Props) {
-  const { available, show, isPending } = useRewardedAd();
+  const { available, show, isPending, isCheckingCredit } = useRewardedAd();
   const { data: remaining } = useAdRemaining(available);
   const remainingLine = toAdRemainingLine(remaining);
   const [dialog, setDialog] = useState<"confirm" | "limit" | "success" | null>(null);
@@ -143,9 +143,11 @@ export function AdRewardFlow({ children, unavailable = null, onRewarded }: Props
                 disabled={isPending}
                 onClick={() => (dialog === "confirm" ? void watch() : setDialog(null))}
               >
-                <span aria-live="polite">
+                <span aria-live="polite" className="min-w-0 whitespace-normal">
                   {isPending
-                    ? "광고 보상을 확인하고 있어요"
+                    ? isCheckingCredit
+                      ? "보상 확인 중"
+                      : "광고 로딩 중"
                     : dialog === "confirm"
                       ? "광고 보기"
                       : "완료"}

@@ -46,6 +46,8 @@ export const toPushPermission = (status: string): PushPermission =>
  */
 export type AdStatus = "rewarded" | "closed" | "failed" | "unavailable";
 
+export type AdResult = { status: AdStatus; errorCode?: string };
+
 export type WebToApp =
   | { type: "READY" }
   | { type: "HAPTIC"; style: "light" | "medium" | "success" }
@@ -78,7 +80,7 @@ export type AppToWeb =
   /** 앱을 보고 있을 때 푸시가 왔다. 웹은 알림·관련 화면 데이터를 다시 불러온다. */
   | { type: "PUSH_RECEIVED" }
   /** SHOW_REWARDED_AD 응답. rewarded여도 포인트는 서버 알림(SSV)이 올 때 지급되므로 몇 초 늦을 수 있다. */
-  | { type: "AD_RESULT"; id: string; status: AdStatus }
+  | ({ type: "AD_RESULT"; id: string } & AdResult)
   /**
    * 알림 권한 상태. GET_PUSH_PERMISSION에 답할 때, 그리고 앱이 다시 앞으로 올 때마다 보낸다
    * (기기 설정에서 권한을 바꾸고 돌아온 경우를 반영한다).
