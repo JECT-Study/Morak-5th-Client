@@ -9,6 +9,7 @@ import { getQueryClient } from "@/shared/api/query-client";
 import LoginRedirect from "@/features/auth/components/login-redirect";
 import OnboardingRedirect from "@/features/auth/components/onboarding-redirect";
 import PendingInviteRedirect from "@/features/challenge/components/pending-invite-redirect";
+import PullToRefresh from "@/shared/layout/pull-to-refresh";
 import AppBridgeListener from "@/shared/native/app-bridge-listener";
 import OpenInAppOnLanding from "@/shared/native/open-in-app-on-landing";
 import PushTokenSync from "@/shared/native/push-token-sync";
@@ -36,6 +37,7 @@ export default function Providers({ children }: { children: ReactNode }) {
         <PendingInviteRedirect />
         <LoginRedirect />
         <ScrollClamp />
+        <PullToRefresh />
       </Suspense>
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
