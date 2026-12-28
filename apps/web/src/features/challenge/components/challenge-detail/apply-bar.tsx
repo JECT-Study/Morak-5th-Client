@@ -153,13 +153,18 @@ function ApplySheet({ open, onOpenChange, challenge }: ApplySheetProps) {
                 ) : null
               }
             >
-              {(show, { pending, label, ariaLabel }) =>
-                short ? (
-                  <Button fullWidth disabled={pending} aria-label={ariaLabel} onClick={show}>
-                    {label}
-                  </Button>
-                ) : null
-              }
+              {/* 광고 테스트용(#388): 포인트가 충분해도 버튼을 보인다. 테스트가 끝나면 short일 때만 그리도록 되돌린다. */}
+              {(show, { pending, label, ariaLabel }) => (
+                <Button
+                  fullWidth
+                  variant={short ? "primary" : "neutral"}
+                  disabled={pending}
+                  aria-label={ariaLabel}
+                  onClick={show}
+                >
+                  {label}
+                </Button>
+              )}
             </AdRewardFlow>
             <Button
               fullWidth
