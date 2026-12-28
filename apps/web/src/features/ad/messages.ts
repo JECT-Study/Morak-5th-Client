@@ -12,8 +12,10 @@ export const toRewardMessage = (result: RewardedAdResult) => {
         : "광고 시청을 확인했어요. 잠시 후 포인트가 반영돼요.";
     case "closed":
       return "광고를 끝까지 봐야 포인트를 받을 수 있어요.";
-    case "failed":
-      return "광고를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.";
+    case "failed": {
+      const message = "광고를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.";
+      return result.errorCode ? `${message} (오류 코드 ${result.errorCode})` : message;
+    }
     case "unavailable":
       return "지금은 광고를 볼 수 없어요.";
   }

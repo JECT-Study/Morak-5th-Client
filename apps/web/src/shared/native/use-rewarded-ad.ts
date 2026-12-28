@@ -2,6 +2,7 @@
 
 import type { AdStatus } from "@morak/bridge";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 
 import type { AdRewardSession } from "@/features/ad/types";
 import { AD_REMAINING_QUERY_KEY } from "@/features/ad/use-ad-remaining";
@@ -22,7 +23,7 @@ export type RewardedAdResult =
    * 잔액에는 아직 안 보인다("잠시 후 반영돼요").
    */
   | { status: "rewarded"; credited: boolean; gained: number }
-  | { status: Exclude<AdStatus, "rewarded"> };
+  | { status: Exclude<AdStatus, "rewarded">; errorCode?: string };
 
 const fetchLedger = () => request<PointLedger>("/api/points/me?limit=20").catch(() => null);
 
@@ -61,6 +62,7 @@ export function useRewardedAd() {
   const queryClient = useQueryClient();
   const supported = useAppFeature("ad");
   const { data: me } = useMyInfo();
+  const [isCheckingCredit, setIsCheckingCredit] = useState(false);
 
   const mutation = useMutation({
     mutationFn: async (): Promise<RewardedAdResult> => {
@@ -73,9 +75,13 @@ export function useRewardedAd() {
         request<AdRewardSession>("/api/ads/reward-sessions", { method: "POST" }),
       ]);
 
-      const status = await requestRewardedAd({ userId: String(me.userId), token: session.token });
-      if (status !== "rewarded") return { status };
+      const { status, errorCode } = await requestRewardedAd({
+        userId: String(me.userId),
+        token: session.token,
+      });
+      if (status !== "rewarded") return { status, errorCode };
 
+      setIsCheckingCredit(true);
       const gained = await waitForCredit(before);
       return { status: "rewarded", credited: gained > 0, gained };
     },
@@ -90,7 +96,11 @@ export function useRewardedAd() {
 
   return {
     available: supported && !!me,
-    show: () => mutation.mutateAsync(),
+    show: () => {
+      setIsCheckingCredit(false);
+      return mutation.mutateAsync();
+    },
     isPending: mutation.isPending,
+    isCheckingCredit: mutation.isPending && isCheckingCredit,
   };
 }
