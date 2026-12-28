@@ -174,10 +174,9 @@ export default function ChatList() {
                   <InfoFillIcon aria-hidden className="text-icon-sub shrink-0" />
                   <div className="flex flex-col gap-0.5">
                     <p className="font-title">채팅방 챌린지 관련사항</p>
-                    {/* 시안 문구의 "보증금"은 화면에 쓰지 않는 말이라(위키 1장) 기존 안내를 유지한다. */}
                     <p className="font-body-normal break-keep">
-                      채팅방은 챌린지 참여가 확정된 뒤 열려요. 승인을 기다리는 동안에는 보이지
-                      않아요.
+                      채팅방은 챌린지 참여 확정 후 생성됩니다. 보증금 납부 대기 상태 중에는 표시되지
+                      않습니다.
                     </p>
                   </div>
                 </div>

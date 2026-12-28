@@ -168,7 +168,7 @@ export function MedalSection({ medals: allMedals }: { medals: MedalItem[] }) {
         <div className="text-fg-secondary flex flex-col items-center gap-2 py-3">
           <MedalStarIcon aria-hidden />
           <p className="text-body-sm font-body-strong text-center break-keep">
-            아직 획득한 메달이 없어요. 첫 챌린지를 완주하고 첫 메달을 받아보세요!
+            아직 획득한 메달이 없어요.
           </p>
         </div>
       ) : (
