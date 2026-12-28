@@ -1,10 +1,10 @@
 "use client";
 
-import { Bell } from "lucide-react";
 import Link from "next/link";
 
 import { useMyInfo } from "@/features/auth/use-my-info";
 import { IconButton } from "@/shared/ui/icon-button";
+import { NotificationIcon } from "@/shared/ui/icons";
 
 import { useUnreadNotificationCount } from "../use-notifications";
 
@@ -18,13 +18,13 @@ export default function NotificationBell() {
     <span className="relative flex">
       <IconButton asChild aria-label={hasUnread ? "알림, 새 알림 있음" : "알림"}>
         <Link href="/notifications">
-          <Bell aria-hidden />
+          <NotificationIcon aria-hidden />
         </Link>
       </IconButton>
       {hasUnread && (
         <span
           aria-hidden
-          className="bg-surface-brand rounded-max pointer-events-none absolute top-3 right-3 size-2"
+          className="bg-surface-brand border-surface-primary rounded-max pointer-events-none absolute top-1/2 left-1/2 -mt-2.5 ml-0.5 size-2 border"
         />
       )}
     </span>

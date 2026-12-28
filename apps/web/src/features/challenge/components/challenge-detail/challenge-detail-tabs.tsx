@@ -1,12 +1,11 @@
 "use client";
 
-import { Lock } from "lucide-react";
-
 import CertificationFeed from "@/features/certification/components/certification-feed";
 import { useChatIdentity } from "@/features/chat/use-chat-list";
 import { RequestsEntryCard } from "@/features/participation-request/components/requests-entry-card";
 import { useMemberRecords } from "@/features/records/use-records";
 import { ApiError } from "@/shared/api/client";
+import { LockIcon } from "@/shared/ui/icons";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 
 import IntroTab, { type ChallengeIntroData } from "./intro-tab";
@@ -169,7 +168,7 @@ function CertificationLocked({ startDate }: { startDate: string }) {
     <div className="px-6 pt-6">
       <div className="rounded-12 flex items-center gap-3 px-4 py-3">
         <span className="bg-surface-tertiary flex size-10 shrink-0 items-center justify-center rounded-full">
-          <Lock aria-hidden className="text-fg-secondary size-6" />
+          <LockIcon aria-hidden className="text-fg-secondary size-6" />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <p className="text-body-sm font-body-normal text-fg-primary">

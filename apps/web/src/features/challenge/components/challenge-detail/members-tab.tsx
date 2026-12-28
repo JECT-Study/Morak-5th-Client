@@ -1,9 +1,9 @@
-import { ChevronRight } from "lucide-react";
 import type { ComponentProps } from "react";
 
 import { Avatar } from "@/shared/ui/avatar";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
+import { ArrowRightIcon } from "@/shared/ui/icons";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 export type MemberRole = "owner" | "subOwner" | "member";
@@ -260,7 +260,7 @@ function CompletionRow({
           <span aria-hidden={rate === null}>{rateText}</span>
           {rate === null && <span className="sr-only">집계 전</span>}
         </span>
-        {onOpenMember && <ChevronRight aria-hidden className="text-icon-sub size-4" />}
+        {onOpenMember && <ArrowRightIcon aria-hidden className="text-icon-sub size-4" />}
       </span>
     </>
   );

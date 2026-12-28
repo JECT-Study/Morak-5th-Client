@@ -1,11 +1,11 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { canGoBackInApp } from "@/shared/navigation/history";
 import { IconButton } from "@/shared/ui/icon-button";
+import { ArrowLeftIcon } from "@/shared/ui/icons";
 
 type AppHeaderProps = {
   /** 제목. 홈처럼 로고를 제목 자리에 둘 때는 요소를 넘긴다. */
@@ -28,8 +28,6 @@ type AppHeaderProps = {
   onBack?: () => void;
   /** 뒤로가기를 누르면 항상 이 주소로 보낼 때(서버 컴포넌트에서 onBack 대신). 예) 챌린지 상세 → 목록 */
   backHref?: string;
-  /** 뒤로가기 아이콘을 화면 시안에 맞게 바꿀 때 사용한다. */
-  backIcon?: ReactNode;
   /** 헤더 아래 구분선을 감춘다. */
   borderless?: boolean;
   /** 오른쪽 아이콘 버튼. 한 칸은 48×48(Figma icon 슬롯)이다. */
@@ -55,7 +53,6 @@ export default function AppHeader({
   centered = false,
   onBack,
   backHref,
-  backIcon,
   borderless = false,
   suffixAction,
   minimal = false,
@@ -82,7 +79,7 @@ export default function AppHeader({
           <div className="flex items-center">
             {nested && (
               <IconButton aria-label="뒤로 가기" size="lg" onClick={handleBack}>
-                {backIcon ?? <ArrowLeft aria-hidden />}
+                <ArrowLeftIcon aria-hidden />
               </IconButton>
             )}
           </div>

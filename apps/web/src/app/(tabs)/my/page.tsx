@@ -1,9 +1,9 @@
-import { Settings } from "lucide-react";
 import Link from "next/link";
 
 import AppHeader from "@/shared/layout/app-header";
 import MySummary from "@/features/point/components/my-summary";
 import { IconButton } from "@/shared/ui/icon-button";
+import { SettingIcon } from "@/shared/ui/icons";
 
 export default function MyPage() {
   return (
@@ -13,7 +13,7 @@ export default function MyPage() {
         suffixAction={
           <IconButton asChild aria-label="설정">
             <Link href="/settings">
-              <Settings aria-hidden />
+              <SettingIcon aria-hidden />
             </Link>
           </IconButton>
         }

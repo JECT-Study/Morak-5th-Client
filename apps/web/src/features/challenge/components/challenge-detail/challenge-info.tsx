@@ -1,6 +1,6 @@
-import { CalendarDays, Coins, ImageIcon, Users } from "lucide-react";
 import Image from "next/image";
 import { Badge } from "@/shared/ui/badge";
+import { CalendarIcon, ImageFillIcon, PointIcon, UsersIcon } from "@/shared/ui/icons";
 import { formatPeriodWithDuration } from "../../utils";
 
 type ChallengeInfoProps = {
@@ -41,23 +41,23 @@ export default function ChallengeInfo({
         )}
         <h2 className="text-title-2-5 font-title text-fg-neutral break-words">{title}</h2>
         <div className="text-body-md text-fg-secondary mt-3 flex items-center gap-1">
-          <CalendarDays aria-hidden className="text-icon-sub size-4 shrink-0" />
+          <CalendarIcon aria-hidden className="text-icon-sub size-4 shrink-0" />
           {formatPeriodWithDuration(startDate, endDate)}
         </div>
         <div className="text-body-md text-fg-secondary mt-2 flex flex-wrap gap-2">
           <span className="flex items-center gap-1">
-            <Users aria-hidden className="text-icon-sub size-4" />
+            <UsersIcon aria-hidden className="text-icon-sub size-4" />
             {memberCount}/{capacity}명
           </span>
           {pointAmount > 0 && (
             <span className="flex items-center gap-1">
-              <Coins aria-hidden className="text-icon-sub size-4" />
+              <PointIcon aria-hidden className="text-icon-sub size-4" />
               {pointAmount.toLocaleString("ko-KR")}P
             </span>
           )}
         </div>
       </div>
-      <div className="bg-surface-secondary rounded-24 relative flex size-20 shrink-0 items-center justify-center overflow-hidden">
+      <div className="bg-surface-tertiary rounded-24 relative flex size-20 shrink-0 items-center justify-center overflow-hidden">
         {coverImageUrl ? (
           <Image
             src={coverImageUrl}
@@ -68,7 +68,7 @@ export default function ChallengeInfo({
             className="object-cover"
           />
         ) : (
-          <ImageIcon aria-hidden className="text-icon-disabled size-6" />
+          <ImageFillIcon aria-hidden className="text-icon-disabled size-6" />
         )}
       </div>
     </article>

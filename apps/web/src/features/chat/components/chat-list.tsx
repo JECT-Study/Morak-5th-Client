@@ -1,6 +1,5 @@
 "use client";
 
-import { ChevronLeft, Image as ImageIcon, Search } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -10,6 +9,7 @@ import { cn } from "@/shared/lib/utils";
 import AppHeader from "@/shared/layout/app-header";
 import { IconButton } from "@/shared/ui/icon-button";
 import { Button } from "@/shared/ui/button";
+import { ArrowLeftIcon, CloseFillIcon, ImageFillIcon, SearchIcon } from "@/shared/ui/icons";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { SkeletonImage } from "@/shared/ui/skeleton-image";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
@@ -50,10 +50,10 @@ export default function ChatList() {
           setKeyword("");
         }}
       >
-        <ChevronLeft aria-hidden />
+        <ArrowLeftIcon aria-hidden />
       </IconButton>
       <div className="bg-surface-secondary rounded-12 flex h-11 min-w-0 flex-1 items-center gap-2 pr-1 pl-3">
-        <Search aria-hidden className="text-fg-tertiary size-5 shrink-0" />
+        <SearchIcon aria-hidden className="text-icon-disabled size-5 shrink-0" />
         <input
           ref={inputRef}
           autoFocus
@@ -82,18 +82,7 @@ export default function ChatList() {
               inputRef.current?.focus();
             }}
           >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-              className="text-fg-tertiary size-5"
-            >
-              <path
-                fillRule="evenodd"
-                d="M10 1.667a8.333 8.333 0 1 0 0 16.666 8.333 8.333 0 0 0 0-16.666ZM7.058 7.058a.625.625 0 0 1 .884 0L10 9.116l2.058-2.058a.625.625 0 1 1 .884.884L10.884 10l2.058 2.058a.625.625 0 0 1-.884.884L10 10.884l-2.058 2.058a.625.625 0 0 1-.884-.884L9.116 10 7.058 7.942a.625.625 0 0 1 0-.884Z"
-                clipRule="evenodd"
-              />
-            </svg>
+            <CloseFillIcon aria-hidden className="text-icon-sub" />
           </button>
         )}
       </div>
@@ -103,7 +92,7 @@ export default function ChatList() {
       title="채팅"
       suffixAction={
         <IconButton aria-label="채팅방 검색" size="lg" onClick={() => setSearching(true)}>
-          <Search aria-hidden />
+          <SearchIcon aria-hidden />
         </IconButton>
       }
     />
@@ -233,10 +222,10 @@ function ChatRow({ room }: { room: ChatRoomItem }) {
         >
           <SkeletonImage
             src={room.coverImageUrl}
-            className="rounded-12 bg-surface-secondary size-15"
+            className="rounded-12 bg-surface-tertiary size-15"
             fallback={
-              <span className="text-fg-disabled absolute inset-0 flex items-center justify-center">
-                <ImageIcon aria-hidden className="size-5" />
+              <span className="text-icon-disabled absolute inset-0 flex items-center justify-center">
+                <ImageFillIcon aria-hidden />
               </span>
             }
           />

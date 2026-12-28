@@ -1,22 +1,21 @@
 "use client";
 
-import {
-  CircleCheck,
-  Ellipsis,
-  MessageSquareMore,
-  Settings,
-  Share2,
-  UserPlus,
-  type LucideIcon,
-} from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { DropdownMenu } from "radix-ui";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ComponentType } from "react";
 
 import { sendToApp } from "@/shared/native/bridge";
 import { cn } from "@/shared/lib/utils";
 import { IconButton } from "@/shared/ui/icon-button";
+import {
+  ChatIcon,
+  CheckCircleIcon,
+  MoreIcon,
+  ProfileAddIcon,
+  SettingIcon,
+  ShareIcon,
+} from "@/shared/ui/icons";
 
 import { useParticipationRequests } from "@/features/participation-request/use-participation-requests";
 
@@ -68,14 +67,14 @@ export default function ChallengeMoreMenu() {
       {myStatus === "ACTIVE" && (
         <IconButton asChild aria-label="채팅방 이동">
           <Link href={`/challenges/${id}/chat`}>
-            <MessageSquareMore aria-hidden />
+            <ChatIcon aria-hidden />
           </Link>
         </IconButton>
       )}
       <DropdownMenu.Root modal={false}>
         <DropdownMenu.Trigger asChild>
           <IconButton aria-label="더보기">
-            <Ellipsis aria-hidden />
+            <MoreIcon aria-hidden />
           </IconButton>
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
@@ -85,7 +84,7 @@ export default function ChallengeMoreMenu() {
             // 누른 버튼 쪽(Radix가 계산한 transform-origin)에서 펼쳐진다.
             className="bg-surface-primary border-line-subtle rounded-16 shadow-raised motion-safe:data-[state=open]:animate-dropdown-in motion-safe:data-[state=closed]:animate-dropdown-out z-20 flex w-[216px] origin-(--radix-dropdown-menu-content-transform-origin) flex-col border px-4 py-2"
           >
-            <MenuItem icon={Share2} onSelect={share} disabled={!shareContent}>
+            <MenuItem icon={ShareIcon} onSelect={share} disabled={!shareContent}>
               공유하기
             </MenuItem>
             {canJudge && (
@@ -96,11 +95,11 @@ export default function ChallengeMoreMenu() {
                 {isHost && (
                   <>
                     {/* TODO: 챌린지 설정 화면이 정해지면 연결한다 */}
-                    <MenuItem icon={Settings} disabled>
+                    <MenuItem icon={SettingIcon} disabled>
                       챌린지 설정
                     </MenuItem>
                     <MenuLink
-                      icon={UserPlus}
+                      icon={ProfileAddIcon}
                       href={`/challenges/${id}/manage/requests`}
                       count={pendingCount}
                     >
@@ -108,7 +107,7 @@ export default function ChallengeMoreMenu() {
                     </MenuLink>
                   </>
                 )}
-                <MenuLink icon={CircleCheck} href={`/challenges/${id}/manage/certifications`}>
+                <MenuLink icon={CheckCircleIcon} href={`/challenges/${id}/manage/certifications`}>
                   인증 관리
                 </MenuLink>
               </DropdownMenu.Group>
@@ -124,10 +123,10 @@ export default function ChallengeMoreMenu() {
 const ROW_CLASS = cn(
   "text-body-md font-body-normal text-fg-primary flex items-center gap-3 rounded-8 px-2 py-3 outline-none",
   "data-[highlighted]:bg-surface-secondary data-[disabled]:text-fg-disabled",
-  "[&_svg]:size-6 [&_svg]:shrink-0",
+  "[&_svg]:text-icon-default data-[disabled]:[&_svg]:text-icon-disabled [&_svg]:size-6 [&_svg]:shrink-0",
 );
 
-type RowProps = { icon: LucideIcon; children: string };
+type RowProps = { icon: ComponentType<ComponentProps<"svg">>; children: string };
 
 function MenuItem({
   icon: Icon,

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { Badge } from "@/shared/ui/badge";
-import { ClockBoldIcon, ImagePlaceholderIcon, PersonBoldIcon } from "@/shared/ui/icons";
+import { ClockFillIcon, ImageFillIcon, ProfileFillIcon } from "@/shared/ui/icons";
 
 import type { ChallengeListItem } from "../../recruiting-types";
 import { countDays, formatMonthDay, formatStartDDay } from "../../utils";
@@ -49,7 +49,7 @@ export default function RecruitingCard({
             className="object-cover"
           />
         ) : (
-          <ImagePlaceholderIcon aria-hidden className="text-icon-disabled" />
+          <ImageFillIcon aria-hidden className="text-icon-disabled" />
         )}
       </div>
 
@@ -71,7 +71,7 @@ export default function RecruitingCard({
         <h2 className="text-title-0 font-title text-fg-neutral truncate">{title}</h2>
         <dl className="text-caption font-body-normal text-fg-tertiary flex flex-col gap-1">
           <div className="flex items-center gap-[3px]">
-            <PersonBoldIcon aria-hidden className="size-3.5 shrink-0" />
+            <ProfileFillIcon aria-hidden className="text-icon-sub shrink-0" />
             <dt className="sr-only">인원</dt>
             <dd>
               {currentCount} / {capacity}명
@@ -84,7 +84,7 @@ export default function RecruitingCard({
             )}
           </div>
           <div className="flex items-center gap-[3px]">
-            <ClockBoldIcon aria-hidden className="size-3.5 shrink-0" />
+            <ClockFillIcon aria-hidden className="text-icon-sub shrink-0" />
             <dt className="sr-only">시작일과 기간</dt>
             <dd className="truncate">
               {formatMonthDay(startDate)} 시작 · {countDays(startDate, endDate)}일 기간

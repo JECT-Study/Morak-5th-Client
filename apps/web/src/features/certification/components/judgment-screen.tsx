@@ -10,7 +10,7 @@ import { countDays } from "@/features/challenge/utils";
 import { ApiError } from "@/shared/api/client";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
-import { CloseIcon, PersonBoldIcon } from "@/shared/ui/icons";
+import { CloseIcon, ProfileFillIcon } from "@/shared/ui/icons";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { TextField } from "@/shared/ui/text-field";
 import { Toast, useToast } from "@/shared/ui/toast";
@@ -284,7 +284,7 @@ function JudgmentCard({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={item.profileImageUrl} alt="" className="size-full object-cover" />
           ) : (
-            <PersonBoldIcon aria-hidden className="size-5" />
+            <ProfileFillIcon aria-hidden className="size-5" />
           )}
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -333,7 +333,7 @@ function JudgmentCard({
                 className="text-icon-inverse absolute left-1 flex size-12 items-center justify-center"
                 style={{ top: "var(--safe-area-top)" }}
               >
-                <CloseIcon aria-hidden className="size-6" />
+                <CloseIcon aria-hidden className="size-7" />
               </Dialog.Close>
             </Dialog.Content>
           </Dialog.Portal>

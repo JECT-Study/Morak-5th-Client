@@ -1,10 +1,10 @@
 "use client";
 
-import { Info, Link as LinkIcon } from "lucide-react";
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
 
 import { Avatar } from "@/shared/ui/avatar";
+import { InfoIcon, LinkIcon } from "@/shared/ui/icons";
 
 import { INTERESTS } from "@/features/onboarding/profile";
 
@@ -18,9 +18,15 @@ import type { MedalItem, MyRecords } from "@/features/records/types";
 
 const INTEREST_LABEL = Object.fromEntries(INTERESTS.map(({ value, label }) => [value, label]));
 
-/** 동그란 프로필 사진(64px). 사진이 없으면 기본 프로필 그림을 보인다. */
+/** 프로필 사진(시안 108px, 모서리 40). 사진이 없으면 기본 프로필 그림을 보인다. */
 export function ProfileAvatar({ imageUrl }: { imageUrl: string | null }) {
-  return <Avatar imageUrl={imageUrl} className="size-16" />;
+  return (
+    <Avatar
+      imageUrl={imageUrl}
+      className="size-[108px] !rounded-[40px]"
+      iconClassName="size-[38px]"
+    />
+  );
 }
 
 /**
@@ -57,7 +63,7 @@ export function ProfileHeader({
           rel="noopener noreferrer"
           className="text-label-md font-label-normal text-fg-info flex min-w-0 items-center gap-1"
         >
-          <LinkIcon aria-hidden className="size-4 shrink-0" />
+          <LinkIcon aria-hidden className="text-icon-sub size-4 shrink-0" />
           <span className="truncate">{profile.profileLinkUrl}</span>
         </a>
       )}
@@ -93,8 +99,17 @@ export function RecordSection({ profile }: { profile: MyRecords }) {
 
   return (
     <section aria-label="인증 기록" className="flex flex-col gap-3">
-      <div className="bg-surface-secondary rounded-16 flex items-center gap-4 p-4">
-        <Image src="/images/morak-character.svg" alt="" width={64} height={61} />
+      <div className="bg-surface-secondary rounded-16 flex items-center gap-4 overflow-hidden p-4">
+        {/* 불꽃 모락이(86px)와 번짐이 한 그림(233×144)이라, 모락이 자리만 차지하고 번짐은 상자 안에서 흘린다. */}
+        <div className="relative size-[86px] shrink-0">
+          <Image
+            src="/images/chat-profile-flame.svg"
+            alt=""
+            width={233}
+            height={144}
+            className="absolute top-0 left-[-73px] max-w-none"
+          />
+        </div>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <LabelWithInfo label="개인 인증률" description={RATE_DESCRIPTION} />
           {hasRecord ? (
@@ -189,7 +204,7 @@ function LabelWithInfo({ label, description }: { label: string; description: Rea
           onClick={() => setOpen((value) => !value)}
           className="text-fg-tertiary focus-visible:ring-line-focus rounded-max flex size-6 items-center justify-center focus-visible:ring-2 focus-visible:outline-none"
         >
-          <Info aria-hidden className="size-4" />
+          <InfoIcon aria-hidden className="text-icon-sub size-4" />
         </button>
       </div>
       {open && (

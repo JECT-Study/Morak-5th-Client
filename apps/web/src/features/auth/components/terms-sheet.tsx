@@ -1,6 +1,5 @@
 "use client";
 
-import { Check } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -8,7 +7,7 @@ import { useLogout } from "@/features/settings/use-account";
 import { cn } from "@/shared/lib/utils";
 import BottomSheet from "@/shared/ui/bottom-sheet";
 import { Button } from "@/shared/ui/button";
-import { CloseIcon } from "@/shared/ui/icons";
+import { CheckIcon, CloseIcon } from "@/shared/ui/icons";
 
 import { NONE_AGREED, saveTermsDraft, takeTermsDraft } from "../terms-draft";
 import type { TermsAgreementsRequest } from "../types";
@@ -85,7 +84,7 @@ export default function TermsSheet() {
           onClick={logout}
           className="text-fg-neutral flex size-[34px] shrink-0 items-center justify-center"
         >
-          <CloseIcon aria-hidden className="size-6" />
+          <CloseIcon aria-hidden className="size-7" />
         </button>
       }
     >
@@ -165,7 +164,7 @@ function CheckMark({ checked, large = false }: { checked: boolean; large?: boole
         checked ? "text-fg-brand" : "text-icon-sub",
       )}
     >
-      <Check className={large ? "size-[18px]" : "size-3.5"} strokeWidth={large ? 2.4 : 1.9} />
+      <CheckIcon className={large ? "size-6" : "size-[18.67px]"} strokeWidth={large ? 2.4 : 1.9} />
     </span>
   );
 }

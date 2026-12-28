@@ -1,8 +1,8 @@
-import { Plus, Search } from "lucide-react";
 import Link from "next/link";
 
 import LoginRequiredLink from "@/features/auth/components/login-required-link";
 import { Button } from "@/shared/ui/button";
+import { AddIcon, SearchIcon } from "@/shared/ui/icons";
 
 /** 참여 중인 챌린지가 없을 때 홈에 보여주는 안내(Figma 빈 화면 `4625:31747`). 남은 높이의 가운데에 둔다. */
 export default function MyChallengesEmpty() {
@@ -22,13 +22,13 @@ export default function MyChallengesEmpty() {
         <div className="flex w-full flex-col gap-2">
           <Button asChild fullWidth>
             <Link href="/challenges">
-              <Search aria-hidden />
+              <SearchIcon aria-hidden />
               챌린지 검색하기
             </Link>
           </Button>
           <Button asChild variant="outline" fullWidth>
             <LoginRequiredLink href="/challenges/new/daily">
-              <Plus aria-hidden />
+              <AddIcon aria-hidden />
               직접 만들기
             </LoginRequiredLink>
           </Button>

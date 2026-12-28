@@ -1,6 +1,5 @@
 "use client";
 
-import { Camera, ImageOff } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
@@ -12,6 +11,7 @@ import { canGoBackInApp } from "@/shared/navigation/history";
 import BottomSheet from "@/shared/ui/bottom-sheet";
 import { Button } from "@/shared/ui/button";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
+import { CameraShotIcon, ImageFillIcon } from "@/shared/ui/icons";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Spinner } from "@/shared/ui/spinner";
 
@@ -164,7 +164,7 @@ export default function CertificationSubmit() {
                 <img src={photo.url} alt="고른 인증 사진" className="size-full object-cover" />
               ) : (
                 <div className="text-fg-neutral flex flex-col items-center gap-2">
-                  <Camera aria-hidden className="size-8" />
+                  <CameraShotIcon aria-hidden className="size-8" />
                   <p className="text-body-sm font-body-normal">사진을 찍어주세요.</p>
                 </div>
               )}
@@ -305,7 +305,7 @@ function SubmittedView({
           <img src={imageUrl} alt="내 오늘 인증 사진" className="size-full object-cover" />
         ) : (
           <div className="text-fg-tertiary flex size-full flex-col items-center justify-center gap-2">
-            <ImageOff aria-hidden className="size-8" />
+            <ImageFillIcon aria-hidden className="text-icon-disabled size-8" />
             <p className="text-body-sm font-body-normal">사진을 불러오지 못했어요</p>
           </div>
         )}

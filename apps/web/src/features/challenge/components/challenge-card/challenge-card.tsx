@@ -1,6 +1,5 @@
 "use client";
 
-import { Camera, ChevronRight, CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -19,7 +18,7 @@ import { useMyInfo } from "@/features/auth/use-my-info";
 import { cn } from "@/shared/lib/utils";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
-import { LockIcon } from "@/shared/ui/icons";
+import { ArrowRightIcon, CameraIcon, CheckCircleIcon, LockIcon } from "@/shared/ui/icons";
 
 import { buildTodayMembers } from "../../today-members";
 import type { MyChallengeCardData } from "../../types";
@@ -110,7 +109,7 @@ export default function ChallengeCard({
             <span>{formatCardPeriod(challenge.startDate, challenge.endDate)}</span>
             <Link href={`/challenges/${challenge.id}`} className="flex items-center gap-1">
               상세보기
-              <ChevronRight aria-hidden className="size-4" />
+              <ArrowRightIcon aria-hidden className="text-icon-sub size-4" />
             </Link>
           </p>
         </div>
@@ -135,7 +134,7 @@ export default function ChallengeCard({
             {challenge.pendingJudgeCount > 0 && (
               <Button asChild variant="subtle" fullWidth>
                 <Link href={`/challenges/${challenge.id}/manage/certifications`}>
-                  <CircleCheck aria-hidden />
+                  <CheckCircleIcon aria-hidden />
                   판정할 인증 {challenge.pendingJudgeCount}건 · 판정하기
                 </Link>
               </Button>
@@ -147,13 +146,13 @@ export default function ChallengeCard({
               </Button>
             ) : challenge.phase === "IN_PROGRESS" && submitted ? (
               <Button fullWidth disabled>
-                <Camera aria-hidden />
+                <CameraIcon aria-hidden />
                 인증완료
               </Button>
             ) : challenge.phase === "IN_PROGRESS" ? (
               <Button asChild fullWidth>
                 <Link href={`/challenges/${challenge.id}/certifications/new`}>
-                  <Camera aria-hidden />
+                  <CameraIcon aria-hidden />
                   지금 인증하기
                 </Link>
               </Button>

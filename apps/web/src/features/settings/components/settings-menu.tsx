@@ -1,10 +1,10 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useId } from "react";
 
 import { useMyInfo } from "@/features/auth/use-my-info";
+import { ArrowRightIcon } from "@/shared/ui/icons";
 import { Separator } from "@/shared/ui/separator";
 import { Switch } from "@/shared/ui/switch";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -63,7 +63,7 @@ export default function SettingsMenu() {
         )}
         <Link href="/settings/withdrawal" className={`${ROW} text-fg-tertiary`}>
           회원 탈퇴
-          <ChevronRight aria-hidden className="text-fg-quaternary size-5" />
+          <ArrowRightIcon aria-hidden className="text-icon-sub size-4" />
         </Link>
       </section>
     </main>

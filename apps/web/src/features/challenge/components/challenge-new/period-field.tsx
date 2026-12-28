@@ -109,7 +109,7 @@ export default function PeriodField({ control }: { control: Control<ChallengeCre
         }}
         action={
           <button type="button" aria-label="닫기" onClick={() => setTarget(null)}>
-            <CloseIcon aria-hidden className="size-6" />
+            <CloseIcon aria-hidden className="size-7" />
           </button>
         }
         footer={

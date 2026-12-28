@@ -1,6 +1,5 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, ImageOff } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { useState, type ComponentProps, type ReactNode } from "react";
 
@@ -9,6 +8,7 @@ import { cn } from "@/shared/lib/utils";
 import { Avatar } from "@/shared/ui/avatar";
 import { IconButton } from "@/shared/ui/icon-button";
 import { Button } from "@/shared/ui/button";
+import { ArrowLeftIcon, ArrowRightIcon, ImageFillIcon } from "@/shared/ui/icons";
 import { SkeletonImage } from "@/shared/ui/skeleton-image";
 
 import type { CertificationFeedItem } from "../types";
@@ -107,7 +107,7 @@ export default function CertificationStory({
                   onClick={() => onSelect(items[index - 1].certificationId)}
                   className="bg-surface-primary/80 absolute left-4"
                 >
-                  <ChevronLeft aria-hidden />
+                  <ArrowLeftIcon aria-hidden />
                 </IconButton>
                 <IconButton
                   aria-label="다음 인증"
@@ -115,7 +115,7 @@ export default function CertificationStory({
                   onClick={() => onSelect(items[index + 1].certificationId)}
                   className="bg-surface-primary/80 absolute right-4"
                 >
-                  <ChevronRight aria-hidden />
+                  <ArrowRightIcon aria-hidden />
                 </IconButton>
               </div>
               {footer}
@@ -156,7 +156,7 @@ function StoryImage({ item, onRetry }: { item: CertificationFeedItem; onRetry: (
       imgClassName="object-contain"
       fallback={
         <div className="text-fg-tertiary flex h-full w-full flex-col items-center justify-center gap-2">
-          <ImageOff aria-hidden />
+          <ImageFillIcon aria-hidden className="text-icon-disabled size-[42px]" />
           <p>사진을 불러오지 못했어요.</p>
           <Button
             variant="outline"

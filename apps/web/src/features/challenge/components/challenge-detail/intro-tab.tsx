@@ -1,7 +1,14 @@
-import { CalendarDays, Camera, Clock3, Coins, Info, Users } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { formatPeriodWithDuration } from "../../utils";
+import {
+  CalendarIcon,
+  CameraIcon,
+  ClockIcon,
+  InfoIcon,
+  PointIcon,
+  UsersIcon,
+} from "@/shared/ui/icons";
 
 export type ChallengeIntroData = {
   /** 챌린지 소개. 없으면 소개 섹션을 생략한다. */
@@ -56,20 +63,20 @@ export default function IntroTab({
       )}
       <Section title="기본 정보">
         <dl className="flex flex-col gap-3">
-          <InfoRow icon={<CalendarDays />} title="기간">
+          <InfoRow icon={<CalendarIcon className="-m-px !size-[18px]" />} title="기간">
             {formatPeriodWithDuration(startDate, endDate)}
           </InfoRow>
-          <InfoRow icon={<Clock3 />} title="시간">
+          <InfoRow icon={<ClockIcon />} title="시간">
             {certificationTime}
           </InfoRow>
-          <InfoRow icon={<Camera />} title="인증">
+          <InfoRow icon={<CameraIcon />} title="인증">
             {commonMission}
           </InfoRow>
-          <InfoRow icon={<Users />} title="인원수">
+          <InfoRow icon={<UsersIcon />} title="인원수">
             {memberCount}/{capacity}명
           </InfoRow>
           {pointAmount > 0 && (
-            <InfoRow icon={<Coins />} title="포인트">
+            <InfoRow icon={<PointIcon />} title="포인트">
               {pointAmount.toLocaleString("ko-KR")}P
             </InfoRow>
           )}
@@ -127,7 +134,7 @@ function BulletList({ items }: { items: string[] }) {
     <ul>
       {items.map((item) => (
         <li key={item} className="text-body-md text-fg-secondary flex items-start gap-1 py-2">
-          <Info aria-hidden className="text-icon-sub mt-0.5 size-4 shrink-0" />
+          <InfoIcon aria-hidden className="text-icon-sub mt-0.5 size-4 shrink-0" />
           {item}
         </li>
       ))}
