@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useState, type ReactNode } from "react";
 
 import { Avatar } from "@/shared/ui/avatar";
-import { InfoIcon, LinkIcon } from "@/shared/ui/icons";
+import { ArrowUpRightIcon, HeartIcon, InfoIcon, LinkIcon, MedalStarIcon } from "@/shared/ui/icons";
 
 import { INTERESTS } from "@/features/onboarding/profile";
 
@@ -56,28 +56,37 @@ export function ProfileHeader({
           )}
         </div>
       </div>
-      {profile.profileLinkUrl && (
-        <a
-          href={profile.profileLinkUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-label-md font-label-normal text-fg-info flex min-w-0 items-center gap-1"
-        >
-          <LinkIcon aria-hidden className="text-icon-sub size-4 shrink-0" />
-          <span className="truncate">{profile.profileLinkUrl}</span>
-        </a>
-      )}
-      {profile.interests.length > 0 && (
-        <ul aria-label="관심 분야" className="flex flex-wrap gap-1.5">
-          {profile.interests.map((interest) => (
-            <li
-              key={interest}
-              className="bg-surface-secondary text-fg-secondary text-label-sm font-label-normal rounded-max px-2.5 py-1"
+      {(profile.profileLinkUrl || profile.interests.length > 0) && (
+        <div className="bg-surface-secondary rounded-12 text-body-sm font-body-normal text-fg-secondary flex flex-col gap-3 px-4 py-3">
+          {profile.profileLinkUrl && (
+            <a
+              href={profile.profileLinkUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-w-0 items-center gap-1"
             >
-              {INTEREST_LABEL[interest] ?? interest}
-            </li>
-          ))}
-        </ul>
+              <LinkIcon aria-hidden className="text-icon-sub size-4 shrink-0" />
+              <span className="min-w-0 flex-1 truncate">{profile.profileLinkUrl}</span>
+              <ArrowUpRightIcon aria-hidden className="text-icon-sub shrink-0" />
+            </a>
+          )}
+          {profile.interests.length > 0 && (
+            <dl className="flex items-start gap-2">
+              <dt className="flex shrink-0 items-center gap-1">
+                <HeartIcon aria-hidden className="text-icon-sub size-4" />
+                관심 분야
+                <span aria-hidden className="ml-1">
+                  |
+                </span>
+              </dt>
+              <dd className="min-w-0 break-keep">
+                {profile.interests
+                  .map((interest) => INTEREST_LABEL[interest] ?? interest)
+                  .join(" · ")}
+              </dd>
+            </dl>
+          )}
+        </div>
       )}
       {action}
     </section>
@@ -145,34 +154,47 @@ export function RecordSection({ profile }: { profile: MyRecords }) {
   );
 }
 
-/** 획득한 메달 3자리(위키 6.6). 없으면 안내 문구. */
+const MEDAL_SLOTS = 3;
+
+/** 획득한 메달 3자리(위키 6.6). 남는 자리는 잠긴 메달로 채우고, 하나도 없으면 안내를 보인다. */
 export function MedalSection({ medals: allMedals }: { medals: MedalItem[] }) {
-  const medals = allMedals.slice(0, 3);
+  const medals = allMedals.slice(0, MEDAL_SLOTS);
   return (
     <section aria-labelledby="medal-title" className="flex flex-col gap-2">
       <h2 id="medal-title" className="text-title-1 font-title text-fg-primary">
         메달
       </h2>
       {medals.length === 0 ? (
-        <p className="bg-surface-secondary rounded-16 text-body-sm font-body-normal text-fg-tertiary p-4 text-center break-keep">
-          아직 획득한 메달이 없어요. 첫 챌린지를 완주하고 첫 메달을 받아보세요!
-        </p>
+        <div className="text-fg-secondary flex flex-col items-center gap-2 py-3">
+          <MedalStarIcon aria-hidden />
+          <p className="text-body-sm font-body-strong text-center break-keep">
+            아직 획득한 메달이 없어요.
+          </p>
+        </div>
       ) : (
         // TODO: 메달 상세 화면이 정해지면 "메달 상세보기"를 붙인다.
         <ul className="grid grid-cols-3 gap-2">
           {medals.map((medal) => (
-            <li
-              key={medal.code}
-              className="bg-surface-secondary rounded-16 flex flex-col items-center gap-1 p-3"
-            >
-              {medal.iconUrl ? (
-                <Image src={medal.iconUrl} alt="" width={48} height={48} unoptimized />
-              ) : (
-                <span aria-hidden className="bg-surface-tertiary size-12 rounded-full" />
-              )}
-              <span className="text-label-sm font-label-normal text-fg-secondary text-center">
+            <li key={medal.code} className="flex flex-col items-center gap-2">
+              <div className="bg-surface-tertiary rounded-32 flex size-24 items-center justify-center">
+                {medal.iconUrl && (
+                  <Image src={medal.iconUrl} alt="" width={80} height={80} unoptimized />
+                )}
+              </div>
+              <span className="text-body-lg font-body-normal text-fg-secondary text-center break-keep">
                 {medal.name}
               </span>
+            </li>
+          ))}
+          {Array.from({ length: MEDAL_SLOTS - medals.length }, (_, index) => (
+            <li key={index} className="flex flex-col items-center gap-2">
+              <div className="bg-surface-tertiary rounded-32 flex size-24 items-center justify-center">
+                <Image src="/images/chat-profile-lock.svg" alt="" width={34} height={34} />
+              </div>
+              <span aria-hidden className="text-body-lg font-body-normal text-fg-disabled">
+                ???
+              </span>
+              <span className="sr-only">잠긴 메달</span>
             </li>
           ))}
         </ul>

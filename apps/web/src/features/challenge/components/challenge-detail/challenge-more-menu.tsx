@@ -84,6 +84,11 @@ export default function ChallengeMoreMenu() {
             // 누른 버튼 쪽(Radix가 계산한 transform-origin)에서 펼쳐진다.
             className="bg-surface-primary border-line-subtle rounded-16 shadow-raised motion-safe:data-[state=open]:animate-dropdown-in motion-safe:data-[state=closed]:animate-dropdown-out z-20 flex w-[216px] origin-(--radix-dropdown-menu-content-transform-origin) flex-col border px-4 py-2"
           >
+            {myStatus === "ACTIVE" && (
+              <MenuLink icon={ChatIcon} href={`/challenges/${id}/chat`}>
+                채팅방 이동
+              </MenuLink>
+            )}
             <MenuItem icon={ShareIcon} onSelect={share} disabled={!shareContent}>
               공유하기
             </MenuItem>
