@@ -20,6 +20,7 @@ import ChallengeCreatedDialog from "./challenge-created-dialog";
 import CoverImagePicker from "./cover-image-picker";
 import LeaveConfirmDialog from "./leave-confirm-dialog";
 import PeriodField from "./period-field";
+import StepProgress from "./step-progress";
 import { useEntryKey } from "./use-entry-key";
 import { type Step, useStepHistory } from "./use-step-history";
 
@@ -128,6 +129,7 @@ function DailyChallengeFormSteps() {
   return (
     <div className="bg-background-primary flex flex-1 flex-col">
       <AppHeader nested title="데일리 챌린지 만들기" onBack={goBack} />
+      <StepProgress step={step} />
       <form
         onSubmit={(event) => {
           // 1·2단계에서 입력칸 Enter는 "다음"과 같다.
@@ -142,7 +144,7 @@ function DailyChallengeFormSteps() {
         className="flex flex-1 flex-col"
       >
         <DirectionalTransition key={step} direction={direction}>
-          <main className="flex flex-1 flex-col gap-6 px-4 pt-[34px] pb-3">
+          <main className="flex flex-1 flex-col gap-6 px-4 py-3">
             <h2 className="text-title-2-5 font-title text-fg-neutral whitespace-pre-line">
               {STEP_TITLE[step]}
             </h2>
