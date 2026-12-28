@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Controller, useForm, useWatch, type FieldPath } from "react-hook-form";
 
 import {
@@ -238,13 +238,11 @@ function DailyChallengeFormSteps() {
             </p>
           )}
           {step < 3 ? (
-            <Button type="button" fullWidth disabled={!canProceed} onClick={() => void goNext()}>
+            <Button type="submit" fullWidth disabled={!canProceed}>
               다음
             </Button>
           ) : (
-            <Button type="submit" fullWidth disabled={isPending || !!created || !canProceed}>
-              챌린지 생성하기
-            </Button>
+            <CreateChallengeButton disabled={isPending || !!created || !canProceed} />
           )}
         </div>
       </form>
@@ -257,5 +255,20 @@ function DailyChallengeFormSteps() {
         onViewChallenge={() => doneHref && exitTo(doneHref)}
       />
     </div>
+  );
+}
+
+// "다음"과 별도 버튼으로 마운트하고, 3단계 전환 중 같은 자리를 두 번 눌러도 생성되지 않게 한다.
+function CreateChallengeButton({ disabled }: { disabled: boolean }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setReady(true), 300); // slide-in-from-right 전환 시간
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  return (
+    <Button type="submit" fullWidth disabled={!ready || disabled}>
+      챌린지 생성하기
+    </Button>
   );
 }
