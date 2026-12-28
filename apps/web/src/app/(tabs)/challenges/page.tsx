@@ -1,10 +1,10 @@
-import { SquarePlus } from "lucide-react";
 import { Suspense } from "react";
 
 import LoginRequiredLink from "@/features/auth/components/login-required-link";
 import RecruitingChallenges from "@/features/challenge/components/recruiting/recruiting-challenges";
 import AppHeader from "@/shared/layout/app-header";
 import { IconButton } from "@/shared/ui/icon-button";
+import { CreateIcon } from "@/shared/ui/icons";
 
 export default function RecruitingChallengesPage() {
   return (
@@ -14,7 +14,7 @@ export default function RecruitingChallengesPage() {
         suffixAction={
           <IconButton asChild aria-label="챌린지 만들기">
             <LoginRequiredLink href="/challenges/new/daily">
-              <SquarePlus aria-hidden />
+              <CreateIcon aria-hidden />
             </LoginRequiredLink>
           </IconButton>
         }

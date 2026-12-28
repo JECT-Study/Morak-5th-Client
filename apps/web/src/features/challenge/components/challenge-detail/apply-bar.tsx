@@ -139,7 +139,7 @@ function ApplySheet({ open, onOpenChange, challenge }: ApplySheetProps) {
               onOpenChange(false);
             }}
           >
-            <CloseIcon />
+            <CloseIcon className="size-7" />
           </button>
         }
         footer={

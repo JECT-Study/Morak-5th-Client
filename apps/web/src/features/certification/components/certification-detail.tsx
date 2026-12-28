@@ -127,24 +127,7 @@ function DetailView({ date, detail }: { date: string; detail?: CertificationDeta
   const judge = detail?.judge?.role === "ADMIN" ? "운영진" : detail?.judge?.nickname;
   return (
     <>
-      <AppHeader
-        nested
-        centered
-        borderless
-        title={`${shortDate(date)} 인증 상세`}
-        backIcon={
-          <svg aria-hidden viewBox="0 0 24 24" fill="none" className="text-fg-neutral">
-            <path
-              d="M15 19.92L8.48 13.4C7.71 12.63 7.71 11.37 8.48 10.6L15 4.08"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeMiterlimit="10"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        }
-      />
+      <AppHeader nested centered borderless title={`${shortDate(date)} 인증 상세`} />
       <main className="flex flex-col gap-3 px-4 pt-5 pb-8">
         {detail?.imageUrl && (
           <img

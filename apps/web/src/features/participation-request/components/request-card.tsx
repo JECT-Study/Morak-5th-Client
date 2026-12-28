@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
-import { PersonBoldIcon } from "@/shared/ui/icons";
+import { ProfileFillIcon } from "@/shared/ui/icons";
 
 import { formatAppliedAt } from "../format";
 import type { ParticipationRequest } from "../types";
@@ -24,7 +24,7 @@ function CardFrame({ request: { applicant, appliedAt, message }, children, aside
             // eslint-disable-next-line @next/next/no-img-element
             <img src={applicant.profileImageUrl} alt="" className="size-full object-cover" />
           ) : (
-            <PersonBoldIcon aria-hidden className="size-5" />
+            <ProfileFillIcon aria-hidden className="size-5" />
           )}
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-2">

@@ -41,7 +41,7 @@ export function MemberRecordSheet({
       title="팀원 기록"
       action={
         <button type="button" aria-label="닫기" onClick={onClose}>
-          <CloseIcon aria-hidden className="size-6" />
+          <CloseIcon aria-hidden className="size-7" />
         </button>
       }
       onCloseAutoFocus={(event) => {

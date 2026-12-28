@@ -66,7 +66,7 @@ export default function TabBar() {
                   {href === "/chats" && hasUnread && (
                     <span
                       aria-hidden
-                      className="bg-surface-brand border-surface-primary absolute top-0 right-0 size-2 rounded-full border"
+                      className="bg-surface-brand border-surface-primary absolute top-px left-[18px] size-2 rounded-full border"
                     />
                   )}
                 </span>

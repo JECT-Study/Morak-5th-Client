@@ -1,6 +1,6 @@
 "use client";
 
-import { CloseIcon, ImagePlaceholderIcon } from "@/shared/ui/icons";
+import { CloseIcon, ImageFillIcon } from "@/shared/ui/icons";
 import { IconButton } from "@/shared/ui/icon-button";
 
 import { useTodayCertificationBannerClosed } from "../today-certification-banner";
@@ -23,8 +23,8 @@ export default function TodayCertificationBanner({ message }: TodayCertification
       aria-label="오늘의 인증"
       className="bg-background-secondary rounded-16 mx-4 flex items-center gap-3 p-4"
     >
-      <span className="bg-surface-tertiary rounded-12 text-icon-sub flex size-9 shrink-0 items-center justify-center">
-        <ImagePlaceholderIcon aria-hidden className="size-3" />
+      <span className="bg-surface-tertiary rounded-12 text-icon-disabled flex size-9 shrink-0 items-center justify-center">
+        <ImageFillIcon aria-hidden className="size-3" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
         <p className="text-title-0 font-title text-fg-neutral">오늘의 인증</p>

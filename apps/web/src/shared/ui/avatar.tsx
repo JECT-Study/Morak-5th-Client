@@ -1,8 +1,7 @@
 "use client";
 
-import { UserRound } from "lucide-react";
-
 import { cn } from "@/shared/lib/utils";
+import { ProfileFillIcon } from "@/shared/ui/icons";
 
 import { SkeletonImage } from "./skeleton-image";
 
@@ -24,7 +23,7 @@ export function Avatar({
         "relative flex shrink-0 items-center justify-center overflow-hidden",
         variant === "chat"
           ? "bg-surface-selected rounded-12"
-          : "bg-surface-tertiary text-icon-sub rounded-full",
+          : "bg-surface-tertiary text-icon-sub rounded-12",
         className,
       )}
     >
@@ -40,7 +39,7 @@ export function Avatar({
               className="absolute inset-0 m-auto h-5/6 w-5/6 object-contain"
             />
           ) : (
-            <UserRound
+            <ProfileFillIcon
               aria-hidden
               className={cn("absolute inset-0 m-auto size-1/2", iconClassName)}
             />

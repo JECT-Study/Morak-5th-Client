@@ -1,6 +1,5 @@
 "use client";
 
-import { Camera, ChevronLeft, ChevronRight, Heart, ImageOff, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -11,6 +10,15 @@ import { todayKst } from "@/shared/lib/date";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { IconButton } from "@/shared/ui/icon-button";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  CameraIcon,
+  HeartFillIcon,
+  HeartIcon,
+  ImageFillIcon,
+  ProfileFillIcon,
+} from "@/shared/ui/icons";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 import type { CertificationFeedItem, CertificationStatus } from "../types";
@@ -119,7 +127,7 @@ export default function CertificationFeed({
           disabled={date <= startDate}
           onClick={() => setDate(shiftDate(date, -1))}
         >
-          <ChevronLeft aria-hidden />
+          <ArrowLeftIcon aria-hidden className="!size-4" />
         </IconButton>
         <p className="border-line rounded-8 text-label-md font-label-normal text-fg-primary flex h-9 flex-1 items-center justify-center gap-3 border">
           {isToday && (
@@ -135,7 +143,7 @@ export default function CertificationFeed({
           disabled={date >= lastDate}
           onClick={() => setDate(shiftDate(date, 1))}
         >
-          <ChevronRight aria-hidden />
+          <ArrowRightIcon aria-hidden className="!size-4" />
         </IconButton>
       </div>
 
@@ -226,7 +234,7 @@ function MyTodayCard({
   const content = (
     <>
       <span className="bg-surface-tertiary flex size-10 shrink-0 items-center justify-center rounded-full">
-        <Camera aria-hidden className="text-fg-secondary size-6" />
+        <CameraIcon aria-hidden className="text-fg-secondary size-6" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-body-sm font-body-normal text-fg-primary">
@@ -272,7 +280,7 @@ function FeedCard({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={item.profileImageUrl} alt="" className="size-full object-cover" />
           ) : (
-            <UserRound aria-hidden className="size-5" />
+            <ProfileFillIcon aria-hidden className="size-5" />
           )}
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
@@ -313,7 +321,7 @@ function FeedCard({
       ) : (
         // 서명에 실패하면 주소가 null로 온다
         <div className="rounded-12 bg-surface-secondary text-fg-tertiary flex aspect-[4/3] w-full flex-col items-center justify-center gap-2">
-          <ImageOff aria-hidden className="size-8" />
+          <ImageFillIcon aria-hidden className="text-icon-disabled size-8" />
           <p className="text-body-sm font-body-normal">사진을 불러오지 못했어요</p>
         </div>
       )}
@@ -326,7 +334,11 @@ function FeedCard({
           onClick={onToggleLike}
           className="text-body-md font-title bg-surface-brand-subtle text-danger focus-visible:ring-line-focus rounded-max flex min-h-[34px] items-center gap-1 self-start px-3 focus-visible:ring-2 focus-visible:outline-none"
         >
-          <Heart aria-hidden className={cn("size-4", item.liked && "fill-danger")} />
+          {item.liked ? (
+            <HeartFillIcon aria-hidden className="size-4" />
+          ) : (
+            <HeartIcon aria-hidden className="text-icon-disabled size-4" />
+          )}
           {item.likeCount}
         </button>
       )}

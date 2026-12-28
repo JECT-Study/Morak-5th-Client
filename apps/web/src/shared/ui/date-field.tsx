@@ -1,11 +1,11 @@
 "use client";
 
-import { CalendarDays } from "lucide-react";
 import { useRef, useState, type KeyboardEvent, type RefCallback } from "react";
 
 import { addDays, fromDateString, toDateString, todayKst } from "@/shared/lib/date";
 import BottomSheet from "@/shared/ui/bottom-sheet";
 import { Calendar } from "@/shared/ui/calendar";
+import { CalendarIcon } from "@/shared/ui/icons";
 import { TextField } from "@/shared/ui/text-field";
 
 type DateFieldProps = {
@@ -73,7 +73,7 @@ export default function DateField({
           autoComplete="off"
           aria-haspopup="dialog"
           placeholder={placeholder}
-          suffix={<CalendarDays aria-hidden />}
+          suffix={<CalendarIcon aria-hidden className="text-icon-sub !size-[18px]" />}
           className="cursor-pointer caret-transparent"
         />
         {error && (

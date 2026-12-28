@@ -1,11 +1,11 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ComponentProps } from "react";
 import { DayPicker } from "react-day-picker";
 import { ko } from "react-day-picker/locale";
 
 import { cn } from "@/shared/lib/utils";
+import { ArrowLeftIcon, ArrowRightIcon } from "@/shared/ui/icons";
 
 /**
  * 달력(react-day-picker). JDS DatePicker 자리를 잇는다.
@@ -50,11 +50,7 @@ export function Calendar({ className, classNames, ...props }: ComponentProps<typ
       }}
       components={{
         Chevron: ({ orientation }) =>
-          orientation === "left" ? (
-            <ChevronLeft aria-hidden className="size-5" />
-          ) : (
-            <ChevronRight aria-hidden className="size-5" />
-          ),
+          orientation === "left" ? <ArrowLeftIcon aria-hidden /> : <ArrowRightIcon aria-hidden />,
       }}
       {...props}
     />

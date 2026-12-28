@@ -1,10 +1,10 @@
 "use client";
 
-import { Check, Minus } from "lucide-react";
 import { Checkbox as CheckboxPrimitive } from "radix-ui";
 import { useId, type ComponentProps, type ReactNode } from "react";
 
 import { cn } from "@/shared/lib/utils";
+import { CheckIcon, MinusIcon } from "@/shared/ui/icons";
 
 type CheckboxProps = ComponentProps<typeof CheckboxPrimitive.Root> & {
   /** 넘기면 체크박스 옆에 라벨을 그리고, 라벨을 눌러도 체크된다. */
@@ -14,7 +14,7 @@ type CheckboxProps = ComponentProps<typeof CheckboxPrimitive.Root> & {
 };
 
 /**
- * 체크박스(Figma "Checkbox"). 상자 16px, 모서리 4, 선택 전 테두리 Line/Neutral/Primary, 선택 후 브랜드 색.
+ * 체크박스(Figma "Checkbox"). 상자 20px, 모서리 4, 선택 전 테두리 Line/Neutral/Primary, 선택 후 브랜드 색.
  * radix Checkbox라 Space로 토글되고, checked="indeterminate"(일부 선택)도 스크린리더에 "혼합"으로 읽힌다.
  * 상자는 작지만 label과 함께 쓰면 줄 전체가 눌리는 영역이 된다.
  */
@@ -27,7 +27,7 @@ export function Checkbox({ className, label, id, tone = "brand", ...props }: Che
       id={checkboxId}
       data-slot="checkbox"
       className={cn(
-        "peer border-line bg-surface-primary text-fg-inverse rounded-4 flex size-4 shrink-0 items-center justify-center border transition-colors",
+        "peer border-line bg-surface-primary text-fg-inverse rounded-4 flex size-5 shrink-0 items-center justify-center border transition-colors",
         "active:bg-surface-secondary",
         tone === "brand"
           ? "data-[state=checked]:border-surface-brand data-[state=checked]:bg-surface-brand data-[state=indeterminate]:border-surface-brand data-[state=indeterminate]:bg-surface-brand data-[state=checked]:active:border-surface-brand-pressed data-[state=checked]:active:bg-surface-brand-pressed data-[state=indeterminate]:active:border-surface-brand-pressed data-[state=indeterminate]:active:bg-surface-brand-pressed"
@@ -41,9 +41,9 @@ export function Checkbox({ className, label, id, tone = "brand", ...props }: Che
     >
       <CheckboxPrimitive.Indicator className="flex items-center justify-center">
         {props.checked === "indeterminate" ? (
-          <Minus aria-hidden className="size-3" strokeWidth={3} />
+          <MinusIcon aria-hidden className="size-4" strokeWidth={1.6} />
         ) : (
-          <Check aria-hidden className="size-3" strokeWidth={3} />
+          <CheckIcon aria-hidden className="size-4" strokeWidth={1.6} />
         )}
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>

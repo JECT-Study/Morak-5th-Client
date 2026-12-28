@@ -1,6 +1,5 @@
 "use client";
 
-import { ChevronDown, RotateCcw, Search, SlidersHorizontal, XCircle } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { DropdownMenu } from "radix-ui";
@@ -13,7 +12,14 @@ import { Button } from "@/shared/ui/button";
 import BottomSheet from "@/shared/ui/bottom-sheet";
 import { Chip } from "@/shared/ui/chip";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
-import { ArrowDownIcon, CloseIcon } from "@/shared/ui/icons";
+import {
+  ArrowDownIcon,
+  CloseFillIcon,
+  CloseIcon,
+  FilterIcon,
+  RotateIcon,
+  SearchIcon,
+} from "@/shared/ui/icons";
 import { SheetOptionList } from "@/shared/ui/sheet-option-list";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Slider } from "@/shared/ui/slider";
@@ -126,9 +132,9 @@ export default function RecruitingChallenges() {
           <button
             type="submit"
             aria-label="검색"
-            className="text-fg-tertiary absolute top-2 left-0 z-10 flex size-11 items-center justify-center"
+            className={`${keywordInput ? "text-icon-sub" : "text-icon-disabled"} absolute top-2 left-0 z-10 flex size-11 items-center justify-center`}
           >
-            <Search aria-hidden className="size-5" />
+            <SearchIcon aria-hidden className="size-5" />
           </button>
           <input
             ref={searchRef}
@@ -154,9 +160,9 @@ export default function RecruitingChallenges() {
               type="button"
               aria-label="검색어 지우기"
               onClick={() => setKeywordInput("")}
-              className="text-fg-tertiary absolute top-2 right-0 flex size-11 items-center justify-center"
+              className="text-icon-sub absolute top-2 right-0 flex size-11 items-center justify-center"
             >
-              <XCircle aria-hidden className="size-5" />
+              <CloseFillIcon aria-hidden />
             </button>
           )}
         </form>
@@ -173,7 +179,7 @@ export default function RecruitingChallenges() {
               onClick={() => setFilter({ keyword: filter.keyword })}
               className="border-line-subtle rounded-16 mr-1 flex h-8 w-[38px] shrink-0 items-center justify-center border"
             >
-              <RotateCcw aria-hidden className="size-4" />
+              <RotateIcon aria-hidden className="size-4" />
             </button>
           )}
           <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto">
@@ -187,7 +193,7 @@ export default function RecruitingChallenges() {
                 setCategoryOpen(true);
               }}
             >
-              관심분야 <ChevronDown aria-hidden className="size-4" />
+              관심분야 <ArrowDownIcon aria-hidden className="text-icon-disabled" />
             </Chip>
             {(
               [
@@ -208,7 +214,7 @@ export default function RecruitingChallenges() {
                   setSheet(key);
                 }}
               >
-                {label} <ChevronDown aria-hidden className="size-4" />
+                {label} <ArrowDownIcon aria-hidden className="text-icon-disabled" />
               </Chip>
             ))}
           </div>
@@ -220,9 +226,9 @@ export default function RecruitingChallenges() {
               setDraft(filter);
               setSheet("all");
             }}
-            className={`relative flex size-8 shrink-0 items-center justify-center rounded-full border ${activeCount > 0 ? "border-line-brand bg-surface-brand-subtle text-fg-brand" : "border-line-subtle text-fg-neutral"}`}
+            className={`relative flex size-8 shrink-0 items-center justify-center rounded-full border ${activeCount > 0 ? "border-line-brand bg-surface-brand-subtle text-fg-brand" : "bg-icon-sub text-icon-inverse border-transparent"}`}
           >
-            <SlidersHorizontal aria-hidden className="size-4" />
+            <FilterIcon aria-hidden className="size-4" />
             {activeCount > 0 && (
               <span
                 aria-hidden
@@ -289,7 +295,7 @@ export default function RecruitingChallenges() {
         }
         action={
           <button type="button" aria-label="닫기" onClick={() => setSheet(null)}>
-            <CloseIcon aria-hidden className="size-6" />
+            <CloseIcon aria-hidden className="size-7" />
           </button>
         }
       >
@@ -381,7 +387,7 @@ export default function RecruitingChallenges() {
         }
         action={
           <button type="button" aria-label="닫기" onClick={() => setCategoryOpen(false)}>
-            <CloseIcon aria-hidden className="size-6" />
+            <CloseIcon aria-hidden className="size-7" />
           </button>
         }
       >

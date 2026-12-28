@@ -7,8 +7,7 @@ type LogoProps = {
 };
 
 /**
- * 모락 로고. Figma 최종 로고 섹션(`5451:27116`)이 비어 있어 홈 헤더 시안(`4838:38100`)의
- * MORAK 워드마크(94×22)를 임시로 쓴다. 최종 로고가 정해지면 `public/images/morak-wordmark.svg`만 바꾼다.
+ * 모락 로고. 홈 헤더 시안(`4838:38100`)의 MORAK 워드마크(94×22)다.
  */
 export function Logo({ className }: LogoProps) {
   return (

@@ -1,6 +1,5 @@
 "use client";
 
-import { Bell, ChevronRight, Search } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { Badge } from "@/shared/ui/badge";
@@ -11,6 +10,7 @@ import { CheckboxGroup } from "@/shared/ui/checkbox-group";
 import { Chip } from "@/shared/ui/chip";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { IconButton } from "@/shared/ui/icon-button";
+import { ArrowRightIcon, NotificationIcon, SearchIcon } from "@/shared/ui/icons";
 import { SegmentedControl } from "@/shared/ui/segmented-control";
 import { Separator } from "@/shared/ui/separator";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -74,12 +74,12 @@ export default function UiPreview() {
             </Button>
             <div className="flex flex-wrap items-center gap-2">
               <Button variant={variant} size="md">
-                <Search aria-hidden />
+                <SearchIcon aria-hidden />
                 md
               </Button>
               <Button variant={variant} size="sm">
                 sm
-                <ChevronRight aria-hidden />
+                <ArrowRightIcon aria-hidden />
               </Button>
               <Button variant={variant} size="md" disabled>
                 비활성
@@ -89,13 +89,13 @@ export default function UiPreview() {
         ))}
         <div className="flex items-center gap-2">
           <IconButton aria-label="알림" size="sm">
-            <Bell aria-hidden />
+            <NotificationIcon aria-hidden />
           </IconButton>
           <IconButton aria-label="알림">
-            <Bell aria-hidden />
+            <NotificationIcon aria-hidden />
           </IconButton>
           <IconButton aria-label="알림" size="lg">
-            <Bell aria-hidden />
+            <NotificationIcon aria-hidden />
           </IconButton>
         </div>
       </Section>

@@ -1,6 +1,5 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 
 import { useChatIdentity } from "@/features/chat/use-chat-list";
@@ -15,6 +14,7 @@ import { useFlash } from "@/features/profile/flash";
 import { useUserProfile } from "@/features/profile/use-user-profile";
 import { ApiError } from "@/shared/api/client";
 import { Button } from "@/shared/ui/button";
+import { ArrowRightIcon } from "@/shared/ui/icons";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 import { formatPoint } from "../format";
@@ -123,7 +123,7 @@ function AuthenticatedSummary({ userId }: { userId: number }) {
         className="bg-surface-primary border-line-subtle rounded-12 text-label-lg font-label-normal text-fg-primary focus-visible:ring-line-focus flex items-center justify-between gap-3 border p-4 focus-visible:ring-2 focus-visible:outline-none"
       >
         종료된 챌린지 전체 보기
-        <ChevronRight aria-hidden className="text-fg-tertiary size-5" />
+        <ArrowRightIcon aria-hidden className="text-icon-default size-4" />
       </Link>
     </main>
   );
@@ -144,7 +144,7 @@ function MySummarySkeleton() {
   return (
     <main aria-busy="true" aria-label="내 정보를 불러오는 중" className="flex flex-col gap-4 p-4">
       <div className="flex items-center gap-3">
-        <Skeleton className="size-16 rounded-full" />
+        <Skeleton className="size-[108px] rounded-[40px]" />
         <Skeleton className="h-6 w-32" />
       </div>
       <Skeleton className="rounded-16 h-24" />
@@ -176,7 +176,7 @@ function PointSummary() {
       </span>
       <span className="text-label-md font-label-normal text-fg-secondary flex items-center gap-0.5">
         포인트 내역
-        <ChevronRight aria-hidden className="size-4" />
+        <ArrowRightIcon aria-hidden className="text-icon-default size-4" />
       </span>
     </Link>
   );

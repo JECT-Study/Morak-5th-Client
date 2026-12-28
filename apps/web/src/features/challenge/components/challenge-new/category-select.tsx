@@ -94,7 +94,7 @@ export default function CategorySelect({ value, onChange, error, ref }: Category
         }}
         action={
           <button type="button" aria-label="닫기" onClick={() => setOpen(false)}>
-            <CloseIcon aria-hidden className="size-6" />
+            <CloseIcon aria-hidden className="size-7" />
           </button>
         }
         footer={

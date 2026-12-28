@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowRight, Info } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Popover } from "radix-ui";
@@ -11,6 +10,7 @@ import { AccountGate } from "@/features/records/components/account-gate";
 import { ApiError } from "@/shared/api/client";
 import { todayKst } from "@/shared/lib/date";
 import { Button } from "@/shared/ui/button";
+import { ArrowRightIcon, InfoIcon } from "@/shared/ui/icons";
 import { LoadingState } from "@/shared/ui/spinner";
 
 import type { MyCertificationRecord } from "../types";
@@ -183,7 +183,11 @@ function MyRecordBody({ userId, challengeId }: { userId: number; challengeId: st
                   {day.status === "PENDING" && (
                     <span className="text-body-xs text-fg-tertiary">내일 판정</span>
                   )}
-                  <ArrowRight aria-hidden className="text-icon-sub size-4" />
+                  <ArrowRightIcon
+                    aria-hidden
+                    className="text-icon-default size-4"
+                    strokeWidth={1}
+                  />
                 </Link>
               </li>
             ))}
@@ -248,7 +252,11 @@ function InfoTip({
           aria-label={small ? label : `${label} 설명`}
         >
           <span>{label}</span>
-          <Info aria-hidden className={small ? "size-3" : "size-3.5"} />
+          {small ? (
+            <InfoIcon aria-hidden className="size-3" strokeWidth={0.8} />
+          ) : (
+            <InfoIcon aria-hidden className="text-icon-sub size-4" />
+          )}
         </button>
       </Popover.Trigger>
       <Popover.Portal>

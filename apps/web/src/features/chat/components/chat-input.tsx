@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowUp, LockKeyhole } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 
 import { cn } from "@/shared/lib/utils";
+import { ArrowUpFillIcon, ReadOnlyLockIcon } from "@/shared/ui/icons";
 
 type ChatInputProps = {
   /** 보내기에 성공하면(대기열에 들어가면) true를 돌려준다. 그때만 입력을 비운다. */
@@ -94,12 +94,12 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
           disabled={!canSend}
           className={cn(
             "rounded-max flex size-6 shrink-0 items-center justify-center transition-colors",
-            "bg-surface-brand text-fg-inverse hover:bg-surface-brand-hover active:bg-surface-brand-pressed",
-            "disabled:bg-icon-disabled disabled:text-fg-inverse",
+            "text-surface-brand hover:text-surface-brand-hover active:text-surface-brand-pressed",
+            "disabled:text-icon-disabled",
             "focus-visible:ring-line-focus focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
           )}
         >
-          <ArrowUp aria-hidden className="size-4" strokeWidth={2.5} />
+          <ArrowUpFillIcon aria-hidden className="shrink-0" />
         </button>
       </div>
     </form>
@@ -118,7 +118,7 @@ export type ReadOnlyReason = keyof typeof READ_ONLY_TEXT;
 export function ChatReadOnlyNotice({ reason }: { reason: ReadOnlyReason }) {
   return (
     <div className="bg-surface-secondary sticky bottom-0 flex items-center justify-center gap-2 p-2.5 pb-[calc(var(--safe-area-bottom)+24px)]">
-      <LockKeyhole aria-hidden className="text-fg-secondary size-5" />
+      <ReadOnlyLockIcon aria-hidden className="text-icon-disabled" />
       <p role="status" className="text-body-lg font-body-strong text-fg-secondary">
         {READ_ONLY_TEXT[reason]}
       </p>

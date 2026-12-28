@@ -1,10 +1,10 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
 import { Accordion as AccordionPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
 
 import { cn } from "@/shared/lib/utils";
+import { ArrowDownIcon } from "@/shared/ui/icons";
 
 /**
  * 접고 펴는 목록(radix Accordion). JDS Accordion(isStretched) 자리를 잇는다.
@@ -43,10 +43,7 @@ function Trigger({
         {...props}
       >
         {children}
-        <ChevronDown
-          aria-hidden
-          className="text-fg-tertiary size-5 shrink-0 transition-transform"
-        />
+        <ArrowDownIcon aria-hidden className="text-icon-sub size-6 shrink-0 transition-transform" />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   );

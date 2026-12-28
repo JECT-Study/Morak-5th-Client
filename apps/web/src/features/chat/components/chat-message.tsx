@@ -1,7 +1,6 @@
-import { CircleAlert, Repeat, TriangleAlert } from "lucide-react";
-
 import { Avatar } from "@/shared/ui/avatar";
 import { Badge } from "@/shared/ui/badge";
+import { InfoIcon, RotateIcon, WarningFillIcon } from "@/shared/ui/icons";
 
 import { formatChatDate, formatChatTime, roleLabel } from "../format";
 import type { ChatMessage, ChatReply, PendingMessage } from "../type";
@@ -160,7 +159,7 @@ export function PendingOutgoingMessage({
       <div className="flex items-end justify-end gap-2">
         {failed ? (
           <span className="text-body-2xs text-danger flex shrink-0 items-center gap-1">
-            <CircleAlert aria-hidden className="size-[18px]" />
+            <InfoIcon aria-hidden className="size-4" />
             전송 실패
           </span>
         ) : (
@@ -183,7 +182,7 @@ export function PendingOutgoingMessage({
           aria-label={`${item.errorMessage ?? "보내지 못했어요."} 다시 보내기`}
           className="text-body-sm font-body-normal text-fg-secondary disabled:text-fg-disabled focus-visible:ring-line-focus rounded-4 flex items-center gap-1 focus-visible:ring-2 focus-visible:outline-none"
         >
-          <Repeat aria-hidden className="size-[18px]" />재 전송
+          <RotateIcon aria-hidden className="text-icon-sub size-4" />재 전송
         </button>
       )}
     </li>
@@ -200,7 +199,7 @@ export function SystemMessage({ message }: { message: ChatMessage }) {
     <li className="bg-surface-caution-subtle text-fg-caution rounded-12 flex flex-col px-4 py-3">
       {isWarning && (
         <p className="text-body-sm font-body-strong flex items-center gap-1">
-          <TriangleAlert aria-hidden className="size-4" />
+          <WarningFillIcon aria-hidden />
           판정 업무 경고 안내
         </p>
       )}

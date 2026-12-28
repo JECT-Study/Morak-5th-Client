@@ -1,11 +1,11 @@
 "use client";
 
-import { Camera } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 
 import { ApiError } from "@/shared/api/client";
 import BottomSheet from "@/shared/ui/bottom-sheet";
 import { Button } from "@/shared/ui/button";
+import { CameraFillIcon } from "@/shared/ui/icons";
 import { Spinner } from "@/shared/ui/spinner";
 
 import { useSetFlash } from "../flash";
@@ -101,11 +101,11 @@ export default function ProfilePhotoEditor({
             setMenuOpen(true);
           } else openPicker();
         }}
-        className="focus-visible:ring-line-focus relative shrink-0 rounded-full focus-visible:ring-2 focus-visible:outline-none"
+        className="focus-visible:ring-line-focus relative shrink-0 rounded-[40px] focus-visible:ring-2 focus-visible:outline-none"
       >
         <ProfileAvatar imageUrl={imageUrl} />
-        <span className="bg-surface-primary border-line text-fg-secondary absolute -right-0.5 -bottom-0.5 flex size-6 items-center justify-center rounded-full border">
-          <Camera aria-hidden className="size-3.5" />
+        <span className="bg-surface-primary border-line-tertiary text-icon-sub absolute -right-[3.5px] -bottom-1 flex size-[38px] items-center justify-center rounded-full border">
+          <CameraFillIcon aria-hidden className="size-5" />
         </span>
       </button>
 

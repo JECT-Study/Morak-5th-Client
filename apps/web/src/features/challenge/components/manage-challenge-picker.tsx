@@ -83,7 +83,7 @@ export function ManageChallengePicker({
           {dotted(current.startDate)}~{dotted(current.endDate)}
         </span>
       </span>
-      {canSwitch && <ArrowDownIcon aria-hidden className="text-icon-default shrink-0" />}
+      {canSwitch && <ArrowDownIcon aria-hidden className="text-icon-sub shrink-0" />}
     </>
   ) : null;
 
@@ -135,7 +135,7 @@ export function ManageChallengePicker({
         title="챌린지 선택"
         action={
           <button type="button" aria-label="닫기" onClick={() => setOpen(false)}>
-            <CloseIcon aria-hidden className="size-6" />
+            <CloseIcon aria-hidden className="size-7" />
           </button>
         }
         footer={

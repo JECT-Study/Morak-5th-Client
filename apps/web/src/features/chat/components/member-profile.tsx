@@ -62,7 +62,11 @@ export function MemberProfile({
             <div className="flex flex-1 flex-col">
               <section className="flex flex-col gap-6 p-4" aria-label="프로필 정보">
                 <div className="flex items-center gap-4">
-                  <Avatar imageUrl={profile.data.profileImageUrl} className="!rounded-16 size-14" />
+                  <Avatar
+                    imageUrl={profile.data.profileImageUrl}
+                    className="!rounded-16 size-14"
+                    iconClassName="size-[34px]"
+                  />
                   <div className="flex min-w-0 flex-col gap-0.5">
                     <p className="text-title-2-5 font-title text-fg-primary">
                       {profile.data.nickname}
