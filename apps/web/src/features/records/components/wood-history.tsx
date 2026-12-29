@@ -59,20 +59,32 @@ export function WoodHistory({
                     : "flex h-16 items-center justify-between gap-3"
                 }
               >
-                <div className="flex flex-col">
+                <div className={showBalance ? "flex flex-col" : "flex min-w-0 flex-col"}>
                   <span className="text-label-lg text-fg-primary">
                     {item.type === "SETTLE" ? "챌린지 정산" : "장작 변동"}
                   </span>
                   {showBalance && item.challengeTitle && (
                     <span className="text-body-sm text-fg-secondary">{item.challengeTitle}</span>
                   )}
-                  <time dateTime={item.createdAt} className="text-body-xs text-fg-tertiary">
-                    {showBalance
-                      ? formatTransactionTime(item.createdAt)
-                      : formatTransactionDate(item.createdAt)}
-                  </time>
+                  {showBalance ? (
+                    <time dateTime={item.createdAt} className="text-body-xs text-fg-tertiary">
+                      {formatTransactionTime(item.createdAt)}
+                    </time>
+                  ) : (
+                    <span className="text-body-xs text-fg-tertiary flex gap-1">
+                      {item.challengeTitle && (
+                        <>
+                          <span className="truncate">{item.challengeTitle}</span>
+                          <span aria-hidden="true">·</span>
+                        </>
+                      )}
+                      <time dateTime={item.createdAt} className="shrink-0">
+                        {formatTransactionDate(item.createdAt)}
+                      </time>
+                    </span>
+                  )}
                 </div>
-                <div className="text-right">
+                <div className={showBalance ? "text-right" : "shrink-0 text-right"}>
                   <p
                     className={
                       showBalance

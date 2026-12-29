@@ -153,12 +153,17 @@ function PointLedger() {
                     <span className="text-label-md font-label-normal text-fg-primary truncate">
                       {toTransactionLabel(transaction)}
                     </span>
-                    <time
-                      dateTime={transaction.createdAt}
-                      className="text-body-xs font-body-normal text-fg-secondary"
-                    >
-                      {formatTransactionDate(transaction.createdAt)}
-                    </time>
+                    <span className="text-body-xs font-body-normal text-fg-secondary flex gap-1">
+                      {transaction.challengeTitle && (
+                        <>
+                          <span className="truncate">{transaction.challengeTitle}</span>
+                          <span aria-hidden="true">·</span>
+                        </>
+                      )}
+                      <time dateTime={transaction.createdAt} className="shrink-0">
+                        {formatTransactionDate(transaction.createdAt)}
+                      </time>
+                    </span>
                   </div>
                   <span
                     className={`text-title-0 font-title shrink-0 ${transaction.amount > 0 ? "text-fg-brand" : "text-fg-tertiary"}`}
