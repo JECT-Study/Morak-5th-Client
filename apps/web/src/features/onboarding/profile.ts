@@ -1,5 +1,7 @@
 import type { Interest, OnboardingRequest } from "@/features/auth/types";
 
+import { NICKNAME_TAKEN } from "./use-onboarding-mutations";
+
 /** 관심 분야 선택지 (Figma 정보 입력 화면 순서) */
 export const INTERESTS: { value: Interest; label: string }[] = [
   { value: "STUDY", label: "공부" },
@@ -41,7 +43,7 @@ const isValidLink = (value: string) => {
   }
 };
 
-/** '다음'을 누를 때 검사한다. 에러가 없으면 빈 객체 */
+/** 입력값을 검사한다. 에러가 없으면 빈 객체. 온보딩은 에러가 있으면 '다음'을 막는다. */
 export function validateProfile(form: ProfileForm): ProfileErrors {
   const errors: ProfileErrors = {};
   const nickname = form.nickname.trim();
@@ -58,6 +60,10 @@ export function validateProfile(form: ProfileForm): ProfileErrors {
   if (form.interests.length === 0) errors.interests = "관심 분야를 1개 이상 선택해 주세요.";
   return errors;
 }
+
+/** 온보딩 '다음'을 막을지. 이미 쓰는 닉네임도 고치기 전까지 막는다. 확인 요청이 실패한 경우는 다시 누를 수 있게 둔다. */
+export const isProfileBlocked = (form: ProfileForm, errors: ProfileErrors) =>
+  Object.keys(validateProfile(form)).length > 0 || errors.nickname === NICKNAME_TAKEN;
 
 export const toOnboardingRequest = (form: ProfileForm): OnboardingRequest => ({
   nickname: form.nickname.trim(),
