@@ -17,6 +17,8 @@ it("설정 메뉴를 시안 순서로 연결하고 지원하지 않는 메뉴는
   expect(links).toEqual([
     ["/terms/service", "이용약관"],
     ["/terms/privacy-policy", "개인정보처리방침"],
+    ["/terms/profile-intro", "한 줄 소개 및 관련 링크 정보 처리 안내"],
+    ["/terms/profile-photo", "프로필 사진 처리 안내"],
     ["/settings/withdrawal", "회원 탈퇴"],
   ]);
 });

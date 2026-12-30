@@ -13,6 +13,8 @@ const titles = {
   privacy: "개인정보 수집 및 이용",
   "privacy-policy": "개인정보처리방침",
   photos: "인증 사진 수집 및 이용",
+  "profile-intro": "한 줄 소개 및 관련 링크 정보 처리 안내",
+  "profile-photo": "프로필 사진 처리 안내",
 } as const;
 
 export function generateStaticParams() {
