@@ -237,7 +237,7 @@ function ChatRow({ room }: { room: ChatRoomItem }) {
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <div className="flex flex-col gap-0.5">
               <div className="text-title-0 flex gap-1">
-                <p className="font-title text-fg-primary min-w-0 truncate">{room.title}</p>
+                <p className="font-title text-fg-neutral min-w-0 truncate">{room.title}</p>
                 <span className="font-label-normal text-fg-tertiary shrink-0">
                   {room.memberCount}
                   <span className="sr-only">명</span>
