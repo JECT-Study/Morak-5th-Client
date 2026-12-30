@@ -1,7 +1,5 @@
 import Image from "next/image";
 
-import { LockIcon } from "@/shared/ui/icons";
-
 import type { TodayMember } from "../../today-members";
 
 type TodayMembersProps = {
@@ -30,9 +28,10 @@ export default function TodayMembers({
         </span>
       </p>
       <ul
+        // 카드 전체를 덮는 상세 링크보다 위에 둔다. 아래에 있으면 사진을 누르거나 가로로 밀 수 없다.
         // 홈 캐러셀이 이 영역의 터치 스와이프를 가져가지 않게 표시한다.
         data-horizontal-scroll
-        className="flex scrollbar-none gap-1 overflow-x-auto [&::-webkit-scrollbar]:hidden"
+        className="relative z-20 flex scrollbar-none gap-1 overflow-x-auto [&::-webkit-scrollbar]:hidden"
       >
         {members.map((member) => (
           <li
@@ -59,10 +58,6 @@ export default function TodayMembers({
                     className="size-12 rounded-full object-cover"
                   />
                 </button>
-              ) : member.locked ? (
-                <span className="bg-surface-secondary text-icon-disabled flex size-12 items-center justify-center rounded-full">
-                  <LockIcon aria-hidden className="size-5" />
-                </span>
               ) : (
                 <Image src="/images/member-avatar-empty.svg" alt="" width={56} height={56} />
               )}

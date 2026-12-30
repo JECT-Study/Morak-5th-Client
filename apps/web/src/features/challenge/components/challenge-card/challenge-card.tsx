@@ -18,11 +18,12 @@ import { useMyInfo } from "@/features/auth/use-my-info";
 import { cn } from "@/shared/lib/utils";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
-import { ArrowRightIcon, CameraIcon, CheckCircleIcon, LockIcon } from "@/shared/ui/icons";
+import { CameraIcon, CheckCircleIcon, DraftArrowIcon } from "@/shared/ui/icons";
 
 import { buildTodayMembers } from "../../today-members";
 import type { MyChallengeCardData } from "../../types";
 import { useChallenge } from "../../use-challenge";
+import { ApprovalNotice, ApprovalSteps } from "./approval-status";
 import CardProgress from "./card-progress";
 import TodayMembers from "./today-members";
 
@@ -48,9 +49,10 @@ const TONE_CLASS = {
 };
 
 /**
- * 홈(내 챌린지) 챌린지 카드. Figma 새 시안 카드 `5518:39332`, 인증완료 `5511:38063`, 승인대기 `5511:38283`.
+ * 홈(내 챌린지) 챌린지 카드. Figma 새 시안 카드 `5518:39332`, 인증완료 `5511:38063`, 승인대기 `7653:34144`(가시안).
+ * - 제목 링크가 카드 전체를 덮어 여백을 눌러도 상세로 간다. 버튼과 팀원 칸은 그 위(z-20)에 둔다.
  * - 진행 중: 오늘 인증한 팀원과 [지금 인증하기], 오늘 제출했으면 [인증완료](비활성).
- * - 승인 대기: 0일차, 잠긴 팀원 칸, [승인 대기중](비활성).
+ * - 승인 대기: 신청 3단계, 답변 기한과 보관 포인트, [비슷한 챌린지 보기]. 높이와 버튼 위치는 진행 중 카드와 같다.
  * - 시작 전·결과 집계 중: 진행 바까지만 보인다(오늘 인증 현황이 없다).
  * - '판정하기 N'은 내가 판정할 인증이 있을 때만(방장·부방장) 인증 관리로 보낸다(시안에는 없음, 기존 기능 유지).
  * 팀원 이름은 홈 응답에 없어 상세(GET /challenges/{id})의 participants로 채운다.
@@ -65,9 +67,9 @@ export default function ChallengeCard({
   const history = useStoryHistory<{ userId: number; date: string; submittedAt: string }>();
   const router = useRouter();
   const trigger = useRef<HTMLButtonElement | null>(null);
-  const pending = challenge.phase === "PENDING_APPROVAL";
+  const { approval } = challenge;
   const today = challenge.todayCertifications;
-  const showMembers = pending || (challenge.phase === "IN_PROGRESS" && today !== null);
+  const showMembers = challenge.phase === "IN_PROGRESS" && today !== null;
 
   const { data: me } = useMyInfo();
   const { data: detail } = useChallenge(String(challenge.id), {
@@ -77,18 +79,23 @@ export default function ChallengeCard({
   const members = buildTodayMembers(challenge, detail?.participants, me?.userId);
   const submitted = challenge.myTodayStatus !== null;
   const showPanel =
-    showMembers || challenge.phase === "IN_PROGRESS" || challenge.pendingJudgeCount > 0;
+    approval !== null || challenge.phase === "IN_PROGRESS" || challenge.pendingJudgeCount > 0;
 
   return (
     <article
       className={cn(
-        "rounded-20 flex flex-col gap-1 overflow-hidden p-5",
+        "rounded-20 relative isolate flex flex-col gap-1 overflow-hidden p-5",
         TONE_CLASS[tone],
         className,
       )}
     >
       <div className="flex flex-col gap-3">
         <div className="flex gap-1">
+          {approval && (
+            <Badge variant="neutral" className="bg-surface-primary/70 text-fg-info font-title">
+              승인 대기
+            </Badge>
+          )}
           <Badge variant="neutral" className="bg-surface-primary/70 text-fg-neutral font-title">
             {challenge.category}
           </Badge>
@@ -100,26 +107,42 @@ export default function ChallengeCard({
         </div>
         <div className="flex flex-col gap-2">
           <div className="flex flex-col gap-1">
-            <h2 className="text-title-2-5 font-title text-fg-neutral">{challenge.title}</h2>
+            <h2 className="text-title-2-5 font-title text-fg-neutral">
+              <Link
+                href={`/challenges/${challenge.id}`}
+                aria-label={`${challenge.title} 상세보기`}
+                className="after:rounded-20 focus-visible:after:ring-line-focus flex items-center gap-2 after:absolute after:inset-0 after:z-10 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset"
+              >
+                <span className="min-w-0 wrap-break-word">{challenge.title}</span>
+                <DraftArrowIcon aria-hidden className="text-fg-secondary shrink-0" />
+              </Link>
+            </h2>
             <p className="text-body-md font-body-normal text-fg-secondary">
               {challenge.description}
             </p>
           </div>
-          <p className="text-body-md font-body-normal text-fg-secondary flex items-center gap-2">
-            <span>{formatCardPeriod(challenge.startDate, challenge.endDate)}</span>
-            <Link href={`/challenges/${challenge.id}`} className="flex items-center gap-1">
-              상세보기
-              <ArrowRightIcon aria-hidden className="text-icon-sub size-4" />
-            </Link>
+          <p className="text-body-md font-body-normal text-fg-secondary">
+            {formatCardPeriod(challenge.startDate, challenge.endDate)}
           </p>
         </div>
       </div>
 
-      <div className="flex flex-col gap-3">
-        <CardProgress currentDay={challenge.currentDay} totalDays={challenge.totalDays} />
+      <div className="flex flex-1 flex-col gap-3">
+        {approval ? (
+          <ApprovalSteps startDate={challenge.startDate} startHeld={approval.startHeld} />
+        ) : (
+          <CardProgress currentDay={challenge.currentDay} totalDays={challenge.totalDays} />
+        )}
 
         {showPanel && (
-          <div className="bg-surface-primary rounded-16 flex flex-col gap-2.5 px-3 pt-4 pb-3">
+          // 옆 카드가 더 높아도 버튼이 같은 자리에 오도록 남는 높이를 채우고 버튼을 바닥에 붙인다.
+          <div
+            className={cn(
+              "bg-surface-primary rounded-16 flex flex-1 flex-col gap-2.5 px-3 pt-4 pb-3",
+              // 오늘 인증한 팀원 칸이 있는 진행 중 카드의 높이
+              approval && "min-h-[235.6px]",
+            )}
+          >
             {showMembers && (
               <TodayMembers
                 onOpen={(userId, submittedAt, button) => {
@@ -127,36 +150,37 @@ export default function ChallengeCard({
                   history.open({ userId, date: todayKst(), submittedAt });
                 }}
                 members={members}
-                certifiedCount={today?.certifiedCount ?? 0}
-                targetCount={today?.targetCount ?? challenge.memberCount}
+                certifiedCount={today.certifiedCount}
+                targetCount={today.targetCount}
               />
             )}
-            {challenge.pendingJudgeCount > 0 && (
-              <Button asChild variant="subtle" fullWidth>
-                <Link href={`/challenges/${challenge.id}/manage/certifications`}>
-                  <CheckCircleIcon aria-hidden />
-                  판정할 인증 {challenge.pendingJudgeCount}건 · 판정하기
-                </Link>
-              </Button>
+            {approval ? (
+              <ApprovalNotice approval={approval} pointAmount={challenge.depositAmount} />
+            ) : (
+              <div className="relative z-20 mt-auto flex flex-col gap-2.5">
+                {challenge.pendingJudgeCount > 0 && (
+                  <Button asChild variant="subtle" fullWidth>
+                    <Link href={`/challenges/${challenge.id}/manage/certifications`}>
+                      <CheckCircleIcon aria-hidden />
+                      판정할 인증 {challenge.pendingJudgeCount}건 · 판정하기
+                    </Link>
+                  </Button>
+                )}
+                {challenge.phase === "IN_PROGRESS" && submitted ? (
+                  <Button fullWidth disabled>
+                    <CameraIcon aria-hidden />
+                    인증완료
+                  </Button>
+                ) : challenge.phase === "IN_PROGRESS" ? (
+                  <Button asChild fullWidth>
+                    <Link href={`/challenges/${challenge.id}/certifications/new`}>
+                      <CameraIcon aria-hidden />
+                      지금 인증하기
+                    </Link>
+                  </Button>
+                ) : null}
+              </div>
             )}
-            {pending ? (
-              <Button fullWidth disabled>
-                <LockIcon aria-hidden />
-                승인 대기중
-              </Button>
-            ) : challenge.phase === "IN_PROGRESS" && submitted ? (
-              <Button fullWidth disabled>
-                <CameraIcon aria-hidden />
-                인증완료
-              </Button>
-            ) : challenge.phase === "IN_PROGRESS" ? (
-              <Button asChild fullWidth>
-                <Link href={`/challenges/${challenge.id}/certifications/new`}>
-                  <CameraIcon aria-hidden />
-                  지금 인증하기
-                </Link>
-              </Button>
-            ) : null}
           </div>
         )}
       </div>

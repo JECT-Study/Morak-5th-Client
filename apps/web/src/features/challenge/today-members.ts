@@ -9,10 +9,8 @@ export type TodayMember = {
   name: string | null;
   /** 오늘 승인된 인증 사진. 없으면 빈 아바타 */
   imageUrl: string | null;
-  /** 인증 시각("06:12") · "인증 전" · "인증완료" · "승인대기" · "???" */
+  /** 인증 시각("06:12") · "인증 전" · "인증완료" */
   label: string;
-  /** 승인 대기 카드라 잠금 아이콘을 보인다 */
-  locked: boolean;
 };
 
 type Participant = NonNullable<ChallengeView["participants"]>[number];
@@ -35,20 +33,6 @@ export const buildTodayMembers = (
   participants: Participant[] | undefined,
   myUserId: number | undefined,
 ): TodayMember[] => {
-  if (challenge.phase === "PENDING_APPROVAL") {
-    const others = (participants ?? []).filter((p) => p.userId !== myUserId);
-    return [
-      { key: "me", name: "나", imageUrl: null, label: "승인대기", locked: true },
-      ...others.map((p) => ({
-        key: String(p.userId),
-        name: p.nickname ?? "알 수 없음",
-        imageUrl: null,
-        label: "???",
-        locked: true,
-      })),
-    ];
-  }
-
   const photos = challenge.todayCertifications?.photos ?? [];
   const photoOf = new Map(photos.map((photo) => [photo.memberId, photo]));
   if (!participants) {
@@ -69,21 +53,18 @@ export const buildTodayMembers = (
         name: photo.memberId === myUserId ? "나" : null,
         imageUrl: photo.imageUrl,
         label: formatMemberTime(photo.certifiedAt),
-        locked: false,
       })),
       ...Array.from({ length: submittedCount }, (_, index) => ({
         key: `submitted-${index}`,
         name: null,
         imageUrl: null,
         label: "인증완료",
-        locked: false,
       })),
       ...Array.from({ length: pendingCount }, (_, index) => ({
         key: `pending-${index}`,
         name: null,
         imageUrl: null,
         label: "인증 전",
-        locked: false,
       })),
     ];
   }
@@ -105,7 +86,6 @@ export const buildTodayMembers = (
         name: isMe ? "나" : (p.nickname ?? "알 수 없음"),
         imageUrl: photo?.imageUrl ?? null,
         label: photo ? formatMemberTime(photo.certifiedAt) : submitted ? "인증완료" : "인증 전",
-        locked: false,
       };
     });
 };

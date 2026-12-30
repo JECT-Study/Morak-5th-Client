@@ -30,6 +30,11 @@ export default function AppBridgeListener() {
       if (message.type === "PUSH_RECEIVED") {
         queryClient.invalidateQueries({ queryKey: ["notifications"] });
         queryClient.invalidateQueries({ queryKey: ["users", "me", "participations"] });
+        // 다른 화면에서 받아도 홈에 돌아왔을 때 이전 내용이 보이지 않게 바로 다시 받는다.
+        queryClient.invalidateQueries({
+          queryKey: ["users", "me", "home-banner"],
+          refetchType: "all",
+        });
         queryClient.invalidateQueries({ queryKey: ["challenges"] });
         queryClient.invalidateQueries({ queryKey: ["chat", "rooms"] });
       }

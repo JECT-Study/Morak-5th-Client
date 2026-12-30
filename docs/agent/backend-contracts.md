@@ -50,7 +50,8 @@
 
 ## 마이페이지
 
-- `/users/me/participations?status=HOME|ARCHIVE`(진행 중 / 종료). PENDING 목록 없음.
+- `/users/me/participations?status=HOME|ARCHIVE|PENDING`(진행 중 / 종료 / 승인 대기). PENDING 행에는 방장이 답해야 하는 날 `replyDeadline`(YYYY-MM-DD, KST)이 있다.
+- `GET /users/me/home-banner`(BE main `e4eb466`): 홈 알림 칸에 보일 하나만 준다. 우선순위는 `HomeBanner.Type` 선언 순서이고 해당하는 것이 없으면 `BROWSE`다. 소식(퇴장·반려·참여 실패·종료)은 `notificationId`로 읽음 처리해야 다음부터 안 온다(7일이 지나도 안 온다). `daysLeft`는 시작일이 오늘 이후인 챌린지만 골라 항상 1 이상이고, `deadline`은 당일 23:59:59 KST라 자정이 지나야 다음 내용으로 바뀐다.
 - 프로필 `medals[]`는 받은 메달만 `{ code, name, iconUrl }`. 메달 지급 로직은 아직 없음.
 
 ## 운영 서버

@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { invalidateHomeBanner } from "@/features/home/use-home-banner";
 import { request } from "@/shared/api/client";
 
 import type { NotificationPage } from "./types";
@@ -39,10 +40,13 @@ export const useUnreadNotificationCount = (enabled = true) =>
     refetchInterval: UNREAD_POLL_MS,
   });
 
-/** 읽음 처리 뒤 목록과 안 읽은 개수를 다시 불러온다. */
+/** 읽음 처리 뒤 목록과 안 읽은 개수, 홈 알림 칸을 다시 불러온다. */
 const useInvalidateNotifications = () => {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_KEY });
+  return () => {
+    void invalidateHomeBanner(queryClient);
+    return queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_KEY });
+  };
 };
 
 export const useMarkNotificationRead = () => {

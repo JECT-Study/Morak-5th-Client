@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { invalidateHomeBanner } from "@/features/home/use-home-banner";
+
 import {
   decideParticipationRequest,
   fetchParticipationRequests,
@@ -31,10 +33,12 @@ export const useDecideParticipationRequest = (challengeId: string) => {
     mutationFn: ({ participationId, action }: { participationId: number; action: RequestAction }) =>
       decideParticipationRequest(challengeId, participationId, action),
     // 성공·실패 모두 다시 불러온다. 409(정원 마감, 대기 신청 변경)는 목록이 바뀐 경우다.
-    onSettled: () =>
-      Promise.all([
+    onSettled: () => {
+      void invalidateHomeBanner(queryClient);
+      return Promise.all([
         queryClient.invalidateQueries({ queryKey: participationRequestsKey(challengeId) }),
         queryClient.invalidateQueries({ queryKey: ["challenges", challengeId], exact: true }),
-      ]),
+      ]);
+    },
   });
 };

@@ -31,7 +31,6 @@ export const toMyChallengeCard = (item: MyParticipationItem): MyChallengeCardDat
     totalDays: countDays(item.startDate, item.endDate),
     startDate: item.startDate,
     endDate: item.endDate,
-    memberCount: item.currentCount,
     successRate: item.teamAchievementRate,
     depositAmount: item.pointAmount,
     todayCertifications: today && {
@@ -45,10 +44,11 @@ export const toMyChallengeCard = (item: MyParticipationItem): MyChallengeCardDat
     },
     myTodayStatus: item.myTodayStatus,
     pendingJudgeCount: item.pendingJudgeCount ?? 0,
+    approval: null,
   };
 };
 
-/** 승인 대기 신청 한 행을 카드 데이터로(Figma 승인대기 `5511:38283`). 아직 팀원이 아니라 인증 현황이 없다. */
+/** 승인 대기 신청 한 행을 카드 데이터로(Figma `7653:34144`). 아직 팀원이 아니라 인증 현황이 없다. */
 export const toPendingChallengeCard = (item: MyParticipationItem): MyChallengeCardData => ({
   id: item.challengeId,
   phase: "PENDING_APPROVAL",
@@ -60,12 +60,16 @@ export const toPendingChallengeCard = (item: MyParticipationItem): MyChallengeCa
   totalDays: countDays(item.startDate, item.endDate),
   startDate: item.startDate,
   endDate: item.endDate,
-  memberCount: item.currentCount,
   successRate: null,
   depositAmount: item.pointAmount,
   todayCertifications: null,
   myTodayStatus: null,
   pendingJudgeCount: 0,
+  approval: {
+    replyDeadline: item.replyDeadline,
+    startHeld: item.challengeStatus === "START_HELD",
+    category: item.category,
+  },
 });
 
 /** 홈 내 챌린지 카드 목록. 방장 판단(useMyRole)과 같은 키를 나눠 쓴다. */
