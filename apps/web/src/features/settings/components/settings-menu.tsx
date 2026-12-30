@@ -5,8 +5,7 @@ import { useId } from "react";
 
 import { useMyInfo } from "@/features/auth/use-my-info";
 import { PushDeniedDialog } from "@/shared/native/push-dialogs";
-import { markPushNoticeSeen, usePushNoticeSeen } from "@/shared/native/push-notice";
-import { usePushPermission } from "@/shared/native/use-push-permission";
+import { usePushDeniedNotice } from "@/shared/native/use-push-prompt";
 import { cn } from "@/shared/lib/utils";
 import { ArrowRightIcon } from "@/shared/ui/icons";
 import { Separator } from "@/shared/ui/separator";
@@ -29,8 +28,7 @@ export default function SettingsMenu() {
   const marketing = useMarketingAgreement();
   const { logout, isPending: isLoggingOut, errorMessage: logoutError } = useLogout();
   // 기기 알림이 꺼져 있으면 설정에 들어왔을 때 한 번만 안내한다.
-  const push = usePushPermission();
-  const pushNoticeSeen = usePushNoticeSeen("denied");
+  const pushDenied = usePushDeniedNotice();
 
   return (
     <main className="flex flex-1 flex-col gap-6 px-4 py-4">
@@ -84,12 +82,9 @@ export default function SettingsMenu() {
       </section>
 
       <PushDeniedDialog
-        open={push.off && !pushNoticeSeen}
-        onLater={() => markPushNoticeSeen("denied")}
-        onConfirm={() => {
-          markPushNoticeSeen("denied");
-          push.turnOn();
-        }}
+        open={pushDenied.needed}
+        onLater={pushDenied.later}
+        onConfirm={pushDenied.openSettings}
       />
     </main>
   );

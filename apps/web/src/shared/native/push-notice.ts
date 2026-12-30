@@ -25,6 +25,9 @@ export const hasSeenPushNotice = (notice: PushNotice) => {
   }
 };
 
+/** 앱을 켠 뒤(이번 실행에서) 답했는지 */
+export const isPushNoticeJustAnswered = (notice: PushNotice) => seen.has(notice);
+
 export const markPushNoticeSeen = (notice: PushNotice) => {
   seen.add(notice);
   try {

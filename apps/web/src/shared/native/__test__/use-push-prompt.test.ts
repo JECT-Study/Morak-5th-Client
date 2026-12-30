@@ -5,6 +5,7 @@ const state = vi.hoisted(() => ({ supported: true }));
 
 vi.mock("react", () => ({
   useEffect: (effect: () => void) => effect(),
+  useRef: (initial: unknown) => ({ current: initial }),
   useSyncExternalStore: (_subscribe: unknown, getSnapshot: () => unknown) => getSnapshot(),
 }));
 vi.mock("../use-app-feature", () => ({ useAppFeature: () => state.supported }));
@@ -37,6 +38,7 @@ beforeEach(async () => {
 
 const send = (message: object) => window.__onAppMessage?.(JSON.stringify(message));
 const receive = (status: string) => send({ type: "PUSH_PERMISSION", status });
+const replyToken = (status: string) => send({ type: "PUSH_TOKEN", id: "any", status, token: null });
 const tokenRequests = () => posted.filter(({ type }) => type === "REQUEST_PUSH_TOKEN");
 
 describe("usePushPrompt", () => {
@@ -55,8 +57,8 @@ describe("usePushPrompt", () => {
     expect(tokenRequests()).toEqual([]);
   });
 
-  it.each(["granted", "denied"])("이미 답한 권한(%s)이면 띄우지 않는다", (status) => {
-    receive(status);
+  it("이미 허용했으면 띄우지 않는다", () => {
+    receive("granted");
     expect(hook.usePushPrompt().needed).toBe(false);
   });
 
@@ -98,5 +100,59 @@ describe("usePushPrompt", () => {
     expect(hook.usePushPrompt().needed).toBe(true);
     hook.usePushPrompt().later();
     expect(hook.usePushPrompt().needed).toBe(false);
+  });
+});
+
+describe("Android 13+의 denied 구분", () => {
+  const needed = () => ({
+    prompt: hook.usePushPrompt().needed,
+    denied: hook.usePushDeniedNotice().needed,
+  });
+
+  it("한 번도 묻지 않은 기기(denied + unavailable)는 사전 안내만 띄운다", () => {
+    receive("denied");
+    replyToken("unavailable");
+    expect(needed()).toEqual({ prompt: true, denied: false });
+  });
+
+  it("진짜 거부(denied + denied)는 설정의 꺼짐 안내만 띄운다", () => {
+    receive("denied");
+    replyToken("denied");
+    expect(needed()).toEqual({ prompt: false, denied: true });
+    hook.usePushDeniedNotice().openSettings();
+    expect(posted).toContainEqual({ type: "OPEN_NOTIFICATION_SETTINGS" });
+    expect(needed()).toEqual({ prompt: false, denied: false });
+  });
+
+  it("권한은 있지만 앱 알림을 끈 기기(denied + granted)도 꺼짐 안내를 띄운다", () => {
+    receive("denied");
+    replyToken("granted");
+    expect(needed()).toEqual({ prompt: false, denied: true });
+  });
+
+  it("토큰 답이 없으면 묻지 않는 요청만 보내고, 시간이 초과돼도 둘 다 띄우지 않는다", async () => {
+    vi.useFakeTimers();
+    try {
+      receive("denied");
+      expect(needed()).toEqual({ prompt: false, denied: false });
+      expect(tokenRequests().length).toBeGreaterThan(0);
+      expect(tokenRequests().every(({ prompt }) => prompt === false)).toBe(true);
+      await vi.advanceTimersByTimeAsync(120_000);
+      expect(needed()).toEqual({ prompt: false, denied: false });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("사전 안내에 답한 직후에는 꺼짐 안내가 이어 뜨지 않고, 앱을 다시 켠 뒤 한 번 뜬다", async () => {
+    receive("denied");
+    replyToken("unavailable");
+    hook.usePushPrompt().later();
+    expect(needed()).toEqual({ prompt: false, denied: false });
+
+    await load();
+    receive("denied");
+    replyToken("unavailable");
+    expect(needed()).toEqual({ prompt: false, denied: true });
   });
 });
