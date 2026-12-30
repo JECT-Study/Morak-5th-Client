@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
 /**
- * 다른 화면으로 옮긴 뒤 한 번 보여 줄 안내 문구(예: 정보 수정 → 마이페이지 "변경 사항이 저장되었어요.").
+ * 마이페이지에 한 번 보여 줄 안내 문구(예: "프로필 사진이 변경되었어요.").
  * Next가 지나간 화면을 숨긴 채 살려 두기도 해서(다시 그려지지 않음), 쿼리 캐시로 전달해 구독 중인 화면이 바로 받게 한다.
  */
 const FLASH_KEY = ["flash"] as const;

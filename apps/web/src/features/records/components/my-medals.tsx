@@ -1,11 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import { Button } from "@/shared/ui/button";
 import { LoadingState } from "@/shared/ui/spinner";
 import { useMyMedals } from "../use-records";
 import { AccountGate } from "./account-gate";
+import { MedalTile } from "./medal-tile";
 
+/** 획득 메달 상세(Figma `4002:23539`, 없음 `4002:23660`). 전체 메달을 서버 순서대로 보이고 못 받은 메달은 잠근다. */
 export default function MyMedalsScreen() {
   return <AccountGate>{(userId) => <MyMedals key={userId} userId={userId} />}</AccountGate>;
 }
@@ -22,28 +23,26 @@ function MyMedals({ userId }: { userId: number }) {
         </Button>
       </main>
     );
+
+  const { earnedCount, medals } = query.data;
+  if (earnedCount === 0)
+    return (
+      <main className="flex flex-1 flex-col items-center justify-center gap-[5px] p-4 text-center break-keep">
+        <p className="text-title-1 font-title text-fg-primary">아직 획득한 메달이 없어요.</p>
+        <p className="text-body-lg font-body-normal text-fg-secondary">
+          작은 실천을 쌓아 첫 메달을 모아보세요.
+        </p>
+      </main>
+    );
+
   return (
-    <main className="flex flex-col gap-4 p-4">
-      <p className="text-title-1 text-fg-primary">획득한 메달 {query.data.earnedCount}개</p>
-      <ul className="grid grid-cols-2 gap-3">
-        {query.data.medals.map((medal) => (
-          <li
-            key={medal.code}
-            className="bg-surface-secondary rounded-16 flex flex-col items-center gap-1 p-4 text-center"
-          >
-            {medal.iconUrl && medal.earned ? (
-              <Image src={medal.iconUrl} width={48} height={48} alt="" unoptimized />
-            ) : (
-              <span aria-hidden className="bg-surface-tertiary size-12 rounded-full" />
-            )}
-            <span className="text-label-md text-fg-primary">
-              {medal.name} {medal.level}단계
-            </span>
-            <span className="text-body-xs text-fg-secondary">{medal.description}</span>
-            <span className="text-body-xs text-fg-tertiary">
-              {medal.earned ? "획득" : "미획득"}
-            </span>
-          </li>
+    <main className="flex flex-col gap-6 px-4 pt-6 pb-[calc(var(--safe-area-bottom)+16px)]">
+      <h2 className="text-title-2 font-title text-fg-primary">
+        메달 획득 <span className="text-fg-brand">{earnedCount}</span>
+      </h2>
+      <ul className="grid grid-cols-3 gap-x-6 gap-y-4">
+        {medals.map((medal) => (
+          <MedalTile key={medal.code} medal={medal.earned ? medal : null} />
         ))}
       </ul>
     </main>

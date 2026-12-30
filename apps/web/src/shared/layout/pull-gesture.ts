@@ -17,7 +17,7 @@ const REFRESHABLE_PATHS = [
   /^\/challenges$/,
   /^\/chats$/,
   /^\/my$/,
-  /^\/my\/(challenges|points)$/,
+  /^\/my\/(challenges|medals|points)$/,
   /^\/notifications$/,
   /^\/challenges\/(?!new$)[^/]+$/,
   /^\/challenges\/(?!new\/)[^/]+\/(records|results|manage\/certifications|manage\/requests)$/,
