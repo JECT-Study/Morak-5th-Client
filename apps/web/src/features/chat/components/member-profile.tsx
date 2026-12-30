@@ -185,7 +185,7 @@ export function Record({
             src="/images/chat-profile-flame.svg"
             fill
             alt=""
-            className="!top-0 !left-[-26.14%] !h-[138.46%] !w-[152.28%]"
+            className="!top-0 !left-[-26.14%] !h-[138.46%] !w-[152.28%] max-w-none"
           />
         </div>
         <div className="flex w-full items-center justify-center gap-3">
