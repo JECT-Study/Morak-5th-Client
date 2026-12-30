@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import PendingApplications from "@/features/challenge/components/pending-applications";
 import { useChatIdentity } from "@/features/chat/use-chat-list";
 import { useMyRecords, useUserMedals } from "@/features/records/use-records";
 import {
@@ -10,7 +11,7 @@ import {
   RecordSection,
 } from "@/features/profile/components/profile-sections";
 import ProfilePhotoEditor from "@/features/profile/components/profile-photo-editor";
-import { useFlash } from "@/features/profile/flash";
+import { useFlash, useSetFlash } from "@/features/profile/flash";
 import { useUserProfile } from "@/features/profile/use-user-profile";
 import { ApiError } from "@/shared/api/client";
 import { Button } from "@/shared/ui/button";
@@ -25,8 +26,7 @@ import { usePointLedger } from "../use-point-ledger";
  * 프로필(사진·닉네임·소개·링크·관심 분야) → 모락이·개인 인증률 → 누적 완주·중도 실패 → 메달
  * → 사용 가능한 포인트 + 포인트 내역.
  * 프로필은 사용자 API, 기록과 메달·장작은 각 전용 API를 사용한다.
- * → 종료된 챌린지 전체 보기.
- * TODO: 승인 대기 목록(usePendingApplications)은 "신청 확인 중" 시안이 확정되면 붙인다.
+ * → 종료된 챌린지 전체 보기 → 승인 대기 중인 신청(있을 때만).
  */
 export default function MySummary() {
   const identity = useChatIdentity();
@@ -58,6 +58,7 @@ function AuthenticatedSummary({ userId }: { userId: number }) {
   const records = useMyRecords(userId);
   const medals = useUserMedals(userId, userId);
   const flash = useFlash();
+  const setFlash = useSetFlash();
 
   if (!error && !profile) {
     return <MySummarySkeleton />;
@@ -96,7 +97,13 @@ function AuthenticatedSummary({ userId }: { userId: number }) {
       )}
       <ProfileHeader
         profile={profile}
-        avatar={<ProfilePhotoEditor userId={profile.userId} imageUrl={profile.profileImageUrl} />}
+        avatar={
+          <ProfilePhotoEditor
+            userId={profile.userId}
+            imageUrl={profile.profileImageUrl}
+            onChanged={setFlash}
+          />
+        }
         action={
           <Button asChild variant="outline" size="sm" fullWidth>
             <Link href="/my/edit">정보 수정</Link>
@@ -125,6 +132,7 @@ function AuthenticatedSummary({ userId }: { userId: number }) {
         종료된 챌린지 전체 보기
         <ArrowRightIcon aria-hidden className="text-icon-default size-4" />
       </Link>
+      <PendingApplications />
     </main>
   );
 }
