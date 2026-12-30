@@ -27,3 +27,6 @@ export const formatChatDate = (createdAt: string) =>
 /** 같은 날(한국 시간)인지 비교할 때 쓰는 "YYYY-MM-DD" */
 export const chatDateKey = (createdAt: string) =>
   new Intl.DateTimeFormat("sv-SE", { timeZone: TIME_ZONE }).format(new Date(createdAt));
+
+/** 안 읽은 메시지 수. 1000개부터는 "+999"로 줄인다. */
+export const formatUnreadCount = (count: number) => (count > 999 ? "+999" : String(count));
