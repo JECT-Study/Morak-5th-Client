@@ -45,6 +45,14 @@ it("마이페이지 메달 묶음은 메달이 있든 없든 상세로 가는 �
     expect(html).toContain("획득 메달");
     expect(html).toContain('href="/my/medals"');
   }
-  expect(count(some, "잠긴 메달")).toBe(2);
+  expect(count(some, "잠긴 메달")).toBe(3);
   expect(none).toContain("아직 획득한 메달이 없어요.");
+});
+
+it("마이페이지 메달 묶음은 받은 메달을 모두 넘겨 볼 수 있고 네 개부터는 잠긴 칸을 채우지 않는다", () => {
+  const html = renderToStaticMarkup(
+    <MedalSection medals={[1, 2, 3, 4, 5].map((level) => medal(level, true))} />,
+  );
+  expect(html).toContain("완주의 불꽃 5");
+  expect(html).not.toContain("잠긴 메달");
 });
