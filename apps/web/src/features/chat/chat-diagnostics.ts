@@ -26,9 +26,19 @@ export type ChatDiagnostics = {
   attempts: number;
   /** 최근 실패 이유. 새 것이 앞 */
   failures: string[];
+  /** 마지막 소켓 열기 시작 시각(Date.now) */
+  socketStartedAt: number | null;
+  /** 마지막 소켓이 열기 시작부터 닫힐 때까지 걸린 ms */
+  socketMs: number | null;
 };
 
-export const initialDiagnostics: ChatDiagnostics = { phase: "idle", attempts: 0, failures: [] };
+export const initialDiagnostics: ChatDiagnostics = {
+  phase: "idle",
+  attempts: 0,
+  failures: [],
+  socketStartedAt: null,
+  socketMs: null,
+};
 
 const MAX_FAILURES = 3;
 const PHASE_LABEL: Record<ChatPhase, string> = {
@@ -54,7 +64,7 @@ export function applySocketEvent(d: ChatDiagnostics, event: ChatSocketEvent): Ch
     case "ticket-timeout":
       return fail(d, "티켓 시간 초과");
     case "socket":
-      return { ...d, phase: "socket" };
+      return { ...d, phase: "socket", socketStartedAt: Date.now() };
     case "socket-open":
       return { ...d, phase: "connect" };
     case "connected":
@@ -65,7 +75,11 @@ export function applySocketEvent(d: ChatDiagnostics, event: ChatSocketEvent): Ch
       return fail(d, "하트비트 끊김");
     case "close":
       return fail(
-        d,
+        {
+          ...d,
+          socketMs: d.socketStartedAt === null ? null : Date.now() - d.socketStartedAt,
+          socketStartedAt: null,
+        },
         `소켓 닫힘 ${event.code}${event.reason ? ` ${event.reason.slice(0, 40)}` : ""} clean=${event.wasClean}`,
       );
     case "stomp-error":
@@ -83,7 +97,7 @@ export function describeTicketError(cause: unknown) {
 }
 
 /** 웹 빌드 커밋 앞 7자리(배포 때 넣음). 없으면 "-" */
-const webVersion = () =>
+export const webVersion = () =>
   (
     process.env.NEXT_PUBLIC_APP_COMMIT ||
     process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA ||
@@ -104,6 +118,7 @@ export function formatDiagnostics(d: ChatDiagnostics, brokerURL: string) {
   return [
     `단계 ${PHASE_LABEL[d.phase]}`,
     `시도 ${d.attempts}`,
+    `소켓 ${d.socketMs ?? "-"}ms`,
     `원인 ${d.failures.length ? d.failures.join(" ← ") : "-"}`,
     `online=${nav?.onLine ?? "-"}`,
     `망=${connectionType}`,
