@@ -19,7 +19,6 @@ type ChatInputProps = {
 export function ChatInput({ onSend, disabled }: ChatInputProps) {
   const [text, setText] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-  const formRef = useRef<HTMLFormElement>(null);
   const sendRef = useRef<HTMLButtonElement>(null);
   const touchStarted = useRef(false);
   useEffect(() => {
@@ -32,15 +31,6 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
     };
     button?.addEventListener("touchstart", preserveFocus, { passive: false });
     return () => button?.removeEventListener("touchstart", preserveFocus);
-  }, []);
-  useEffect(() => {
-    const dismiss = (event: PointerEvent) => {
-      if (event.target instanceof Node && !formRef.current?.contains(event.target)) {
-        inputRef.current?.blur();
-      }
-    };
-    document.addEventListener("pointerdown", dismiss);
-    return () => document.removeEventListener("pointerdown", dismiss);
   }, []);
   const canSend = !disabled && text.trim().length > 0;
 
@@ -55,7 +45,8 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
 
   return (
     <form
-      ref={formRef}
+      // 입력바 안을 눌러도 키보드를 남긴다. 바깥을 누르면 KeyboardDismiss가 내린다.
+      data-keep-keyboard
       onSubmit={submit}
       className="bg-background-primary sticky bottom-0 px-4 pt-2.5 pb-[calc(var(--safe-area-bottom)+10px)]"
     >
