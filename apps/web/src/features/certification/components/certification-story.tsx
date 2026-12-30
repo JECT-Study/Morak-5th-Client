@@ -158,7 +158,8 @@ function PhotoStep({
     <button
       type="button"
       aria-label={label}
-      disabled={disabled}
+      // disabled로 막으면 끝 사진에 닿는 순간 포커스를 잃어 키보드로 되돌아가기 어렵다.
+      aria-disabled={disabled}
       onPointerDown={() => {
         const active = document.activeElement;
         typingField.current = active instanceof HTMLInputElement ? active : null;
@@ -170,7 +171,7 @@ function PhotoStep({
         const field = typingField.current;
         typingField.current = null;
         if (field) field.blur();
-        else onStep();
+        else if (!disabled) onStep();
       }}
       className={cn(
         "focus-visible:ring-line-focus absolute inset-y-0 w-1/2 focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset",

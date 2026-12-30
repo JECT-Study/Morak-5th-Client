@@ -48,7 +48,10 @@ test.before(async () => {
 });
 test.after(() => browser.close());
 
-async function openRoom(t, { messages = base, status = "ACTIVE", photoFails = false } = {}) {
+async function openRoom(
+  t,
+  { messages = base, status = "ACTIVE", photoFails = false, answer = true } = {},
+) {
   const context = await browser.newContext({
     viewport: { width, height: 812 },
     isMobile: true,
@@ -73,6 +76,7 @@ async function openRoom(t, { messages = base, status = "ACTIVE", photoFails = fa
       if (!frame.startsWith("SEND")) return;
       const body = JSON.parse(frame.slice(frame.indexOf("\n\n") + 2).replace(/\0$/, ""));
       sent.push(body);
+      if (!answer) return;
       const saved = chat(9, {
         sender: me,
         content: body.content,
@@ -279,10 +283,13 @@ test("키보드로 넘기고 끝에 닿아도 이어서 돌아올 수 있다", a
   await next.focus();
   await page.keyboard.press("Enter");
   await at(3);
+  // 끝에 닿아도 포커스는 누르던 버튼에 남고, 더 눌러도 넘어가지 않는다.
   const focused = () => page.evaluate(() => document.activeElement?.getAttribute("aria-label"));
-  // WebKit은 macOS 설정에 따라 Tab으로 버튼을 건너뛴다. 엔진과 상관없이 대화상자 안에 남는지 본다.
-  for (let i = 0; i < 6 && (await focused()) !== "이전 인증"; i += 1)
-    await page.keyboard.press(engine === "webkit" ? "Alt+Tab" : "Tab");
+  assert.equal(await focused(), "다음 인증");
+  await page.keyboard.press("Enter");
+  await at(3);
+  // WebKit은 macOS 설정에 따라 Tab으로 버튼을 건너뛰어 Alt를 함께 누른다.
+  await page.keyboard.press(engine === "webkit" ? "Alt+Shift+Tab" : "Shift+Tab");
   assert.equal(await focused(), "이전 인증");
   await capture(page, "story-focus");
   await page.keyboard.press("Enter");
@@ -313,6 +320,42 @@ test("답장을 입력하던 중에 사진을 누르면 키보드만 내린다",
   await page.waitForTimeout(150);
   assert.equal(await typing(), false);
   await at(3);
+});
+
+test("쓰던 답글은 쓴 사진에만 남고 다른 사진으로 보내지지 않는다", async (t) => {
+  const { story, sent, field, prev, next, at } = await openStory(t);
+  const send = story.getByRole("button", { name: "보내기" });
+  await field.fill("모락친구에게");
+  await field.blur();
+  await next.tap();
+  await at(3);
+  assert.equal(await field.inputValue(), "");
+  assert.ok(await send.isDisabled());
+  await field.fill("고구마깡에게");
+  await field.blur();
+  await prev.tap();
+  await at(2);
+  assert.equal(await field.inputValue(), "모락친구에게");
+  await next.tap();
+  await at(3);
+  assert.equal(await field.inputValue(), "고구마깡에게");
+  await send.tap();
+  await story.waitFor({ state: "detached" });
+  assert.deepEqual(
+    sent.map((body) => [body.content, body.replyCertificationId]),
+    [["고구마깡에게", 12]],
+  );
+});
+
+test("전송 결과를 기다리는 동안에는 사진을 넘길 수 없다", async (t) => {
+  const { story, sent, field, prev, next, at } = await openStory(t, { answer: false });
+  await field.fill("응원해요");
+  await story.getByRole("button", { name: "보내기" }).tap();
+  await story.getByText("답글을 전송하는 중이에요.").waitFor();
+  assert.ok((await prev.isDisabled()) && (await next.isDisabled()));
+  await at(2);
+  assert.equal(await field.inputValue(), "응원해요");
+  assert.equal(sent.length, 1);
 });
 
 test("답글을 보내면 보고 있던 인증에 연결된다", async (t) => {

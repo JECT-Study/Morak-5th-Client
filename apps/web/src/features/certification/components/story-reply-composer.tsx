@@ -11,10 +11,12 @@ export function useStoryReply(
   onSent: (epoch: number) => void,
   epoch: React.RefObject<number>,
 ) {
-  const [text, setText] = useState("");
+  // 답글은 팀 전체에 공개되므로 쓰던 글을 인증별로 두어 다른 사람의 답글로 보내지 않게 한다.
+  const [drafts, setDrafts] = useState<Record<number, string>>({});
   const [sentId, setSentId] = useState<string | null>(null);
   const sendingRef = useRef(false);
   const sentEpoch = useRef(0);
+  const sentCertificationId = useRef(0);
   const handleSent = useEffectEvent(onSent);
   const pending = room.pending.find((item) => item.clientMessageId === sentId);
   const acknowledged =
@@ -26,20 +28,21 @@ export function useStoryReply(
       // 서버 확인을 받은 요청만 비워 다음 답장을 허용한다.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setSentId(null);
-      setText("");
+      setDrafts((prev) => ({ ...prev, [sentCertificationId.current]: "" }));
       handleSent(sentEpoch.current);
     }
   }, [acknowledged]);
 
   return {
-    text,
-    setText,
+    drafts,
+    setDrafts,
     sentId,
     setSentId,
     sendingRef,
     pending,
     epochRef: epoch,
     sentEpochRef: sentEpoch,
+    sentCertificationIdRef: sentCertificationId,
   };
 }
 
@@ -54,7 +57,18 @@ export function StoryReplyForm({
   room: ReturnType<typeof useChatRoom>;
   reply: ReturnType<typeof useStoryReply>;
 }) {
-  const { text, setText, sentId, setSentId, sendingRef, pending, epochRef, sentEpochRef } = reply;
+  const {
+    drafts,
+    setDrafts,
+    sentId,
+    setSentId,
+    sendingRef,
+    pending,
+    epochRef,
+    sentEpochRef,
+    sentCertificationIdRef,
+  } = reply;
+  const text = drafts[certificationId] ?? "";
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -62,6 +76,7 @@ export function StoryReplyForm({
     const id = room.sendTracked(text, certificationId);
     if (id) {
       sentEpochRef.current = epochRef.current;
+      sentCertificationIdRef.current = certificationId;
       sendingRef.current = true;
       setSentId(id);
     }
@@ -77,7 +92,9 @@ export function StoryReplyForm({
         <input
           aria-label="인증 스토리 답글"
           value={text}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) =>
+            setDrafts((prev) => ({ ...prev, [certificationId]: event.target.value }))
+          }
           onKeyDown={(event) => {
             if (event.key === "Enter" && event.nativeEvent.isComposing) event.preventDefault();
           }}
