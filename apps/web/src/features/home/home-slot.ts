@@ -32,6 +32,8 @@ type HomeSlotOptions = {
   minutesLeft: number;
   /** 포인트 없는 챌린지인지. 모르면 false(시안 문구) */
   noPoint: boolean;
+  /** 챌린지가 끝나 결과가 있는지. 모르면 false */
+  ended: boolean;
 };
 
 /**
@@ -40,7 +42,7 @@ type HomeSlotOptions = {
  */
 export const toHomeSlotContent = (
   banner: HomeBanner,
-  { minutesLeft, noPoint }: HomeSlotOptions,
+  { minutesLeft, noPoint, ended }: HomeSlotOptions,
 ): HomeSlotContent | null => {
   const { challengeId, certificationId, count, daysLeft, pointAmount } = banner;
   if (banner.type === "BROWSE") {
@@ -65,7 +67,8 @@ export const toHomeSlotContent = (
       return {
         title: "챌린지에서 퇴장됐어요",
         description: noPoint ? "이유 확인하기" : "이유와 포인트 확인하기",
-        href: `${challenge}/results`,
+        // 결과는 챌린지가 끝나야 만들어진다. 그 전에는 이유와 차감 포인트가 적힌 퇴장 알림을 보여 준다.
+        href: ended ? `${challenge}/results` : "/notifications",
       };
     case "CERTIFICATION_REJECTED":
       if (certificationId === null) return null;

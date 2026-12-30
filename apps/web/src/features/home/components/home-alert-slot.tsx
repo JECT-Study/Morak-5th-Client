@@ -76,7 +76,7 @@ function HomeAlertLink({ banner, onExpire }: { banner: HomeBanner; onExpire: () 
     return () => clearInterval(timer);
   }, [expired, onExpire]);
 
-  // 포인트 없는 챌린지면 포인트 문구를 뺀다. 칸 응답에 없어 이 두 종류일 때만 상세에서 확인한다.
+  // 포인트 없는 챌린지면 포인트 문구를 빼고, 퇴장은 챌린지가 끝났을 때만 결과로 보낸다. 칸 응답에 없어 이 두 종류일 때만 상세에서 확인한다.
   const mentionsPoint = banner.type === "CHALLENGE_ENDED" || banner.type === "EXPELLED";
   const { data: challenge } = useChallenge(String(banner.challengeId), {
     enabled: mentionsPoint && banner.challengeId !== null,
@@ -85,6 +85,7 @@ function HomeAlertLink({ banner, onExpire }: { banner: HomeBanner; onExpire: () 
   const content = toHomeSlotContent(banner, {
     minutesLeft,
     noPoint: mentionsPoint && challenge?.pointAmount === 0,
+    ended: mentionsPoint && challenge?.status === "ENDED",
   });
   if (!content) return null;
   const [Icon, iconColor] = ICON[banner.type as HomeBannerType];

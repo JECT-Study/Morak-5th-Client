@@ -10,6 +10,7 @@ import { invalidateHomeBanner } from "../use-home-banner";
 const mocks = vi.hoisted(() => ({
   banner: {} as Record<string, unknown>,
   pointAmount: undefined as number | undefined,
+  status: "IN_PROGRESS",
   useChallenge: vi.fn(),
   markRead: vi.fn(),
   onClick: undefined as (() => void) | undefined,
@@ -61,9 +62,13 @@ beforeEach(() => {
   mocks.markRead.mockReset();
   mocks.useChallenge.mockReset();
   mocks.useChallenge.mockImplementation(() => ({
-    data: mocks.pointAmount === undefined ? undefined : { pointAmount: mocks.pointAmount },
+    data:
+      mocks.pointAmount === undefined
+        ? undefined
+        : { pointAmount: mocks.pointAmount, status: mocks.status },
   }));
   mocks.pointAmount = undefined;
+  mocks.status = "IN_PROGRESS";
 });
 
 describe("홈 알림 칸", () => {
@@ -93,6 +98,19 @@ describe("홈 알림 칸", () => {
     mocks.banner = success({ type: "ALL_DONE" });
     render();
     expect(mocks.useChallenge).toHaveBeenLastCalledWith("7", { enabled: false });
+  });
+
+  it("퇴장은 챌린지가 끝났을 때만 결과로, 진행 중이거나 상태를 모르면 알림함으로 간다", () => {
+    mocks.banner = success({ type: "EXPELLED", notificationId: 5 });
+    expect(render()).toContain('href="/notifications"');
+
+    mocks.pointAmount = 1500;
+    for (const status of ["IN_PROGRESS", "FINALIZING"]) {
+      mocks.status = status;
+      expect(render()).toContain('href="/notifications"');
+    }
+    mocks.status = "ENDED";
+    expect(render()).toContain('href="/challenges/7/results"');
   });
 
   it("빈 홈에서는 BROWSE만 숨긴다", () => {

@@ -16,8 +16,8 @@ const banner = (overrides: Partial<HomeBanner>): HomeBanner => ({
   ...overrides,
 });
 
-const content = (overrides: Partial<HomeBanner>, noPoint = false) => {
-  const slot = toHomeSlotContent(banner(overrides), { minutesLeft: 80, noPoint });
+const content = (overrides: Partial<HomeBanner>, noPoint = false, ended = false) => {
+  const slot = toHomeSlotContent(banner(overrides), { minutesLeft: 80, noPoint, ended });
   return slot && [slot.title, slot.description, slot.href];
 };
 
@@ -27,10 +27,7 @@ describe("toHomeSlotContent", () => {
       { type: "DEADLINE_SOON", count: 1 },
       ["인증 마감 1시간 20분 전", "퇴근 후 30분 운동", "/challenges/7/certifications/new"],
     ],
-    [
-      { type: "EXPELLED" },
-      ["챌린지에서 퇴장됐어요", "이유와 포인트 확인하기", "/challenges/7/results"],
-    ],
+    [{ type: "EXPELLED" }, ["챌린지에서 퇴장됐어요", "이유와 포인트 확인하기", "/notifications"]],
     [
       { type: "CERTIFICATION_REJECTED", certificationId: 31 },
       ["인증이 반려됐어요", "반려된 이유 확인하기", "/challenges/7/certifications/31"],
