@@ -8,7 +8,7 @@
 <use xlink:href="#stroke1_1580_12736" fill="url(#paint2_linear_1580_12736)"/>
 <use xlink:href="#stroke1_1580_12736" fill="url(#paint3_linear_1580_12736)" fill-opacity="0.5"/>
 </g>
-<g id="Group 6" filter="url(#filter0_d_1580_12736)">
+<g id="Group 6">
 <path id="Vector 29" d="M425.595 314.05C506.704 266.164 518.051 205.973 510.774 181.28C510.232 179.44 512.294 177.522 514.056 178.282C694.182 255.955 623.995 372.353 619.425 378.761C614.81 385.232 621.732 400.332 635.577 400.332C645.871 400.332 656.298 377.973 663.894 366.158C664.675 364.943 666.409 364.985 667.121 366.241C673.875 378.15 682.9 401.428 697.88 415.431C824.98 534.244 790.169 788.598 494.821 779.97C271.612 773.449 229.355 619.638 235.742 542.459C235.803 541.72 237.091 541.73 237.238 542.456C241.338 562.781 257.533 581.063 268.665 590.71C270.136 591.984 272.248 590.54 271.787 588.649C248.362 492.615 310.552 426.99 346.172 405.23C346.786 404.855 347.133 404.219 347.172 403.501C348.124 385.659 370.895 346.345 425.595 314.05Z" fill="url(#paint4_linear_1580_12736)"/>
 <g id="Vector 9" filter="url(#filter1_f_1580_12736)">
 <path d="M453.566 475.9C502.807 465.223 521.98 430.854 522.5 411.117C536.375 433.25 560.557 460.564 594.031 475.9C770.097 556.564 711.841 759.242 513.269 751.929C260.671 742.626 309.764 507.082 453.566 475.9Z" fill="url(#paint5_linear_1580_12736)"/>
@@ -52,16 +52,6 @@
 </g>
 
 <defs>
-<filter id="filter0_d_1580_12736" x="103" y="40" width="820" height="840" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-<feFlood flood-opacity="0" result="BackgroundImageFix"/>
-<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
-<feOffset dy="6.20609"/>
-<feGaussianBlur stdDeviation="3.10305"/>
-<feComposite in2="hardAlpha" operator="out"/>
-<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.1 0"/>
-<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_1580_12736"/>
-<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_1580_12736" result="shape"/>
-</filter>
 <filter id="filter1_f_1580_12736" x="330.741" y="407.117" width="372.162" height="349.005" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
 <feFlood flood-opacity="0" result="BackgroundImageFix"/>
 <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
