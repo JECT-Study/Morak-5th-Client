@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import DevLogin from "@/features/auth/components/dev-login";
@@ -5,13 +6,12 @@ import SocialLoginButton from "@/features/auth/components/social-login-button";
 import { Suspense } from "react";
 import LoginError from "@/features/auth/components/login-error";
 import TermsStep from "@/features/auth/components/terms-step";
-import { Logo } from "@/shared/ui/logo";
 
-/** 로그인(Figma "Login" 2838:17944). 헤더 없이 상태바 아래 143px부터 시작하고, 버튼 묶음은 아래쪽에 붙인다. */
+/** 로그인(Figma "Login" 2838:17944). 헤더 없이 상태바 아래 154px부터 시작하고, 버튼 묶음은 아래쪽에 붙인다. */
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <main className="flex flex-1 flex-col items-center gap-6 px-4 pt-[calc(var(--safe-area-top)+143px)] pb-[calc(var(--safe-area-bottom)+90px)] text-center">
-      <Logo />
+    <main className="flex flex-1 flex-col items-center gap-6 px-4 pt-[calc(var(--safe-area-top)+154px)] pb-[calc(var(--safe-area-bottom)+90px)] text-center">
+      <Image src="/images/morak-wordmark-login.svg" alt="모락" width={126} height={32} priority />
       <div className="flex flex-col gap-2">
         <h1 className="text-title-4 font-title text-fg-neutral">함께하니까, 포기하지 않게</h1>
         <p className="text-body-lg font-body-normal text-fg-secondary break-keep">

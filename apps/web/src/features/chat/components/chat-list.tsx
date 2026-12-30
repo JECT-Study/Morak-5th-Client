@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 
 import LoginPrompt from "@/features/auth/components/login-prompt";
 import { ApiError } from "@/shared/api/client";
-import { cn } from "@/shared/lib/utils";
 import AppHeader from "@/shared/layout/app-header";
 import { IconButton } from "@/shared/ui/icon-button";
 import { Button } from "@/shared/ui/button";
@@ -21,7 +20,7 @@ import { SkeletonImage } from "@/shared/ui/skeleton-image";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 
 import type { ChatRoomItem, ChatRoomStatus } from "../chat-api";
-import { chatDateKey, formatChatTime } from "../format";
+import { chatDateKey, formatChatTime, formatUnreadCount } from "../format";
 import { shouldDelayChatSearch } from "../search";
 import { useChatIdentity, useChatList } from "../use-chat-list";
 import { todayKst } from "@/shared/lib/date";
@@ -142,7 +141,7 @@ export default function ChatList() {
               검색 결과가 없어요.
             </p>
           ) : (
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col gap-2 pt-4">
               {rooms.map((room) => (
                 <ChatRow key={room.challengeId} room={room} />
               ))}
@@ -154,16 +153,16 @@ export default function ChatList() {
             onValueChange={(value) => setStatus(value as ChatRoomStatus)}
             className="flex flex-col gap-4"
           >
-            <TabsList aria-label="채팅 상태" className="gap-2 border-0">
+            <TabsList aria-label="채팅 상태" className="gap-2 border-0 pt-2">
               <TabsTrigger
                 value="ONGOING"
-                className="bg-surface-secondary text-label-md rounded-16 data-[state=active]:bg-surface-brand data-[state=active]:text-fg-inverse m-0 h-8 flex-none border-0 px-3"
+                className="bg-surface-secondary text-title-0 font-title rounded-max data-[state=active]:bg-surface-brand data-[state=active]:text-fg-inverse data-[state=active]:font-title m-0 h-[34px] flex-none border-0 px-3"
               >
                 진행중 {ongoingCount}
               </TabsTrigger>
               <TabsTrigger
                 value="ENDED"
-                className="bg-surface-secondary text-label-md rounded-16 data-[state=active]:bg-surface-brand data-[state=active]:text-fg-inverse m-0 h-8 flex-none border-0 px-3"
+                className="bg-surface-secondary text-title-0 font-title rounded-max data-[state=active]:bg-surface-brand data-[state=active]:text-fg-inverse data-[state=active]:font-title m-0 h-[34px] flex-none border-0 px-3"
               >
                 종료 {endedCount}
               </TabsTrigger>
@@ -210,8 +209,6 @@ export default function ChatList() {
 
 function ChatRow({ room }: { room: ChatRoomItem }) {
   const { lastMessage } = room;
-  const days = room.durationDays;
-  const duration = days % 7 === 0 ? `${days / 7}주 (${days}일)` : `${days}일`;
   const timestamp =
     lastMessage &&
     (chatDateKey(lastMessage.createdAt) === todayKst()
@@ -225,49 +222,51 @@ function ChatRow({ room }: { room: ChatRoomItem }) {
     <li>
       <Link
         href={`/challenges/${room.challengeId}/chat`}
-        className="bg-surface-primary rounded-20 flex items-center gap-3 p-3"
+        className="flex h-[84px] items-center gap-3"
       >
-        <div
-          className={cn(
-            "flex min-w-0 flex-1 items-center gap-3",
-            room.status === "ENDED" && "opacity-60",
-          )}
-        >
-          <SkeletonImage
-            src={room.coverImageUrl}
-            className="rounded-12 bg-surface-tertiary size-15"
-            fallback={
-              <span className="text-icon-disabled absolute inset-0 flex items-center justify-center">
-                <ImageFillIcon aria-hidden />
-              </span>
-            }
-          />
+        <SkeletonImage
+          src={room.coverImageUrl}
+          className="rounded-16 bg-surface-tertiary size-14"
+          fallback={
+            <span className="text-icon-disabled absolute inset-0 flex items-center justify-center">
+              <ImageFillIcon aria-hidden />
+            </span>
+          }
+        />
+        <div className="flex min-w-0 flex-1 gap-3">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <div className="flex items-center gap-2">
-              <p className="text-label-md font-label-strong text-fg-primary min-w-0 flex-1 truncate">
-                {room.title}
-              </p>
-              {timestamp && (
-                <span className="text-label-xs text-fg-tertiary shrink-0">{timestamp}</span>
+            <div className="flex flex-col gap-0.5">
+              <div className="text-title-0 flex gap-1">
+                <p className="font-title text-fg-primary min-w-0 truncate">{room.title}</p>
+                <span className="font-label-normal text-fg-tertiary shrink-0">
+                  {room.memberCount}
+                  <span className="sr-only">명</span>
+                </span>
+              </div>
+              {lastMessage && (
+                <p className="text-body-sm font-body-normal text-fg-secondary truncate">
+                  {lastMessage.content}
+                </p>
               )}
             </div>
-            <p className="text-label-xs text-fg-tertiary">
-              {duration} · {room.memberCount}명 ·{" "}
-              {room.visibility === "PRIVATE" ? "비공개" : "공개"}
+            <p className="text-body-xs font-body-normal text-fg-secondary">
+              {room.durationDays}일 챌린지 · {room.visibility === "PRIVATE" ? "비공개" : "공개"}
             </p>
-            {lastMessage && (
-              <p className="text-body-sm text-fg-secondary truncate">{lastMessage.content}</p>
+          </div>
+          <div className="flex shrink-0 flex-col items-end gap-1">
+            {timestamp && (
+              <span className="text-body-xs font-body-normal text-fg-secondary">{timestamp}</span>
+            )}
+            {room.unreadCount > 0 && (
+              <span
+                aria-label={`읽지 않은 메시지 ${room.unreadCount}개`}
+                className="bg-surface-brand text-fg-inverse text-label-sm font-title rounded-max flex h-[18px] min-w-[18px] items-center justify-center px-1"
+              >
+                {formatUnreadCount(room.unreadCount)}
+              </span>
             )}
           </div>
         </div>
-        {room.unreadCount > 0 && (
-          <span
-            aria-label={`읽지 않은 메시지 ${room.unreadCount}개`}
-            className="bg-surface-brand text-fg-inverse text-label-xs rounded-max shrink-0 px-2 py-1"
-          >
-            {room.unreadCount > 999 ? "999+" : room.unreadCount}
-          </span>
-        )}
       </Link>
     </li>
   );
