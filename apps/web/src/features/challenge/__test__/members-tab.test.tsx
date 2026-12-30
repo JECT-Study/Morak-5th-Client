@@ -48,9 +48,11 @@ describe("팀원 인증 현황", () => {
   it("행 버튼 이름에 인증률·연속 일수·인증 일수를 담는다", () => {
     const html = render();
     expect(html).toContain(
-      'aria-label="고구마깡 (나), 인증률 80%, 5일 연속, 8/10일 인증. 기록 보기"',
+      'aria-label="고구마깡 (나), 인증률 80%, 5일 연속, 8/10일 인증. 프로필 보기"',
     );
-    expect(html).toContain('aria-label="감자깡, 인증률 집계 전, 0일 연속, 0/0일 인증. 기록 보기"');
+    expect(html).toContain(
+      'aria-label="감자깡, 인증률 집계 전, 0일 연속, 0/0일 인증. 프로필 보기"',
+    );
     expect(html).not.toContain('role="progressbar"');
   });
 
@@ -74,7 +76,7 @@ describe("팀원 인증 현황", () => {
   it("기록이 없는 팀원은 메타 줄을 그리지 않는다", () => {
     const html = render();
     const row = html.slice(html.indexOf('aria-label="양파깡, 인증률'));
-    expect(row).toContain('aria-label="양파깡, 인증률 집계 전. 기록 보기"');
+    expect(row).toContain('aria-label="양파깡, 인증률 집계 전. 프로필 보기"');
     expect(row).not.toContain("일 연속");
   });
 
@@ -97,5 +99,6 @@ describe("팀원 인증 현황", () => {
     expect(html).toContain('role="alert"');
     expect(html).toContain("다시 시도");
     expect(html.indexOf("인증 현황을 불러오지 못했어요.")).toBeLessThan(html.indexOf("전체"));
+    expect(html).toContain('aria-label="고구마깡 (나) 님의 프로필 보기"');
   });
 });
