@@ -50,7 +50,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
       onSubmit={submit}
       className="bg-background-primary sticky bottom-0 px-4 pt-2.5 pb-[calc(var(--safe-area-bottom)+10px)]"
     >
-      <div className="bg-surface-secondary rounded-12 focus-within:ring-line-focus flex h-12 items-center gap-2 px-3 focus-within:ring-2">
+      <div className="bg-surface-secondary rounded-12 flex h-12 items-center gap-2 px-3">
         <input
           ref={inputRef}
           value={text}
@@ -62,7 +62,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
           enterKeyHint="send"
           aria-label="메시지 입력"
           placeholder={disabled ? "연결되면 보낼 수 있어요." : "메시지를 입력해주세요."}
-          className="text-body-lg font-body-normal text-fg-primary placeholder:text-fg-disabled min-w-0 flex-1 bg-transparent outline-none"
+          className="text-body-lg font-body-normal text-fg-primary placeholder:text-fg-disabled caret-fg-brand min-w-0 flex-1 bg-transparent outline-none"
         />
         <button
           type="submit"
@@ -99,7 +99,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
 
 const READ_ONLY_TEXT = {
   ended: "종료된 챌린지의 채팅기록입니다.",
-  left: "퇴장 전 까지의 채팅 기록만 확인 할 수 있어요.",
+  left: "퇴장 전 까지의 기록만 확인 할 수 있어요.",
   notice: "퇴장 예정인 챌린지에서는 메시지를 보낼 수 없어요.",
 } as const;
 
@@ -108,11 +108,13 @@ export type ReadOnlyReason = keyof typeof READ_ONLY_TEXT;
 /** 읽기 전용 안내(Figma "Chat Notice"). 입력창 자리에 보여준다. */
 export function ChatReadOnlyNotice({ reason }: { reason: ReadOnlyReason }) {
   return (
-    <div className="bg-surface-secondary sticky bottom-0 flex items-center justify-center gap-2 p-2.5 pb-[calc(var(--safe-area-bottom)+24px)]">
-      <ReadOnlyLockIcon aria-hidden className="text-icon-disabled" />
-      <p role="status" className="text-body-lg font-body-strong text-fg-secondary">
-        {READ_ONLY_TEXT[reason]}
-      </p>
+    <div className="bg-surface-secondary sticky bottom-0 pb-[var(--safe-area-bottom)]">
+      <div className="flex min-h-18.5 items-center justify-center gap-1 px-4 py-3">
+        <ReadOnlyLockIcon aria-hidden className="text-icon-disabled shrink-0" />
+        <p role="status" className="text-body-lg font-body-strong text-fg-disabled break-keep">
+          {READ_ONLY_TEXT[reason]}
+        </p>
+      </div>
     </div>
   );
 }

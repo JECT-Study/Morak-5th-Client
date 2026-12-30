@@ -4,16 +4,19 @@ import { useEffect, useEffectEvent, useRef, useState, type FormEvent } from "rea
 
 import { useChatRoom } from "@/features/chat/use-chat-room";
 import { Button } from "@/shared/ui/button";
+import { ArrowUpFillIcon } from "@/shared/ui/icons";
 
 export function useStoryReply(
   room: ReturnType<typeof useChatRoom>,
   onSent: (epoch: number) => void,
   epoch: React.RefObject<number>,
 ) {
-  const [text, setText] = useState("");
+  // 답글은 팀 전체에 공개되므로 쓰던 글을 인증별로 두어 다른 사람의 답글로 보내지 않게 한다.
+  const [drafts, setDrafts] = useState<Record<number, string>>({});
   const [sentId, setSentId] = useState<string | null>(null);
   const sendingRef = useRef(false);
   const sentEpoch = useRef(0);
+  const sentCertificationId = useRef(0);
   const handleSent = useEffectEvent(onSent);
   const pending = room.pending.find((item) => item.clientMessageId === sentId);
   const acknowledged =
@@ -25,20 +28,21 @@ export function useStoryReply(
       // 서버 확인을 받은 요청만 비워 다음 답장을 허용한다.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setSentId(null);
-      setText("");
+      setDrafts((prev) => ({ ...prev, [sentCertificationId.current]: "" }));
       handleSent(sentEpoch.current);
     }
   }, [acknowledged]);
 
   return {
-    text,
-    setText,
+    drafts,
+    setDrafts,
     sentId,
     setSentId,
     sendingRef,
     pending,
     epochRef: epoch,
     sentEpochRef: sentEpoch,
+    sentCertificationIdRef: sentCertificationId,
   };
 }
 
@@ -53,7 +57,18 @@ export function StoryReplyForm({
   room: ReturnType<typeof useChatRoom>;
   reply: ReturnType<typeof useStoryReply>;
 }) {
-  const { text, setText, sentId, setSentId, sendingRef, pending, epochRef, sentEpochRef } = reply;
+  const {
+    drafts,
+    setDrafts,
+    sentId,
+    setSentId,
+    sendingRef,
+    pending,
+    epochRef,
+    sentEpochRef,
+    sentCertificationIdRef,
+  } = reply;
+  const text = drafts[certificationId] ?? "";
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -61,6 +76,7 @@ export function StoryReplyForm({
     const id = room.sendTracked(text, certificationId);
     if (id) {
       sentEpochRef.current = epochRef.current;
+      sentCertificationIdRef.current = certificationId;
       sendingRef.current = true;
       setSentId(id);
     }
@@ -69,29 +85,32 @@ export function StoryReplyForm({
   return (
     <form
       onSubmit={submit}
-      className="bg-background-primary flex flex-col gap-2 px-4 pb-[calc(env(safe-area-inset-bottom)+16px)]"
+      className="bg-background-primary flex flex-col gap-2 px-4 pb-[calc(var(--safe-area-bottom)+10px)]"
     >
       <p className="text-body-xs text-fg-tertiary">답글은 팀 전체 채팅방에 공개됩니다.</p>
-      <div className="flex gap-2">
+      <div className="bg-surface-secondary rounded-12 flex h-12 items-center pl-3">
         <input
           aria-label="인증 스토리 답글"
           value={text}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) =>
+            setDrafts((prev) => ({ ...prev, [certificationId]: event.target.value }))
+          }
           onKeyDown={(event) => {
             if (event.key === "Enter" && event.nativeEvent.isComposing) event.preventDefault();
           }}
           disabled={!allowSending || sentId !== null || room.status !== "connected"}
           maxLength={1000}
-          placeholder="응원 메시지 보내기..."
-          className="bg-surface-secondary rounded-12 text-body-md text-fg-primary min-w-0 flex-1 px-3"
+          placeholder="응원 메시지 보내기.."
+          className="text-body-lg font-body-normal text-fg-primary placeholder:text-fg-disabled caret-fg-brand min-w-0 flex-1 bg-transparent outline-none"
         />
-        <Button
+        <button
           type="submit"
-          size="md"
+          aria-label="보내기"
           disabled={!allowSending || sentId !== null || room.status !== "connected" || !text.trim()}
+          className="text-surface-brand hover:text-surface-brand-hover active:text-surface-brand-pressed disabled:text-icon-disabled focus-visible:ring-line-focus rounded-12 flex size-12 shrink-0 items-center justify-center transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
         >
-          보내기
-        </Button>
+          <ArrowUpFillIcon aria-hidden />
+        </button>
       </div>
       {room.status !== "connected" && !sentId && (
         <p role="status" className="text-body-xs text-fg-tertiary">

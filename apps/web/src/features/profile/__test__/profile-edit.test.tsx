@@ -4,7 +4,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 import type ProfileFields from "@/features/onboarding/components/profile-fields";
 import type { Button } from "@/shared/ui/button";
-import type { ConfirmDialog } from "@/shared/ui/confirm-dialog";
+import type LeaveConfirmDialog from "@/shared/ui/leave-confirm-dialog";
 
 import ProfileEdit from "../components/profile-edit";
 import type ProfilePhotoEditor from "../components/profile-photo-editor";
@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
   save: vi.fn(),
   back: vi.fn(),
   replace: vi.fn(),
-  dialog: {} as ComponentProps<typeof ConfirmDialog>,
+  dialog: {} as ComponentProps<typeof LeaveConfirmDialog>,
   button: {} as ComponentProps<typeof Button>,
   fields: {} as ComponentProps<typeof ProfileFields>,
   photo: {} as ComponentProps<typeof ProfilePhotoEditor>,
@@ -47,8 +47,8 @@ vi.mock("../use-update-profile", () => ({
   useUpdateProfile: () => ({ save: mocks.save, isPending: false, errorMessage: null }),
 }));
 vi.mock("@/shared/layout/app-header", () => ({ default: () => null }));
-vi.mock("@/shared/ui/confirm-dialog", () => ({
-  ConfirmDialog: (props: ComponentProps<typeof ConfirmDialog>) => {
+vi.mock("@/shared/ui/leave-confirm-dialog", () => ({
+  default: (props: ComponentProps<typeof LeaveConfirmDialog>) => {
     mocks.dialog = props;
     return null;
   },
@@ -133,7 +133,7 @@ it("저장하지 않고 나가면 다시 들어왔을 때 저장된 값과 비�
   edit({ nickname: "버릴이름" });
   mocks.dialog.onOpenChange(true);
   render();
-  mocks.dialog.onConfirm();
+  mocks.dialog.onLeave();
   render();
   expect(mocks.replace).toHaveBeenCalledWith("/my");
   expect(mocks.dialog.open).toBe(false);

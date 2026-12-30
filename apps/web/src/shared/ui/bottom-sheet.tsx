@@ -41,13 +41,15 @@ export default function BottomSheet({
   return (
     <Drawer.Root open={open} onOpenChange={onOpenChange} dismissible={dismissible}>
       <Drawer.Portal>
-        <Drawer.Overlay className="bg-surface-inverse/30 fixed inset-0 z-40" />
+        {/* 검정 50%. 위에 팝업(Modal)이 뜨면 팝업 배경이 시트까지 덮으므로 투명하게 해 두 번 어두워지지 않게 한다. */}
+        <Drawer.Overlay className="bg-static-black/50 fixed inset-0 z-40 transition-colors duration-150 [body:has([data-modal-overlay][data-state=open])_&]:bg-transparent" />
         <Drawer.Content
           aria-describedby={undefined}
           onCloseAutoFocus={onCloseAutoFocus}
           className="bg-surface-primary rounded-t-20 max-w-app shadow-sheet fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[100dvh] w-full flex-col outline-none"
         >
-          <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-4 pt-2 pb-[calc(var(--safe-area-bottom)+16px)]">
+          {/* 아래 여백은 시안대로 버튼에서 화면 아래까지 40(홈 막대 34 포함). */}
+          <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-4 pt-2 pb-[max(40px,calc(var(--safe-area-bottom)+6px))]">
             {/* Figma 손잡이(36×4). vaul은 시트 전체를 끌 수 있어 손잡이는 모양만 둔다. */}
             <div
               aria-hidden
@@ -68,11 +70,7 @@ export default function BottomSheet({
               </Drawer.Title>
             )}
             {children}
-            {footer && (
-              <div className="pt-1 pb-[calc(max(var(--safe-area-bottom),20px)+4px-var(--safe-area-bottom))]">
-                {footer}
-              </div>
-            )}
+            {footer && <div className="pt-1">{footer}</div>}
           </div>
         </Drawer.Content>
       </Drawer.Portal>

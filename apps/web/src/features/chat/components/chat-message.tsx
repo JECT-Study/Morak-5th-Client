@@ -1,6 +1,6 @@
 import { Avatar } from "@/shared/ui/avatar";
 import { Badge } from "@/shared/ui/badge";
-import { InfoIcon, RotateIcon, WarningFillIcon } from "@/shared/ui/icons";
+import { ArrowRightIcon, InfoIcon, RotateIcon, WarningFillIcon } from "@/shared/ui/icons";
 
 import { formatChatDate, formatChatTime, roleLabel } from "../format";
 import type { ChatMessage, ChatReply, PendingMessage } from "../type";
@@ -8,7 +8,7 @@ import type { ChatMessage, ChatReply, PendingMessage } from "../type";
 /** 날짜 구분선(Figma "2026년 00월 00일") */
 export function DateDivider({ createdAt }: { createdAt: string }) {
   return (
-    <li className="text-body-xs font-body-normal text-fg-secondary py-2 text-center">
+    <li className="text-body-md font-body-normal text-fg-secondary py-2 text-center">
       <time dateTime={createdAt}>{formatChatDate(createdAt)}</time>
     </li>
   );
@@ -26,9 +26,14 @@ function MessageTime({ createdAt }: { createdAt: string }) {
 }
 
 // 한글은 어절 단위로 줄바꿈하고, 띄어쓰기 없는 긴 URL만 글자 단위로 끊는다.
-const bubbleText = "text-body-lg font-body-normal break-keep wrap-anywhere whitespace-pre-wrap";
+const bubble =
+  "rounded-12 p-3 text-body-lg font-body-normal break-keep wrap-anywhere whitespace-pre-wrap";
 
-/** 스토리 화면 연결 전에는 서버가 반환한 인용 정보만 표시한다. */
+/** 시안의 스토리 답장 말풍선(Figma "Message StoryReply/")만 네 모서리가 모두 둥글다. */
+const outgoingCorner = (reply?: ChatReply | null) => (reply ? "" : "rounded-tr-none");
+const incomingCorner = (reply: ChatReply | null) => (reply ? "" : "rounded-tl-none");
+
+/** 답장한 인증 스토리. 누르면 원본을 연다. 원본을 찾을 수 없으면 안내만 보인다. */
 function ReplyQuote({
   reply,
   mine,
@@ -44,14 +49,27 @@ function ReplyQuote({
       disabled={!reply.certDate || !onOpen}
       onClick={(event) => onOpen?.(reply, event.currentTarget)}
       // 버튼은 기본이 인라인이라 본문이 옆으로 붙는다. 한 줄을 다 차지하게 해 본문을 아래에 둔다.
-      className={`rounded-8 mb-2 block w-full px-3 py-2 ${mine ? "bg-surface-primary/20" : "bg-surface-tertiary"}`}
+      className={`rounded-8 mb-2 flex w-full flex-col gap-0.5 px-3.5 py-2 text-left ${mine ? "bg-surface-primary/20" : "bg-surface-tertiary"}`}
     >
-      <p className="text-label-xs font-label-strong">
+      <p className="text-body-xs font-title-bold">
         {reply.authorNickname
           ? `${reply.authorNickname}님의 인증 스토리에 답장`
           : "확인할 수 없는 인증 스토리"}
       </p>
-      {reply.certDate && <p className="text-body-xs">{reply.certDate.replaceAll("-", ".")}</p>}
+      {reply.certDate && (
+        <p className="text-body-xs flex items-center gap-1">
+          {reply.certDate.replaceAll("-", ".")}
+          {onOpen && (
+            <>
+              <span aria-hidden>/</span>
+              <span className="flex items-center gap-1">
+                원본 열기
+                <ArrowRightIcon aria-hidden className="size-3" />
+              </span>
+            </>
+          )}
+        </p>
+      )}
     </button>
   );
 }
@@ -93,11 +111,9 @@ export function IncomingMessage({
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         {!continued && (
           <p className="flex items-center gap-1">
-            <span className="text-label-lg font-label-normal text-fg-neutral leading-[1.2]">
-              {name}
-            </span>
+            <span className="text-body-md font-title-bold text-fg-neutral">{name}</span>
             {role && (
-              <Badge variant="neutral" size="sm" className="font-label-normal">
+              <Badge variant="neutral" size="sm" className="bg-surface-secondary font-label-normal">
                 {role}
               </Badge>
             )}
@@ -105,7 +121,7 @@ export function IncomingMessage({
         )}
         <div className="flex items-end gap-2.5">
           <div
-            className={`bg-surface-secondary rounded-12 text-fg-neutral max-w-57 p-2.5 ${bubbleText}`}
+            className={`bg-surface-secondary text-fg-neutral max-w-57 ${bubble} ${incomingCorner(message.reply)}`}
           >
             {message.reply && (
               <ReplyQuote reply={message.reply} mine={false} onOpen={onOpenReply} />
@@ -131,7 +147,9 @@ export function OutgoingMessage({
   return (
     <li className="flex items-end justify-end gap-2">
       <MessageTime createdAt={message.createdAt} />
-      <div className={`bg-surface-brand rounded-12 text-fg-inverse max-w-62 p-2.5 ${bubbleText}`}>
+      <div
+        className={`bg-surface-brand text-fg-inverse max-w-62 ${bubble} ${outgoingCorner(message.reply)}`}
+      >
         {message.reply && <ReplyQuote reply={message.reply} mine onOpen={onOpenReply} />}
         <span className="sr-only">나: </span>
         {message.content}
@@ -166,7 +184,7 @@ export function PendingOutgoingMessage({
           <span className="text-body-2xs font-body-normal text-fg-quaternary">보내는 중</span>
         )}
         <p
-          className={`bg-surface-brand rounded-12 text-fg-inverse max-w-62 p-2.5 ${bubbleText} ${
+          className={`bg-surface-brand text-fg-inverse max-w-62 ${bubble} ${outgoingCorner()} ${
             failed ? "" : "opacity-60"
           }`}
         >
@@ -196,14 +214,14 @@ export function PendingOutgoingMessage({
 export function SystemMessage({ message }: { message: ChatMessage }) {
   const isWarning = message.content?.includes("경고") ?? false;
   return (
-    <li className="bg-surface-caution-subtle text-fg-caution rounded-12 flex flex-col px-4 py-3">
-      {isWarning && (
-        <p className="text-body-sm font-body-strong flex items-center gap-1">
-          <WarningFillIcon aria-hidden />
-          판정 업무 경고 안내
-        </p>
-      )}
-      <p className="text-body-xs font-body-normal">{message.content}</p>
+    <li
+      className={`bg-surface-caution-subtle text-fg-caution rounded-12 flex items-center gap-2 p-4 ${isWarning ? "min-h-18.5" : ""}`}
+    >
+      {isWarning && <WarningFillIcon aria-hidden className="shrink-0" />}
+      <div className="text-body-md flex min-w-0 flex-1 flex-col gap-0.5 break-keep">
+        {isWarning && <p className="font-title-bold">판정 업무 경고 안내</p>}
+        <p className="font-body-normal">{message.content}</p>
+      </div>
     </li>
   );
 }

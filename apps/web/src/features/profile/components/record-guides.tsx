@@ -58,8 +58,8 @@ export function RateGuide({ stage }: { stage: number | null }) {
           </button>
         }
       >
-        {/* 시안의 시트 높이(370)에 맞춘 아래 여백. 안전 영역이 있으면 그만큼 줄인다. */}
-        <div className="text-body-sm font-body-normal text-fg-primary flex flex-col gap-5 pb-[max(30px-var(--safe-area-bottom),0px)] break-keep">
+        {/* 시안의 시트 높이(370)에 맞춘 아래 여백(공통 시트의 40에 6을 더함). */}
+        <div className="text-body-sm font-body-normal text-fg-primary flex flex-col gap-5 pb-1.5 break-keep">
           <p>
             내가 해야 했던 인증 중 승인된 인증의 비율이에요. 미제출은 포함하고 의무 면제일은
             제외해요. 팀 달성률과는 달라요.
