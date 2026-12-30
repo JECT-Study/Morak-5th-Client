@@ -11,6 +11,7 @@ import { ApiError } from "@/shared/api/client";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { CloseIcon, ProfileFillIcon } from "@/shared/ui/icons";
+import { Modal, ModalBody, ModalDescription, ModalFooter, ModalTitle } from "@/shared/ui/modal";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { TextField } from "@/shared/ui/text-field";
 import { Toast, useToast } from "@/shared/ui/toast";
@@ -196,63 +197,53 @@ export default function JudgmentScreen() {
         </>
       )}
 
-      <AlertDialog.Root
+      <Modal
         open={rejecting !== null}
         onOpenChange={(open) => !open && !judge.isPending && closeReject()}
       >
-        <AlertDialog.Portal>
-          <AlertDialog.Overlay className="motion-safe:data-[state=open]:animate-fade-in motion-safe:data-[state=closed]:animate-fade-out fixed inset-0 z-40 bg-black/60" />
-          <AlertDialog.Content className="bg-background-primary rounded-20 motion-safe:data-[state=open]:animate-dialog-in motion-safe:data-[state=closed]:animate-dialog-out fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-32px)] max-w-[320px] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 outline-none">
-            <div className="flex flex-col gap-4 px-5 pt-8">
-              <div className="flex flex-col gap-1">
-                <AlertDialog.Title className="text-title-2 font-title text-fg-primary">
-                  인증을 거절할까요?
-                </AlertDialog.Title>
-                <AlertDialog.Description className="text-body-sm font-body-normal text-fg-tertiary break-keep">
-                  {rejecting &&
-                    [
-                      challenge.data?.title,
-                      `${rejecting.nickname ?? "팀원"}님`,
-                      `${formatCertDate(rejecting.certDate)} 인증`,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                </AlertDialog.Description>
-              </div>
-              <TextField disabled={judge.isPending} required>
-                <TextField.Textarea
-                  aria-label="거절 사유"
-                  rows={4}
-                  counter
-                  value={reason}
-                  onChange={(event) => setReason(event.target.value)}
-                  maxLength={REJECT_REASON_MAX}
-                  placeholder="거절 사유를 입력해주세요(필수)"
-                />
-              </TextField>
-              {judge.isError && rejecting && (
-                <p role="alert" className="text-label-sm font-label-normal text-danger">
-                  {judgeErrorText(judge.error)}
-                </p>
-              )}
-            </div>
-            <div className="flex gap-2 p-4">
-              <AlertDialog.Cancel asChild>
-                <Button variant="neutral" className="min-w-0 flex-1" disabled={judge.isPending}>
-                  취소
-                </Button>
-              </AlertDialog.Cancel>
-              <Button
-                className="min-w-0 flex-1"
-                disabled={judge.isPending || reason.trim().length === 0}
-                onClick={reject}
-              >
-                {judge.isPending ? "거절하는 중" : "거절 확정"}
-              </Button>
-            </div>
-          </AlertDialog.Content>
-        </AlertDialog.Portal>
-      </AlertDialog.Root>
+        <ModalBody className="gap-4">
+          <div className="flex flex-col gap-1">
+            <ModalTitle>인증을 거절할까요?</ModalTitle>
+            <ModalDescription className="text-body-sm">
+              {rejecting &&
+                [
+                  challenge.data?.title,
+                  `${rejecting.nickname ?? "팀원"}님`,
+                  `${formatCertDate(rejecting.certDate)} 인증`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+            </ModalDescription>
+          </div>
+          <TextField disabled={judge.isPending} required>
+            <TextField.Textarea
+              aria-label="거절 사유"
+              // 시안의 입력칸 높이 164(글자 수 줄 포함)
+              className="h-[108px] flex-none"
+              counter
+              value={reason}
+              onChange={(event) => setReason(event.target.value)}
+              maxLength={REJECT_REASON_MAX}
+              placeholder="거절 사유를 입력해주세요(필수)"
+            />
+          </TextField>
+          {judge.isError && rejecting && (
+            <p role="alert" className="text-label-sm font-label-normal text-danger">
+              {judgeErrorText(judge.error)}
+            </p>
+          )}
+        </ModalBody>
+        <ModalFooter>
+          <AlertDialog.Cancel asChild>
+            <Button variant="neutral" disabled={judge.isPending}>
+              취소
+            </Button>
+          </AlertDialog.Cancel>
+          <Button disabled={judge.isPending || reason.trim().length === 0} onClick={reject}>
+            {judge.isPending ? "거절하는 중" : "거절 확정"}
+          </Button>
+        </ModalFooter>
+      </Modal>
 
       <Toast message={toast.message} />
     </main>

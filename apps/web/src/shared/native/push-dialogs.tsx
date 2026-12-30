@@ -4,6 +4,7 @@ import { AlertDialog } from "radix-ui";
 import type { ReactNode } from "react";
 
 import { Button } from "@/shared/ui/button";
+import { Modal, ModalBody, ModalDescription, ModalFooter, ModalTitle } from "@/shared/ui/modal";
 import { Separator } from "@/shared/ui/separator";
 
 type PushDialogProps = {
@@ -51,40 +52,28 @@ function PushDialog({
   children,
 }: PushDialogProps & { title: string; confirmLabel: string; children: ReactNode }) {
   return (
-    <AlertDialog.Root open={open} onOpenChange={(next) => !next && onLater()}>
-      <AlertDialog.Portal>
-        <AlertDialog.Overlay className="bg-surface-inverse/50 motion-safe:data-[state=open]:animate-fade-in motion-safe:data-[state=closed]:animate-fade-out fixed inset-0 z-40" />
-        <AlertDialog.Content
-          tabIndex={-1}
-          // 누르지 않아도 뜨는 팝업이라 "나중에"에 포커스 테두리가 보이지 않게 팝업 자체에 포커스를 둔다.
-          onOpenAutoFocus={(event) => {
-            event.preventDefault();
-            (event.currentTarget as HTMLElement).focus();
-          }}
-          className="bg-surface-primary rounded-20 motion-safe:data-[state=open]:animate-dialog-in motion-safe:data-[state=closed]:animate-dialog-out fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-32px)] max-w-[320px] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 outline-none"
-        >
-          <div className="flex flex-col gap-2 px-5 pt-8">
-            <AlertDialog.Title className="text-title-2 font-title text-fg-neutral">
-              {title}
-            </AlertDialog.Title>
-            <AlertDialog.Description asChild>
-              <div className="font-body-normal text-fg-tertiary flex flex-col gap-2">
-                {children}
-              </div>
-            </AlertDialog.Description>
-          </div>
-          <div className="flex h-22 items-center gap-2 px-4">
-            <AlertDialog.Cancel asChild>
-              <Button variant="neutral" className="min-w-0 flex-1">
-                나중에
-              </Button>
-            </AlertDialog.Cancel>
-            <Button className="min-w-0 flex-1" onClick={onConfirm}>
-              {confirmLabel}
-            </Button>
-          </div>
-        </AlertDialog.Content>
-      </AlertDialog.Portal>
-    </AlertDialog.Root>
+    <Modal
+      open={open}
+      onOpenChange={(next) => !next && onLater()}
+      tabIndex={-1}
+      // 누르지 않아도 뜨는 팝업이라 "나중에"에 포커스 테두리가 보이지 않게 팝업 자체에 포커스를 둔다.
+      onOpenAutoFocus={(event) => {
+        event.preventDefault();
+        (event.currentTarget as HTMLElement).focus();
+      }}
+    >
+      <ModalBody>
+        <ModalTitle>{title}</ModalTitle>
+        <ModalDescription asChild>
+          <div className="flex flex-col gap-2">{children}</div>
+        </ModalDescription>
+      </ModalBody>
+      <ModalFooter>
+        <AlertDialog.Cancel asChild>
+          <Button variant="neutral">나중에</Button>
+        </AlertDialog.Cancel>
+        <Button onClick={onConfirm}>{confirmLabel}</Button>
+      </ModalFooter>
+    </Modal>
   );
 }

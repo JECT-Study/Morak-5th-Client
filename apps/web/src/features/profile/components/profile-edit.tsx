@@ -11,7 +11,7 @@ import { NICKNAME_TAKEN } from "@/features/onboarding/use-onboarding-mutations";
 import AppHeader from "@/shared/layout/app-header";
 import { canGoBackInApp } from "@/shared/navigation/history";
 import { Button } from "@/shared/ui/button";
-import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
+import LeaveConfirmDialog from "@/shared/ui/leave-confirm-dialog";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Toast, useToast } from "@/shared/ui/toast";
 
@@ -39,7 +39,7 @@ const requestKey = (form: ProfileForm) => {
  * - 바뀐 게 없으면 저장 버튼은 비활성이다.
  * - 저장 성공: 이 화면에 머물며 "변경 사항이 저장되었어요!"를 띄우고 저장 버튼은 다시 비활성이 된다.
  * - 저장 실패: 입력값을 그대로 두고 다시 시도할 수 있게 한다.
- * - `<`: 바꾼 게 있으면 "수정한 내용을 저장하지 않고 나갈까요?"(계속 수정 / 나가기), 없으면 바로 마이페이지로.
+ * - `<`: 바꾼 게 있으면 "수정한 내용을 저장하지 않고 나갈까요?"(나가기 / 계속 수정), 없으면 바로 마이페이지로.
  */
 export default function ProfileEdit() {
   const {
@@ -159,14 +159,12 @@ function ProfileEditForm({ profile, nickname }: { profile: UserProfile; nickname
       {/* 저장 버튼(높이 48, 아래 여백 16) 위로 12 띄운다. */}
       <Toast message={toast.message} bottom={76} />
 
-      <ConfirmDialog
+      <LeaveConfirmDialog
         open={leaving}
         onOpenChange={setLeaving}
-        title="수정한 내용을 저장하지 않고 나갈까요?"
-        description="나가면 바꾼 내용은 저장되지 않아요."
-        cancelLabel="계속 수정"
-        confirmLabel="나가기"
-        onConfirm={discardAndLeave}
+        title={"수정한 내용을\n저장하지 않고 나갈까요?"}
+        stayLabel="계속 수정"
+        onLeave={discardAndLeave}
       />
     </>
   );

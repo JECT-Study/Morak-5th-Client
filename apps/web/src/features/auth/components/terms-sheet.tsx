@@ -146,7 +146,7 @@ export default function TermsSheet() {
         </p>
       )}
 
-      <div className="pt-5 pb-2">
+      <div className="pt-5">
         <Button fullWidth disabled={!requiredAgreed || isPending} onClick={() => agree(agreed)}>
           선택완료
         </Button>
