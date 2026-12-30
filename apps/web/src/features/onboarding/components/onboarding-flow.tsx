@@ -6,10 +6,9 @@ import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 import type { MyUserInfo } from "@/features/auth/types";
 import { useMyInfo } from "@/features/auth/use-my-info";
 import AppHeader from "@/shared/layout/app-header";
-import { isApp } from "@/shared/native/bridge";
-import { registerPushToken } from "@/shared/native/register-push-token";
+import { PushPromptDialog } from "@/shared/native/push-dialogs";
+import { usePushPrompt } from "@/shared/native/use-push-prompt";
 import { Button } from "@/shared/ui/button";
-import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { DirectionalTransition, type NavDirection } from "@/shared/ui/directional-transition";
 import { Skeleton } from "@/shared/ui/skeleton";
 
@@ -156,15 +155,18 @@ function OnboardingForm({ me }: { me: MyUserInfo }) {
     );
   const allConfirmed = GUIDES.every(({ value }) => confirmed.includes(value));
 
-  // 완료를 누르면 앱에서만 알림 수신을 먼저 묻는다. 브라우저는 푸시를 받을 수 없어 바로 넘어간다.
+  // 완료를 누르면 앱에서 권한을 아직 묻지 않은 경우만 푸시 사전 안내를 띄운다. 그 밖에는 바로 넘어간다.
+  const pushPrompt = usePushPrompt();
   const [pushDialogOpen, setPushDialogOpen] = useState(false);
-  const [pushPending, setPushPending] = useState(false);
   const goToChallenges = () => router.replace("/challenges");
-  const done = () => (isApp() ? setPushDialogOpen(true) : goToChallenges());
-  // 확인을 누른 뒤에야 기기 권한 팝업을 띄운다(iOS는 한 번 거절하면 앱에서 다시 물을 수 없다).
+  const done = () => (pushPrompt.needed ? setPushDialogOpen(true) : goToChallenges());
+  const skipPush = () => {
+    pushPrompt.later();
+    goToChallenges();
+  };
+  // 알림받기를 누른 뒤에야 기기 권한 팝업을 띄운다(iOS는 한 번 거절하면 앱에서 다시 물을 수 없다).
   const allowPush = async () => {
-    setPushPending(true);
-    await registerPushToken({ prompt: true });
+    await pushPrompt.allow();
     goToChallenges();
   };
 
@@ -212,17 +214,10 @@ function OnboardingForm({ me }: { me: MyUserInfo }) {
           {action.label}
         </Button>
       </div>
-      {/* TODO: 문구는 PM 확인 전 임시 */}
-      <ConfirmDialog
-        open={pushDialogOpen}
-        onOpenChange={setPushDialogOpen}
-        title="알림을 받아보시겠어요?"
-        description="챌린지 인증 시간과 팀원 소식을 알림으로 알려드려요."
-        cancelLabel="다음에"
-        confirmLabel="확인"
-        onCancel={goToChallenges}
+      <PushPromptDialog
+        open={pushDialogOpen && pushPrompt.needed}
+        onLater={skipPush}
         onConfirm={allowPush}
-        pending={pushPending}
       />
     </div>
   );

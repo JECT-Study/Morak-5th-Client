@@ -11,7 +11,7 @@ import DocumentViewer from "@/shared/ui/document-viewer";
 const titles = {
   service: "이용약관",
   privacy: "개인정보 수집 및 이용",
-  "privacy-policy": "개인정보 처리방침",
+  "privacy-policy": "개인정보처리방침",
   photos: "인증 사진 수집 및 이용",
 } as const;
 
