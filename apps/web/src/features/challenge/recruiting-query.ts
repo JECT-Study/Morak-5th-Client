@@ -9,6 +9,8 @@ import type { RecruitingFilter } from "./recruiting-types";
  */
 const DURATIONS = [7, 14, 30] as const;
 const SORTS: RecruitingSort[] = ["deadline", "latest", "remaining"];
+/** 참여 포인트 상한. 이 값 이하는 모든 챌린지라 조건이 없는 것과 같다. */
+const POINT_LIMIT = 5000;
 const DEFAULT_SORT: RecruitingSort = "deadline";
 
 type Params = { get(name: string): string | null };
@@ -34,7 +36,8 @@ export function parseRecruitingQuery(params: Params): {
 
   const maxPointRaw = params.get("maxPoint");
   const maxPoint = maxPointRaw === null || maxPointRaw === "" ? NaN : Number(maxPointRaw);
-  if (Number.isInteger(maxPoint) && maxPoint >= 0 && maxPoint <= 5000) filter.maxPoint = maxPoint;
+  if (Number.isInteger(maxPoint) && maxPoint >= 0 && maxPoint < POINT_LIMIT)
+    filter.maxPoint = maxPoint;
 
   const sortRaw = params.get("sort");
   const sort = SORTS.find((value) => value === sortRaw) ?? DEFAULT_SORT;
@@ -47,7 +50,8 @@ export function toRecruitingQuery(filter: RecruitingFilter, sort: RecruitingSort
   if (filter.category) params.set("category", filter.category);
   if (filter.keyword) params.set("q", filter.keyword);
   if (filter.duration !== undefined) params.set("duration", String(filter.duration));
-  if (filter.maxPoint !== undefined) params.set("maxPoint", String(filter.maxPoint));
+  if (filter.maxPoint !== undefined && filter.maxPoint < POINT_LIMIT)
+    params.set("maxPoint", String(filter.maxPoint));
   if (sort !== DEFAULT_SORT) params.set("sort", sort);
   return params.toString();
 }

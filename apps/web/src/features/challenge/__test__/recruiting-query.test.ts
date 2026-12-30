@@ -21,6 +21,15 @@ describe("모집 중 검색 조건 URL 쿼리", () => {
     expect(parse("maxPoint=").filter).toEqual({});
   });
 
+  it("최대값 5,000P는 포인트 조건을 없앤다", () => {
+    expect(toRecruitingQuery({ maxPoint: 5000 }, "deadline")).toBe("");
+    expect(toRecruitingQuery({ category: "STUDY", maxPoint: 5000 }, "deadline")).toBe(
+      "category=STUDY",
+    );
+    expect(parse("maxPoint=5000").filter).toEqual({});
+    expect(parse("maxPoint=4000").filter).toEqual({ maxPoint: 4000 });
+  });
+
   it("모르는 값은 버린다", () => {
     expect(parse("category=FOO&duration=10&maxPoint=-1&sort=random&q=%20%20")).toEqual({
       filter: {},

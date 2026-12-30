@@ -46,6 +46,11 @@ describe("모집 목록 필터 줄", () => {
     expect(render("category=STUDY&duration=7&maxPoint=2000").count).toBe("3");
   });
 
+  it("주소에 maxPoint=5000으로 들어오면 포인트 조건이 없는 모습이다", () => {
+    expect(render("maxPoint=5000")).toEqual({ pressed: [], reset: false, count: undefined });
+    expect(render("category=STUDY&maxPoint=5000").pressed).toEqual(["관심분야"]);
+  });
+
   it("검색어는 필터 개수에 넣지 않는다", () => {
     expect(render("q=기상")).toEqual({ pressed: [], reset: false, count: undefined });
   });
