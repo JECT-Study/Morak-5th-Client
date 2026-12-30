@@ -16,6 +16,7 @@ const titles = {
   "profile-intro": "한 줄 소개 및 관련 링크 정보 처리 안내",
   "profile-photo": "프로필 사진 처리 안내",
   "marketing-push": "이벤트 및 혜택 광고 알림 받기",
+  "marketing-privacy": "광고 목적 개인정보 수집 및 이용 동의",
 } as const;
 
 export function generateStaticParams() {
