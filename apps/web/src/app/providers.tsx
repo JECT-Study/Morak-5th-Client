@@ -12,6 +12,7 @@ import PendingInviteRedirect from "@/features/challenge/components/pending-invit
 import PullToRefresh from "@/shared/layout/pull-to-refresh";
 import AppBridgeListener from "@/shared/native/app-bridge-listener";
 import OpenInAppOnLanding from "@/shared/native/open-in-app-on-landing";
+import PushPrompt from "@/shared/native/push-prompt";
 import PushTokenSync from "@/shared/native/push-token-sync";
 import ScrollClamp from "@/shared/navigation/scroll-clamp";
 // 헤더 뒤로가기가 앱 안 기록 위치를 알 수 있도록 첫 이동 전에 history를 감싼다.
@@ -36,6 +37,7 @@ export default function Providers({ children }: { children: ReactNode }) {
         <OnboardingRedirect />
         <PendingInviteRedirect />
         <LoginRedirect />
+        <PushPrompt />
         <ScrollClamp />
         <PullToRefresh />
       </Suspense>

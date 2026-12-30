@@ -4,6 +4,10 @@ import Link from "next/link";
 import { useId } from "react";
 
 import { useMyInfo } from "@/features/auth/use-my-info";
+import { PushDeniedDialog } from "@/shared/native/push-dialogs";
+import { markPushNoticeSeen, usePushNoticeSeen } from "@/shared/native/push-notice";
+import { usePushPermission } from "@/shared/native/use-push-permission";
+import { cn } from "@/shared/lib/utils";
 import { ArrowRightIcon } from "@/shared/ui/icons";
 import { Separator } from "@/shared/ui/separator";
 import { Switch } from "@/shared/ui/switch";
@@ -12,22 +16,25 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { useLogout, useMarketingAgreement } from "../use-account";
 
 const ROW =
-  "flex min-h-14 w-full items-center justify-between gap-3 px-4 text-body-lg font-body-normal text-fg-primary";
+  "flex h-13 w-full items-center justify-between gap-3 text-body-lg font-body-strong text-fg-neutral";
 
 /**
- * 설정 화면 목록. 시안이 없어 위키 6.10 순서(위: 알림, 아래: 로그아웃·회원 탈퇴)로 임시 구성했다.
- * TODO: 이용약관·개인정보처리방침 문서 주소와 알림 설정 범위가 정해지면 위쪽에 추가한다.
- *       알림 설정 범위가 정해지기 전에는 "전체 알림 끄기"를 만들지 않는다(위키 6.10).
+ * 설정 화면 목록(Figma "설정" 3982:23269). 행 52px, 두 묶음 간격 24px, 선은 높이를 차지하지 않는다.
+ * 시안의 알림 설정, 개인정보·동의 관리, 한 줄 소개·프로필 사진 처리 안내는 서버 API와 문구가 정해지면 넣는다.
+ * 그 전까지 광고 수신 동의 스위치를 맨 위에 둔다.
  */
 export default function SettingsMenu() {
   const marketingId = useId();
   const { data: me, isPending: isMeLoading } = useMyInfo();
   const marketing = useMarketingAgreement();
   const { logout, isPending: isLoggingOut, errorMessage: logoutError } = useLogout();
+  // 기기 알림이 꺼져 있으면 설정에 들어왔을 때 한 번만 안내한다.
+  const push = usePushPermission();
+  const pushNoticeSeen = usePushNoticeSeen("denied");
 
   return (
-    <main className="flex flex-1 flex-col py-2">
-      <section aria-label="알림">
+    <main className="flex flex-1 flex-col gap-6 px-4 py-4">
+      <section aria-label="알림·약관">
         <div className={ROW}>
           <label htmlFor={marketingId} className="flex-1">
             이벤트·혜택 알림 받기
@@ -44,28 +51,46 @@ export default function SettingsMenu() {
           )}
         </div>
         {marketing.errorMessage && (
-          <p role="alert" className="text-label-sm text-danger px-4 pb-2">
+          <p role="alert" className="text-label-sm text-danger pb-2">
             {marketing.errorMessage}
           </p>
         )}
+        <Separator className="-mt-px" />
+        <Link href="/terms/service" className={ROW}>
+          이용약관
+          <ArrowRightIcon aria-hidden className="text-icon-default size-4" />
+        </Link>
+        <Separator className="-mt-px" />
+        <Link href="/terms/privacy-policy" className={ROW}>
+          개인정보처리방침
+          <ArrowRightIcon aria-hidden className="text-icon-default size-4" />
+        </Link>
       </section>
-
-      <Separator className="my-2" />
 
       <section aria-label="계정">
         <button type="button" className={ROW} onClick={logout} disabled={isLoggingOut}>
           로그아웃
         </button>
         {logoutError && (
-          <p role="alert" className="text-label-sm text-danger px-4 pb-2">
+          <p role="alert" className="text-label-sm text-danger pb-2">
             {logoutError}
           </p>
         )}
-        <Link href="/settings/withdrawal" className={`${ROW} text-fg-tertiary`}>
+        <Separator className="-mt-px" />
+        <Link href="/settings/withdrawal" className={cn(ROW, "text-fg-tertiary")}>
           회원 탈퇴
           <ArrowRightIcon aria-hidden className="text-icon-sub size-4" />
         </Link>
       </section>
+
+      <PushDeniedDialog
+        open={push.off && !pushNoticeSeen}
+        onLater={() => markPushNoticeSeen("denied")}
+        onConfirm={() => {
+          markPushNoticeSeen("denied");
+          push.turnOn();
+        }}
+      />
     </main>
   );
 }
