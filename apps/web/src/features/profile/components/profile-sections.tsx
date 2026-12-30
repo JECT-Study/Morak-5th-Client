@@ -1,12 +1,21 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
 import { Avatar } from "@/shared/ui/avatar";
-import { ArrowUpRightIcon, HeartIcon, InfoIcon, LinkIcon, MedalStarIcon } from "@/shared/ui/icons";
+import {
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  HeartIcon,
+  InfoIcon,
+  LinkIcon,
+  MedalStarIcon,
+} from "@/shared/ui/icons";
 
 import { INTERESTS } from "@/features/onboarding/profile";
+import { MedalTile } from "@/features/records/components/medal-tile";
 
 import type { UserProfile } from "../types";
 import type { MedalItem, MyRecords } from "@/features/records/types";
@@ -156,46 +165,38 @@ export function RecordSection({ profile }: { profile: MyRecords }) {
 
 const MEDAL_SLOTS = 3;
 
-/** 획득한 메달 3자리(위키 6.6). 남는 자리는 잠긴 메달로 채우고, 하나도 없으면 안내를 보인다. */
+/** 획득한 메달 3자리(위키 6.6, Figma `3965:20568`·`4220:32081`). 남는 자리는 잠긴 메달로 채우고, 하나도 없으면 안내를 보인다. */
 export function MedalSection({ medals: allMedals }: { medals: MedalItem[] }) {
   const medals = allMedals.slice(0, MEDAL_SLOTS);
   return (
-    <section aria-labelledby="medal-title" className="flex flex-col gap-2">
-      <h2 id="medal-title" className="text-title-1 font-title text-fg-primary">
-        메달
-      </h2>
+    <section aria-labelledby="medal-title" className="flex flex-col gap-3">
+      <div className="flex items-center justify-between py-2">
+        <h2 id="medal-title" className="text-title-1 font-title text-fg-primary">
+          획득 메달
+        </h2>
+        <Link
+          href="/my/medals"
+          aria-label="획득 메달 더 보기"
+          className="text-body-sm font-body-normal text-fg-secondary focus-visible:ring-line-focus flex items-center gap-2 py-1 focus-visible:ring-2 focus-visible:outline-none"
+        >
+          더 보기
+          <ArrowRightIcon aria-hidden className="text-icon-sub size-4" />
+        </Link>
+      </div>
       {medals.length === 0 ? (
-        <div className="text-fg-secondary flex flex-col items-center gap-2 py-3">
+        <div className="text-fg-secondary flex flex-col items-center gap-2">
           <MedalStarIcon aria-hidden />
           <p className="text-body-sm font-body-strong text-center break-keep">
             아직 획득한 메달이 없어요.
           </p>
         </div>
       ) : (
-        // TODO: 메달 상세 화면이 정해지면 "메달 상세보기"를 붙인다.
         <ul className="grid grid-cols-3 gap-2">
           {medals.map((medal) => (
-            <li key={medal.code} className="flex flex-col items-center gap-2">
-              <div className="bg-surface-tertiary rounded-32 flex size-24 items-center justify-center">
-                {medal.iconUrl && (
-                  <Image src={medal.iconUrl} alt="" width={80} height={80} unoptimized />
-                )}
-              </div>
-              <span className="text-body-lg font-body-normal text-fg-secondary text-center break-keep">
-                {medal.name}
-              </span>
-            </li>
+            <MedalTile key={medal.code} medal={medal} />
           ))}
           {Array.from({ length: MEDAL_SLOTS - medals.length }, (_, index) => (
-            <li key={index} className="flex flex-col items-center gap-2">
-              <div className="bg-surface-tertiary rounded-32 flex size-24 items-center justify-center">
-                <Image src="/images/chat-profile-lock.svg" alt="" width={34} height={34} />
-              </div>
-              <span aria-hidden className="text-body-lg font-body-normal text-fg-disabled">
-                ???
-              </span>
-              <span className="sr-only">잠긴 메달</span>
-            </li>
+            <MedalTile key={index} medal={null} />
           ))}
         </ul>
       )}

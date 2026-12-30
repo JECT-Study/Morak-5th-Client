@@ -13,11 +13,12 @@ import { canGoBackInApp } from "@/shared/navigation/history";
 import { Button } from "@/shared/ui/button";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { Skeleton } from "@/shared/ui/skeleton";
+import { Toast, useToast } from "@/shared/ui/toast";
 
-import { useSetFlash } from "../flash";
 import type { UserProfile } from "../types";
 import { useUpdateProfile } from "../use-update-profile";
 import { useUserProfile } from "../use-user-profile";
+import ProfilePhotoEditor from "./profile-photo-editor";
 
 const toForm = (profile: UserProfile): ProfileForm => ({
   nickname: profile.nickname,
@@ -26,13 +27,17 @@ const toForm = (profile: UserProfile): ProfileForm => ({
   interests: profile.interests,
 });
 
-/** 저장하면 서버에 보낼 값이 같으면 바뀐 게 없는 것으로 본다(공백만 바꾼 경우 등). */
-const sameRequest = (a: ProfileForm, b: ProfileForm) =>
-  JSON.stringify(toOnboardingRequest(a)) === JSON.stringify(toOnboardingRequest(b));
+/** 저장하면 서버에 보낼 값이 같으면 바뀐 게 없는 것으로 본다(공백만 바꾼 경우, 관심 분야를 껐다 켠 경우 등). */
+const requestKey = (form: ProfileForm) => {
+  const request = toOnboardingRequest(form);
+  return JSON.stringify({ ...request, interests: [...request.interests].sort() });
+};
 
 /**
- * 정보 수정(위키 6.4). 지금 프로필 값을 채운 닉네임·소개·링크·관심 분야 → 하단 "변경 사항 저장".
- * - 저장 성공: 마이페이지로 돌아가 "변경 사항이 저장되었어요."
+ * 정보 수정(위키 6.4, Figma `5051:40987`·`5051:41409`·`5051:41523`). 사진과 지금 프로필 값을 채운 입력칸 → 하단 "변경 사항 저장".
+ * - 사진은 시트에서 적용하면 바로 저장된다. 아래 저장 버튼과는 상관없다.
+ * - 바뀐 게 없으면 저장 버튼은 비활성이다.
+ * - 저장 성공: 이 화면에 머물며 "변경 사항이 저장되었어요!"를 띄우고 저장 버튼은 다시 비활성이 된다.
  * - 저장 실패: 입력값을 그대로 두고 다시 시도할 수 있게 한다.
  * - `<`: 바꾼 게 있으면 "수정한 내용을 저장하지 않고 나갈까요?"(계속 수정 / 나가기), 없으면 바로 마이페이지로.
  */
@@ -47,7 +52,8 @@ export default function ProfileEdit() {
   const verifiedMe = isFetchedAfterMount && !meError ? me : undefined;
   const { data: profile, error, refetch, isRefetching } = useUserProfile(verifiedMe?.userId);
 
-  if (meError || error) {
+  // 이미 받은 프로필이 있으면 다시 받기에 실패해도(저장·사진 변경 뒤) 입력하던 화면을 유지한다.
+  if (meError || (error && !profile)) {
     return (
       <>
         <AppHeader nested centered title="정보 수정" backHref="/my" />
@@ -89,26 +95,34 @@ export default function ProfileEdit() {
 
 function ProfileEditForm({ profile, nickname }: { profile: UserProfile; nickname: string | null }) {
   const router = useRouter();
-  const setFlash = useSetFlash();
-  const [initial] = useState(() => ({ ...toForm(profile), nickname: nickname ?? "" }));
-  const { form, errors, updateForm, validate, setFieldError } = useProfileForm(undefined, initial);
+  const toast = useToast();
+  // 마지막으로 저장된 값. 저장에 성공하면 보낸 값으로 바꾼다.
+  const [saved, setSaved] = useState(() => ({ ...toForm(profile), nickname: nickname ?? "" }));
+  const { form, errors, updateForm, validate, setFieldError } = useProfileForm(undefined, saved);
   const { save, isPending, errorMessage } = useUpdateProfile({
     userId: profile.userId,
     onNicknameTaken: () => setFieldError("nickname", NICKNAME_TAKEN),
   });
   const [leaving, setLeaving] = useState(false);
-  const dirty = !sameRequest(form, initial);
+  const dirty = requestKey(form) !== requestKey(saved);
 
   // 정보 수정은 마이페이지에서만 들어오므로 기록을 되돌려 나간다. replace로 가면 마이페이지가 두 번 쌓여
   // 뒤로가기를 한 번 더 눌러야 한다. 이 화면으로 바로 들어왔으면(기록 없음) 마이페이지로 바꿔 넣는다.
   const goMyPage = () => (canGoBackInApp() ? router.back() : router.replace("/my"));
 
+  // 떠난 화면은 Activity로 남는다. 버린 입력값과 확인창이 다시 들어왔을 때 보이지 않게 되돌리고 나간다.
+  const discardAndLeave = () => {
+    updateForm(saved);
+    setLeaving(false);
+    goMyPage();
+  };
+
   const submit = () => {
     if (!validate()) return;
     save(toOnboardingRequest(form), {
       onSuccess: () => {
-        setFlash("변경 사항이 저장되었어요.");
-        goMyPage();
+        setSaved(form);
+        toast.show("변경 사항이 저장되었어요!");
       },
     });
   };
@@ -121,7 +135,14 @@ function ProfileEditForm({ profile, nickname }: { profile: UserProfile; nickname
         title="정보 수정"
         onBack={() => (dirty ? setLeaving(true) : goMyPage())}
       />
-      <main className="flex flex-1 flex-col gap-6 px-4 pt-4">
+      <main className="flex flex-1 flex-col gap-7 px-4 pt-6">
+        <div className="flex justify-center">
+          <ProfilePhotoEditor
+            userId={profile.userId}
+            imageUrl={profile.profileImageUrl}
+            onChanged={toast.show}
+          />
+        </div>
         <ProfileFields form={form} errors={errors} onChange={updateForm} nicknameLocked={false} />
       </main>
       <div className="bg-background-primary sticky bottom-0 flex flex-col gap-2 px-4 pt-3 pb-[calc(var(--safe-area-bottom)+16px)]">
@@ -130,10 +151,13 @@ function ProfileEditForm({ profile, nickname }: { profile: UserProfile; nickname
             {errorMessage}
           </p>
         )}
-        <Button fullWidth onClick={submit} disabled={isPending}>
+        <Button fullWidth onClick={submit} disabled={!dirty || isPending}>
           {isPending ? "저장하는 중이에요" : "변경 사항 저장"}
         </Button>
       </div>
+
+      {/* 저장 버튼(높이 48, 아래 여백 16) 위로 12 띄운다. */}
+      <Toast message={toast.message} bottom={76} />
 
       <ConfirmDialog
         open={leaving}
@@ -142,7 +166,7 @@ function ProfileEditForm({ profile, nickname }: { profile: UserProfile; nickname
         description="나가면 바꾼 내용은 저장되지 않아요."
         cancelLabel="계속 수정"
         confirmLabel="나가기"
-        onConfirm={goMyPage}
+        onConfirm={discardAndLeave}
       />
     </>
   );

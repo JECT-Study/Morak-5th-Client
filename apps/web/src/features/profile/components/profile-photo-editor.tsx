@@ -8,10 +8,10 @@ import { Button } from "@/shared/ui/button";
 import { CameraFillIcon } from "@/shared/ui/icons";
 import { Spinner } from "@/shared/ui/spinner";
 
-import { useSetFlash } from "../flash";
 import { useProfileImage } from "../use-profile-image";
 import { ProfileAvatar } from "./profile-sections";
 
+const PHOTO_CHANGED = "프로필 사진이 변경되었어요.";
 const SAVE_FAILED = "사진을 저장하지 못했어요. 다시 시도해 주세요.";
 
 /** 사진 형식·크기 오류(400·413)는 서버 문구를, 나머지는 위키 실패 문구를 보인다. */
@@ -24,20 +24,21 @@ const errorText = (error: Error | null) => {
 };
 
 /**
- * 마이페이지 프로필 사진 변경(위키 6.3). 사진을 누르면
+ * 프로필 사진 변경(위키 6.3). 사진을 누르면
  * - 사진이 없으면 바로 기기 사진 선택, 있으면 "사진 바꾸기 / 기본 이미지로 바꾸기" 시트
  * - 사진을 고르면 미리보기 시트에서 취소 / 적용. 저장 중에는 버튼을 막는다.
- * - 성공하면 시트를 닫고 "프로필 사진이 변경되었어요.", 실패하면 시트에 실패 문구를 두고 다시 적용할 수 있다.
+ * - 성공하면 시트를 닫고 onChanged로 "프로필 사진이 변경되었어요."를 넘긴다(안내 모양은 화면이 정한다). 실패하면 시트에 실패 문구를 두고 다시 적용할 수 있다.
  * TODO: 사진 접근 거부 안내("사진을 선택하려면…")는 앱 웹뷰에서 거부를 알 수 있게 되면 붙인다(웹 파일 선택은 거부를 알려 주지 않는다).
  */
 export default function ProfilePhotoEditor({
   userId,
   imageUrl,
+  onChanged,
 }: {
   userId: number;
   imageUrl: string | null;
+  onChanged: (message: string) => void;
 }) {
-  const setFlash = useSetFlash();
   const { change, remove } = useProfileImage(userId);
   const inputRef = useRef<HTMLInputElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -77,7 +78,7 @@ export default function ProfilePhotoEditor({
       onSuccess: () => {
         releasePreview();
         setPicked(null);
-        setFlash("프로필 사진이 변경되었어요.");
+        onChanged(PHOTO_CHANGED);
       },
     });
   };
@@ -86,7 +87,7 @@ export default function ProfilePhotoEditor({
     remove.mutate(undefined, {
       onSuccess: () => {
         setMenuOpen(false);
-        setFlash("프로필 사진이 변경되었어요.");
+        onChanged(PHOTO_CHANGED);
       },
     });
 

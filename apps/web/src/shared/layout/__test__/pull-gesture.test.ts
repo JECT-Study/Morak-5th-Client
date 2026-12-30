@@ -16,6 +16,7 @@ describe("canPullToRefresh", () => {
     "/chats",
     "/my",
     "/my/challenges",
+    "/my/medals",
     "/my/points",
     "/notifications",
     "/challenges/12",
