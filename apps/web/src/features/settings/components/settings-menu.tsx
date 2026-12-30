@@ -37,6 +37,13 @@ export default function SettingsMenu() {
           <label htmlFor={marketingId} className="flex-1">
             이벤트·혜택 알림 받기
           </label>
+          <Link
+            href="/terms/marketing-push"
+            aria-label="이벤트·혜택 알림 받기 보기"
+            className="text-body-md font-body-normal text-fg-tertiary shrink-0 py-3"
+          >
+            보기
+          </Link>
           {isMeLoading ? (
             <Skeleton className="rounded-max h-6 w-10" />
           ) : (
