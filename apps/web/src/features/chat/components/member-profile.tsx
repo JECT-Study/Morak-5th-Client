@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { Dialog, Tabs } from "radix-ui";
 import { INTERESTS } from "@/features/onboarding/profile";
 import { useMemberProfile } from "@/features/profile/use-user-profile";
+import ProfileMoraki from "@/features/shop/components/profile-moraki";
 import { useMedalCatalog, useMemberRecord, useUserMedals } from "@/features/records/use-records";
 import { ApiError } from "@/shared/api/client";
 import AppHeader from "@/shared/layout/app-header";
@@ -61,6 +62,7 @@ export function MemberProfile({
           ) : (
             <div className="flex flex-1 flex-col">
               <section className="flex flex-col gap-6 p-4" aria-label="프로필 정보">
+                <ProfileMoraki outfit={profile.data.outfit} stage={profile.data.morakiStage} />
                 <div className="flex items-center gap-4">
                   <Avatar
                     imageUrl={profile.data.profileImageUrl}

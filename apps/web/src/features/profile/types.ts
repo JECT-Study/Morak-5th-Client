@@ -25,4 +25,6 @@ export type UserProfile = {
   /** 중도 실패(퇴장) 챌린지 횟수 */
   midwayFailCount: number;
   medals: Medal[];
+  /** 입고 있는 옷 code. 캠핑장 물건은 오지 않는다. */
+  outfit?: string | null;
 };

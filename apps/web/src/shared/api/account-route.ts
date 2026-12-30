@@ -3,7 +3,11 @@ import type { MyUserInfo } from "@/features/auth/types";
 import { backendFetch, toRouteResponse } from "./backend";
 
 /** 요청을 시작한 계정과 쿠키의 계정이 다른 경우 개인 응답을 캐시에 넣지 않는다. */
-export async function accountRoute<T>(request: Request, path: string) {
+export async function accountRoute<T>(
+  request: Request,
+  path: string,
+  init?: { method: "POST" | "PUT"; json: unknown },
+) {
   const expected = request.headers.get("x-morak-user-id");
   if (!expected || !/^[1-9]\d*$/.test(expected)) {
     return toRouteResponse<T>({
@@ -21,5 +25,7 @@ export async function accountRoute<T>(request: Request, path: string) {
       error: { code: "ACCOUNT_CHANGED", message: "계정이 변경됐어요. 다시 시도해 주세요." },
     });
   }
-  return toRouteResponse(await backendFetch<T>(path));
+  return toRouteResponse(
+    (await init) ? await backendFetch<T>(path, init) : await backendFetch<T>(path),
+  );
 }

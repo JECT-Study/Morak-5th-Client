@@ -10,6 +10,7 @@ import {
   RecordSection,
 } from "@/features/profile/components/profile-sections";
 import ProfilePhotoEditor from "@/features/profile/components/profile-photo-editor";
+import ProfileMoraki from "@/features/shop/components/profile-moraki";
 import { useFlash } from "@/features/profile/flash";
 import { useUserProfile } from "@/features/profile/use-user-profile";
 import { ApiError } from "@/shared/api/client";
@@ -103,6 +104,9 @@ function AuthenticatedSummary({ userId }: { userId: number }) {
           </Button>
         }
       />
+      {records.data && (
+        <ProfileMoraki outfit={records.data.outfit} stage={records.data.morakiStage} />
+      )}
       {records.data ? (
         <RecordSection profile={records.data} />
       ) : records.isError ? (

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { AFTER_LOGIN_COOKIE } from "@/features/auth/after-login-cookie";
 import { afterLoginPath } from "@/features/auth/after-login-path";
 import type { LoginResponse, SocialLoginRequest } from "@/features/auth/types";
 import { setAuthCookies } from "@/shared/api/auth-cookies";
@@ -33,7 +34,13 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL("/login?error=dev_login_failed", request.url));
   }
 
-  const response = NextResponse.redirect(new URL(await afterLoginPath(result.data), request.url));
+  const response = NextResponse.redirect(
+    new URL(
+      await afterLoginPath(result.data, request.cookies.get(AFTER_LOGIN_COOKIE)?.value),
+      request.url,
+    ),
+  );
   setAuthCookies(response, result.data);
+  response.cookies.delete(AFTER_LOGIN_COOKIE);
   return response;
 }

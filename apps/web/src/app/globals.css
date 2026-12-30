@@ -248,6 +248,20 @@
    * 모달은 위치를 translate로 잡아서, 크기 변화는 겹치지 않게 scale 속성으로 준다.
    */
   --animate-fade-in: fade-in 150ms ease-out;
+  --animate-shop-hop: shop-hop 400ms ease-out;
+  --animate-shop-spark: shop-spark 900ms ease-out forwards;
+
+  @keyframes shop-hop {
+    40% {
+      transform: translateY(-8%) scale(1.06);
+    }
+  }
+  @keyframes shop-spark {
+    to {
+      opacity: 0;
+      transform: translateY(-40%) scale(1.3);
+    }
+  }
   --animate-fade-out: fade-out 120ms ease-in forwards;
   --animate-dialog-in: dialog-in 180ms ease-out;
   --animate-dialog-out: dialog-out 120ms ease-in forwards;

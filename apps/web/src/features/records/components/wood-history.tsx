@@ -61,7 +61,11 @@ export function WoodHistory({
               >
                 <div className={showBalance ? "flex flex-col" : "flex min-w-0 flex-col"}>
                   <span className="text-label-lg text-fg-primary">
-                    {item.type === "SETTLE" ? "챌린지 정산" : "장작 변동"}
+                    {item.type === "SETTLE"
+                      ? "챌린지 정산"
+                      : item.type === "PURCHASE"
+                        ? "상점 구매"
+                        : "장작 변동"}
                   </span>
                   {showBalance && item.challengeTitle && (
                     <span className="text-body-sm text-fg-secondary">{item.challengeTitle}</span>

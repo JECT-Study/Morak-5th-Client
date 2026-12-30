@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { AFTER_LOGIN_COOKIE } from "@/features/auth/after-login-cookie";
 import { afterLoginPath } from "@/features/auth/after-login-path";
 import type { LoginResponse, SocialLoginRequest } from "@/features/auth/types";
 import { setAuthCookies } from "@/shared/api/auth-cookies";
@@ -26,8 +27,14 @@ export async function GET(request: NextRequest) {
     if (result.error.code) url.searchParams.set("reason", result.error.code);
     return NextResponse.redirect(url);
   }
-  const response = NextResponse.redirect(new URL(await afterLoginPath(result.data), request.url));
+  const response = NextResponse.redirect(
+    new URL(
+      await afterLoginPath(result.data, request.cookies.get(AFTER_LOGIN_COOKIE)?.value),
+      request.url,
+    ),
+  );
   setAuthCookies(response, result.data);
+  response.cookies.delete(AFTER_LOGIN_COOKIE);
   response.cookies.delete("oauth_state");
   return response;
 }
