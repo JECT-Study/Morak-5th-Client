@@ -5,6 +5,7 @@
   - **오너 확인 필요**: 서버는 인증률을 반올림해 주고 단계는 반올림 전 값으로 정한다. 29.6%면 "30%"로 보이지만 "내 모락이"는 "30%미만"에 붙는다.
   - 홈 가운데 그림은 단계별 시안이 없어 모든 단계에서 같은 불꽃 모락이다.
   - 모의 응답으로 Chromium·WebKit 375px·320px에서 확인했고 실기기 WebView는 미확인이다. 캡처(맨 왼쪽이 시안, 이어서 375px Chromium·WebKit, 320px Chromium·WebKit): [기록 있음](verification/my-page-home/home.png) · [기록 없음](verification/my-page-home/empty.png) · [비로그인](verification/my-page-home/guest.png) · [인증률 안내](verification/my-page-home/rate.png) · [누적 완주](verification/my-page-home/finish.png) · [중도 실패](verification/my-page-home/fail.png)
+- 상점 준비중 화면 장작불 모락이 (오너 결정, 시안 `2587:23612`에는 없음): "상점 준비중입니다!" 위에 `public/images/morak-campfire.svg`를 200×200으로 넣었다. 움직임이 SVG 안에 있어 최적화 도구로 다시 저장하지 않는다. 동작 줄이기를 켜면 `morak-campfire-still.svg`를 보인다. 운영 빌드에서 다른 탭은 이 그림을 미리 받지 않는다. Figma 원본의 흰색 10% 그림자(`filter0_d`)는 WebKit이 1배 해상도로 그려 흐려지므로 뺐다. Chromium·WebKit 375px·320px과 배율 3에서 움직임과 선명함을 확인했고 실기기는 확인 전이다. 캡처는 `verification/shop-campfire/`.
 - 시안과 다르고 쓰기 불편한 세 곳 (#424, 12/30 오너 선택): 모의 응답으로 확인했다. 캡처는 `verification/design-usability/`(맨 왼쪽이 시안).
   - 모집 목록 필터(`3178:11653`, `3181:13763`): 하나만 고르면 그 칩만 주황이고 초기화 버튼과 개수가 없다. 둘 이상이면 칩은 흰 바탕 그대로 두고 필터 버튼에 개수를 보인다. 어느 시트에서 골랐는지는 주소에 남지 않아 개수로만 나눈다. 앱 칩이 시안보다 4px 넓어 375px에서는 초기화 버튼과 칩 사이를 좁혀 '포인트'가 잘리지 않게 했다. 360px에도 다 들어가고, 320px에서는 칩 줄을 옆으로 민다. 포인트만 골랐을 때는 초기화 버튼이 없으므로, 최대값인 5,000P를 적용하면 포인트 조건을 없앤다(주소의 `maxPoint=5000`도 같다).
   - 챌린지 기록(`7321:27368`): `myStatus`가 `COMPLETED`면 완주, `EXPELLED`면 퇴출 배지를 붙이고 모든 카드에 화살표를 넣었다. `EARLY_ENDED`·`DISCARDED`는 시안에 없어 배지가 없다.
