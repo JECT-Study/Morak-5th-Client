@@ -13,12 +13,12 @@ import { Button } from "@/shared/ui/button";
 import { DirectionalTransition } from "@/shared/ui/directional-transition";
 import FormTextField from "@/shared/ui/form-text-field";
 import FormTextarea from "@/shared/ui/form-textarea";
+import LeaveConfirmDialog from "@/shared/ui/leave-confirm-dialog";
 import RecruitmentSection from "../recruitment/recruitment-section";
 import { useCreateChallenge } from "../../use-create-challenge";
 import CategorySelect from "./category-select";
 import ChallengeCreatedDialog from "./challenge-created-dialog";
 import CoverImagePicker from "./cover-image-picker";
-import LeaveConfirmDialog from "./leave-confirm-dialog";
 import PeriodField from "./period-field";
 import StepProgress from "./step-progress";
 import { useEntryKey } from "./use-entry-key";
@@ -247,7 +247,14 @@ function DailyChallengeFormSteps() {
         </div>
       </form>
 
-      <LeaveConfirmDialog open={leaveOpen} onOpenChange={setLeaveOpen} onLeave={leave} />
+      <LeaveConfirmDialog
+        open={leaveOpen}
+        onOpenChange={setLeaveOpen}
+        title="작성중인 내용이 사라져요"
+        description="지금 나가면 입력한 내용이 저장되지 않아요."
+        stayLabel="계속 작성"
+        onLeave={leave}
+      />
       <ChallengeCreatedDialog
         created={created}
         title={variables?.values.title ?? ""}

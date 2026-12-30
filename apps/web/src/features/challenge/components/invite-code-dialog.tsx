@@ -8,6 +8,7 @@ import { ApiError } from "@/shared/api/client";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { CloseIcon } from "@/shared/ui/icons";
+import { modalOverlayProps } from "@/shared/ui/modal";
 
 import {
   INVITE_CODE_LENGTH,
@@ -33,7 +34,7 @@ export default function InviteCodeDialog({ open, onOpenChange }: InviteCodeDialo
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="motion-safe:data-[state=open]:animate-fade-in motion-safe:data-[state=closed]:animate-fade-out fixed inset-0 z-40 bg-black/50" />
+        <Dialog.Overlay {...modalOverlayProps} />
         {/* 닫히면 Content가 내려가 입력값·조회 상태가 처음으로 돌아간다 */}
         <InviteCodeContent />
       </Dialog.Portal>
@@ -95,7 +96,7 @@ function InviteCodeContent() {
       }}
       style={focused ? { bottom: keyboardInset } : undefined}
       className={cn(
-        "bg-background-primary fixed z-50 flex flex-col items-center gap-3 overflow-hidden outline-none",
+        "bg-background-primary fixed z-[70] flex flex-col items-center gap-3 overflow-hidden outline-none",
         focused
           ? "rounded-t-20 max-w-app inset-x-0 mx-auto w-full pb-[calc(var(--safe-area-bottom)+16px)]"
           : "rounded-20 motion-safe:data-[state=open]:animate-dialog-in motion-safe:data-[state=closed]:animate-dialog-out top-1/2 left-1/2 w-[calc(100%-32px)] max-w-[343px] -translate-x-1/2 -translate-y-1/2 pb-4",

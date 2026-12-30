@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
@@ -12,10 +13,12 @@ import BottomSheet from "@/shared/ui/bottom-sheet";
 import { Button } from "@/shared/ui/button";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { CameraShotIcon, ImageFillIcon } from "@/shared/ui/icons";
+import { Modal, ModalBody, ModalDescription, ModalFooter, ModalTitle } from "@/shared/ui/modal";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Spinner } from "@/shared/ui/spinner";
 
 import type { CertificationStatus } from "../types";
+import { submittedGuide } from "../submitted-guide";
 import { useCertificationFeed, useSubmitCertification } from "../use-certification";
 
 /** 내 인증 상태 라벨(위키 4.3). 판정 대기는 포인트 공개 그룹이면 "검수 중", 아니면 "보류" */
@@ -36,8 +39,8 @@ const submitErrorMessage = (error: Error) => {
 
 /**
  * 오늘 인증 제출(위키 5.9, 피그마 "03_인증_제출" 와이어프레임).
- * 미션·마감 → 앨범·촬영 → 사진 확인 → 확인 모달 → 제출 완료.
- * 하루 1번이고 제출 후 수정·재제출이 없어, 이미 냈으면 상태 라벨만 보인다.
+ * 미션·마감 → 앨범·촬영 → 사진 확인 → 확인 모달 → 제출 완료 팝업(3137:11272 · 3550:19169).
+ * 하루 1번이고 제출 후 수정·재제출이 없어, 이미 낸 뒤 다시 들어오면 사진과 상태 라벨만 보인다.
  * 자정이 지나면(누른 날짜와 오늘이 달라지면) 제출을 막는다. 서버도 같은 경우 DATE_MISMATCH로 거절한다.
  */
 export default function CertificationSubmit() {
@@ -55,6 +58,8 @@ export default function CertificationSubmit() {
   const [confirming, setConfirming] = useState(false);
   const [repickOpen, setRepickOpen] = useState(false);
   const [closed, setClosed] = useState(false);
+  // 제출 완료 팝업을 본 뒤 화면을 떠났는지. 떠난 화면은 Activity로 남아서, 다시 오면 팝업 대신 상태 화면을 보인다.
+  const [left, setLeft] = useState(false);
   const albumRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
 
@@ -73,6 +78,7 @@ export default function CertificationSubmit() {
   useEffect(
     () => () => {
       if (photoUrlRef.current) URL.revokeObjectURL(photoUrlRef.current);
+      setLeft(true);
     },
     [],
   );
@@ -95,6 +101,7 @@ export default function CertificationSubmit() {
       setClosed(true);
       return;
     }
+    setLeft(false);
     submit.mutate(
       { image: photo.file, certDate },
       {
@@ -130,7 +137,10 @@ export default function CertificationSubmit() {
   // 참여 중이 아니면(403) 다시 시도해도 같아서 버튼을 숨기고 서버 문구만 보인다.
   const forbidden =
     submit.error instanceof ApiError && submit.error.status === 403 ? submit.error : null;
-  const canSubmit = !mine && status === "IN_PROGRESS" && !closed && !forbidden;
+  const justSubmitted = submit.isSuccess && !left;
+  // 제출하면 피드가 먼저 갱신돼 mine이 생긴다. 보내는 중과 완료 팝업 뒤에는 고른 사진 화면을 그대로 둔다.
+  const submitted = submit.isPending || justSubmitted ? null : mine;
+  const canSubmit = !submitted && status === "IN_PROGRESS" && !closed && !forbidden;
 
   return (
     <main className="flex flex-1 flex-col">
@@ -142,13 +152,13 @@ export default function CertificationSubmit() {
               미션 : {commonMission}
             </p>
           </div>
-          {!mine && <p className="text-body-sm text-fg-secondary shrink-0">오늘 23:59까지</p>}
+          {!submitted && <p className="text-body-sm text-fg-secondary shrink-0">오늘 23:59까지</p>}
         </header>
 
-        {mine ? (
+        {submitted ? (
           <SubmittedView
-            status={mine.status}
-            imageUrl={mine.imageUrl}
+            status={submitted.status}
+            imageUrl={submitted.imageUrl}
             reviewedByStaff={reviewedByStaff}
           />
         ) : forbidden ? (
@@ -191,7 +201,7 @@ export default function CertificationSubmit() {
 
       {canSubmit && (
         <div className="bg-background-primary sticky bottom-0 flex flex-wrap gap-2 px-4 pt-2 pb-[calc(var(--safe-area-bottom)+16px)]">
-          {photo ? (
+          {photo && !justSubmitted ? (
             <>
               <Button
                 variant="neutral"
@@ -214,11 +224,16 @@ export default function CertificationSubmit() {
               <Button
                 variant="neutral"
                 className="flex-1"
+                disabled={justSubmitted}
                 onClick={() => albumRef.current?.click()}
               >
                 앨범
               </Button>
-              <Button className="flex-1" onClick={() => cameraRef.current?.click()}>
+              <Button
+                className="flex-1"
+                disabled={justSubmitted}
+                onClick={() => cameraRef.current?.click()}
+              >
                 촬영
               </Button>
             </>
@@ -283,6 +298,24 @@ export default function CertificationSubmit() {
         hideCancel
         onConfirm={() => (canGoBackInApp() ? router.back() : router.replace("/"))}
       />
+
+      {/* 되돌아갈 제출 화면이 없어 Esc로 닫지 않고 "홈으로"로만 나간다. */}
+      <Modal open={justSubmitted} onEscapeKeyDown={(event) => event.preventDefault()}>
+        <ModalBody className="items-center gap-3">
+          <Image src="/images/thumbnail-done.svg" alt="" width={80} height={80} />
+          <div className="flex w-full flex-col gap-2 text-center">
+            <ModalTitle>제출했어요!</ModalTitle>
+            <ModalDescription className="whitespace-pre-line">
+              {submittedGuide(reviewedByStaff, feed.data?.items.find((item) => item.mine)?.role)}
+            </ModalDescription>
+          </div>
+        </ModalBody>
+        <ModalFooter>
+          <Button asChild>
+            <Link href="/">홈으로</Link>
+          </Button>
+        </ModalFooter>
+      </Modal>
     </main>
   );
 }
