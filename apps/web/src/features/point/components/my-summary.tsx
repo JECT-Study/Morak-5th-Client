@@ -17,14 +17,11 @@ import { Button } from "@/shared/ui/button";
 import { ArrowRightIcon } from "@/shared/ui/icons";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-import { formatPoint } from "../format";
-import { usePointLedger } from "../use-point-ledger";
-
 /**
  * 마이페이지 본문(위키 6.2, Figma `2587:23465`·`4220:22542`·비로그인 `4002:31813`).
- * 프로필 → 개인 기록 → 획득 메달 → 사용 가능한 포인트 → 챌린지 기록 보기 → 승인 대기 중인 신청(있을 때만).
+ * 프로필 → 개인 기록 → 획득 메달 → 챌린지 기록 보기 → 승인 대기 중인 신청(있을 때만).
  * 프로필은 사용자 API, 기록과 메달은 각 전용 API를 사용한다.
- * 포인트 카드는 시안에 없지만 포인트 내역으로 가는 다른 길이 없어 남겨 둔다.
+ * 포인트 내역은 헤더의 잔액(HeaderPoint)을 눌러 간다.
  */
 export default function MySummary() {
   const identity = useChatIdentity();
@@ -95,7 +92,6 @@ function AuthenticatedSummary({ userId }: { userId: number }) {
       ) : (
         <Skeleton className="rounded-16 h-[184px]" />
       )}
-      <PointSummary />
       <Link
         href="/my/challenges"
         className="bg-surface-secondary rounded-16 text-label-md font-label-normal text-fg-primary focus-visible:ring-line-focus flex items-center justify-between gap-3 p-4 focus-visible:ring-2 focus-visible:outline-none"
@@ -119,7 +115,7 @@ function RetrySection({ label, retry }: { label: string; retry: () => void }) {
   );
 }
 
-/** 비로그인 안내(Figma `4002:31813`). 시안과 달리 하단 탭은 남긴다(12/30 오너 결정). */
+/** 비로그인 안내(Figma `4002:31813`). 시안과 달리 하단 탭은 남긴다(다른 화면으로 갈 수 없어서). */
 function LoginRequired() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-6 p-4">
@@ -154,33 +150,5 @@ function MySummarySkeleton() {
       <Skeleton className="rounded-16 h-[184px]" />
       <Skeleton className="rounded-16 h-13" />
     </main>
-  );
-}
-
-/** 사용 가능한 포인트(서버 잔액 그대로, 위키 3.4) + 포인트 내역 진입. 본인 화면에서만 쓴다. */
-function PointSummary() {
-  const { data, isPending, isError } = usePointLedger();
-
-  return (
-    <Link
-      href="/my/points"
-      className="bg-surface-primary border-line-subtle rounded-12 focus-visible:ring-line-focus flex items-center justify-between gap-3 border p-4 focus-visible:ring-2 focus-visible:outline-none"
-    >
-      <span className="flex flex-col gap-1">
-        <span className="text-label-md font-label-normal text-fg-tertiary">사용 가능한 포인트</span>
-        {isPending ? (
-          <Skeleton className="h-7 w-24" />
-        ) : (
-          <span className="text-title-2 font-title text-fg-primary">
-            {/* 불러오지 못했으면 0P로 보이지 않게 대시를 쓴다(위키 3.2). */}
-            {isError ? "-" : formatPoint(data.pages[0].balance)}
-          </span>
-        )}
-      </span>
-      <span className="text-label-md font-label-normal text-fg-secondary flex items-center gap-0.5">
-        포인트 내역
-        <ArrowRightIcon aria-hidden className="text-icon-default size-4" />
-      </span>
-    </Link>
   );
 }

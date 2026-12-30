@@ -31,9 +31,6 @@ vi.mock("@/features/records/use-records", () => ({
     }),
   useUserMedals: () => query({ medals: [] }),
 }));
-vi.mock("../use-point-ledger", () => ({
-  usePointLedger: () => query({ pages: [{ balance: 4250 }] }),
-}));
 vi.mock("@/features/challenge/components/pending-applications", () => ({
   default: () => <div>승인 대기</div>,
 }));
@@ -42,7 +39,7 @@ beforeEach(() => {
   mocks.identity = { data: { userId: 7 }, isError: false, isFetchedAfterMount: true };
 });
 
-it("프로필, 개인 기록, 메달, 포인트, 챌린지 기록, 승인 대기 순서로 보인다", () => {
+it("프로필, 개인 기록, 메달, 챌린지 기록, 승인 대기 순서로 보인다", () => {
   const html = renderToStaticMarkup(<MySummary />);
   const order = [
     "고구마깡",
@@ -51,13 +48,13 @@ it("프로필, 개인 기록, 메달, 포인트, 챌린지 기록, 승인 대기
     "관심 분야",
     "개인 기록",
     "획득 메달",
-    'href="/my/points"',
     "챌린지 기록 보기",
     "승인 대기",
   ].map((text) => html.indexOf(text));
   expect(order).not.toContain(-1);
   expect(order).toEqual([...order].sort((a, b) => a - b));
   expect(html).not.toContain("프로필 사진 변경");
+  expect(html).not.toContain("사용 가능한 포인트");
 });
 
 it("비로그인이면 로그인 안내를, 다른 오류면 다시 시도를 보인다", () => {

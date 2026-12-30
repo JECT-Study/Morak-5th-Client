@@ -3,7 +3,7 @@
 <g id="Frame">
 <g id="Frame 1430106474">
 <g id="&#236;&#186;&#144;&#235;&#166;&#173;&#237;&#132;&#176;">
-<g id="Group 6" filter="url(#filter0_d_1126_9779)">
+<g id="Group 6">
 <path id="Vector 29" d="M37.7728 24.546C48.4553 17.7992 50.6492 9.45072 50.1032 5.24937C50.0236 4.63729 50.74 4.00363 51.2959 4.27197C75.8219 16.1117 66.0481 33.449 65.4045 34.4145C64.7466 35.4013 65.7334 37.7039 67.7071 37.7039C69.0453 37.7039 70.3993 34.8685 71.4486 33.0025C71.6853 32.5816 72.2579 32.5962 72.4696 33.0302C73.4029 34.9433 74.6438 38.0616 76.5887 40.0066C94.7077 58.1256 89.7452 96.9145 47.6413 95.5987C16.8779 94.6373 10.2259 72.6808 10.6409 60.5879C10.6492 60.3478 11.1499 60.321 11.2249 60.5494C11.9316 62.7035 13.3644 64.6311 14.6209 65.9616C15.0551 66.4214 15.7462 65.9985 15.6271 65.3774C12.9585 51.4512 21.3133 41.895 26.291 38.5566C26.4776 38.4315 26.5851 38.2278 26.6064 38.0042C26.8729 35.2047 30.1455 29.3633 37.7728 24.546Z" fill="url(#paint0_linear_1126_9779)"/>
 <g id="Vector 9" filter="url(#filter1_f_1126_9779)">
 <path d="M41.7585 49.2281C48.7781 47.5998 51.5114 42.3586 51.5856 39.3487C53.5634 42.724 57.0108 46.8893 61.7828 49.2281C86.882 61.5293 78.5772 92.4377 50.2695 91.3224C14.2602 89.9037 21.2587 53.9833 41.7585 49.2281Z" fill="url(#paint1_linear_1126_9779)"/>
@@ -21,16 +21,6 @@
 </g>
 </g>
 <defs>
-<filter id="filter0_d_1126_9779" x="8.62305" y="4.20865" width="82.9766" height="95.4227" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-<feFlood flood-opacity="0" result="BackgroundImageFix"/>
-<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
-<feOffset dy="2"/>
-<feGaussianBlur stdDeviation="1"/>
-<feComposite in2="hardAlpha" operator="out"/>
-<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.1 0"/>
-<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_1126_9779"/>
-<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_1126_9779" result="shape"/>
-</filter>
 <filter id="filter1_f_1126_9779" x="22.1868" y="36.7171" width="57.1772" height="57.2663" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
 <feFlood flood-opacity="0" result="BackgroundImageFix"/>
 <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
