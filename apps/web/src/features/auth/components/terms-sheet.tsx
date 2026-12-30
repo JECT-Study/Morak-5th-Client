@@ -44,7 +44,9 @@ const TERMS: { key: TermKey; label: string; required: boolean; viewable: boolean
       key: "marketingAgreed",
       label: "[선택] 광고 목적 개인정보 수집 및 동의",
       required: false,
-      viewable: false,
+      // 시안에는 "보기"가 없지만 동의 글을 보여 줄 곳이 필요해 넣는다(오너 결정 12/30).
+      viewable: true,
+      url: "/terms/marketing-privacy",
     },
   ];
 

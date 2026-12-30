@@ -42,10 +42,15 @@ describe("약관 보기 후 동의 유지", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it("보기 링크는 시안의 세 문서로 앱 안 이동한다", () => {
+  it("보기 링크는 네 문서로 앱 안 이동한다", () => {
     const html = renderToStaticMarkup(<TermsSheet />);
     const links = [...html.matchAll(/<a[^>]*href="([^"]+)"[^>]*>보기<\/a>/g)].map((m) => m[1]);
-    expect(links).toEqual(["/terms/service", "/terms/privacy", "/terms/photos"]);
+    expect(links).toEqual([
+      "/terms/service",
+      "/terms/privacy",
+      "/terms/photos",
+      "/terms/marketing-privacy",
+    ]);
   });
 
   it("원문으로 가기 전 저장한 선택으로 시트를 다시 그린다", () => {
@@ -83,7 +88,7 @@ describe("약관 원문 화면", () => {
       }),
     );
 
-  it("시트·원문 링크·설정으로 들어가는 일곱 문서만 만든다", () => {
+  it("시트·원문 링크·설정으로 들어가는 여덟 문서만 만든다", () => {
     expect(generateStaticParams().map(({ document }) => document)).toEqual([
       "service",
       "privacy",
@@ -92,6 +97,7 @@ describe("약관 원문 화면", () => {
       "profile-intro",
       "profile-photo",
       "marketing-push",
+      "marketing-privacy",
     ]);
   });
 
@@ -105,7 +111,11 @@ describe("약관 원문 화면", () => {
     expect(await render("privacy")).toMatch(/href="\/terms\/privacy-policy"/);
   });
 
-  it("없는 문서와 진입점 없는 광고 동의 원문은 404다", async () => {
+  it("광고 목적 개인정보 동의 글의 이메일을 링크로 만든다", async () => {
+    expect(await render("marketing-privacy")).toMatch(/href="mailto:pck751119@gmail\.com"/);
+  });
+
+  it("없는 문서는 404다", async () => {
     await expect(render("marketing")).rejects.toThrow("NOT_FOUND");
     await expect(render("unknown")).rejects.toThrow("NOT_FOUND");
   });
