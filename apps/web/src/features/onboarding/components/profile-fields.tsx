@@ -9,6 +9,8 @@ type ProfileFieldsProps = {
   nicknameLocked: boolean;
   errors: ProfileErrors;
   onChange: (patch: Partial<ProfileForm>) => void;
+  /** 검사할 칸에서 포커스가 나갔을 때 */
+  onFieldBlur?: (field: "nickname" | "link" | "interests") => void;
 };
 
 /**
@@ -18,6 +20,7 @@ export default function ProfileFields({
   form,
   errors,
   onChange,
+  onFieldBlur,
   nicknameLocked,
 }: ProfileFieldsProps) {
   const toggleInterest = (value: Interest) =>
@@ -34,6 +37,7 @@ export default function ProfileFields({
         <TextField.Input
           value={form.nickname}
           onChange={(event) => onChange({ nickname: event.target.value })}
+          onBlur={() => onFieldBlur?.("nickname")}
           maxLength={12}
           counter
           autoComplete="nickname"
@@ -73,6 +77,7 @@ export default function ProfileFields({
           inputMode="url"
           value={form.link}
           onChange={(event) => onChange({ link: event.target.value })}
+          onBlur={() => onFieldBlur?.("link")}
           maxLength={255}
           placeholder="개인 웹사이트 또는 블로그 주소"
         />
@@ -91,6 +96,9 @@ export default function ProfileFields({
         role="group"
         aria-labelledby="interests-label"
         aria-describedby={errors.interests ? "interests-error" : "interests-description"}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) onFieldBlur?.("interests");
+        }}
         className="flex flex-col gap-3"
       >
         <div className="flex flex-col gap-1">

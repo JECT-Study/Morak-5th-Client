@@ -8,7 +8,8 @@ import { useArchivedChallenges } from "../use-archived-challenges";
 import RecruitingCard from "./recruiting/recruiting-card";
 
 /**
- * 챌린지 기록(Figma `7321:27368`, 위키 6.8). 과거 챌린지를 최근 순으로 보이고, 정상·조기 종료를 구분해 표시하지 않는다.
+ * 챌린지 기록(Figma `7321:27368`, 위키 6.8). 과거 챌린지를 최근 순으로 보인다.
+ * 완주와 퇴출만 배지로 구분하고, 시안에 없는 결과(조기 종료·폐기)에는 배지를 붙이지 않는다.
  * 카드는 시안대로 모집 카드(`Challge card/`)를 쓴다.
  * 누르면 당시 상세로 간다(종료된 챌린지는 상세가 읽기 전용이고, 인증 탭에서 지난 인증 사진을 볼 수 있다).
  * TODO: 범위(폐기된 챌린지 포함 여부 등)는 [OPEN, FE-O8]이라 서버가 주는 보관함 목록을 그대로 보인다.
@@ -66,7 +67,7 @@ export default function ArchivedChallenges() {
       <ul aria-label="지난 챌린지" className="flex flex-col gap-4">
         {items.map((item) => (
           <li key={item.participationId}>
-            <RecruitingCard challenge={toCard(item)} ended />
+            <RecruitingCard challenge={toCard(item)} ended result={RESULTS[item.myStatus]} />
           </li>
         ))}
       </ul>
@@ -84,6 +85,11 @@ export default function ArchivedChallenges() {
     </main>
   );
 }
+
+const RESULTS: Partial<Record<string, "completed" | "expelled">> = {
+  COMPLETED: "completed",
+  EXPELLED: "expelled",
+};
 
 const toCard = (item: MyParticipationItem) => ({
   id: item.challengeId,

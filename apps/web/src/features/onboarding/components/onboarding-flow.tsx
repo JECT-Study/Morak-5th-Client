@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import type { MyUserInfo } from "@/features/auth/types";
 import { useMyInfo } from "@/features/auth/use-my-info";
@@ -12,7 +12,12 @@ import { Button } from "@/shared/ui/button";
 import { DirectionalTransition, type NavDirection } from "@/shared/ui/directional-transition";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-import { toOnboardingRequest } from "../profile";
+import {
+  isProfileBlocked,
+  toOnboardingRequest,
+  validateProfile,
+  type ProfileForm,
+} from "../profile";
 import { useOnboardingGuard } from "../use-onboarding-guard";
 import {
   NICKNAME_TAKEN,
@@ -124,6 +129,28 @@ function OnboardingForm({ me }: { me: MyUserInfo }) {
     window.scrollTo(0, 0);
   }, [step]);
 
+  const profileBlocked = isProfileBlocked(form, errors);
+  const showFieldError = (field: keyof ProfileForm, values: ProfileForm = form) => {
+    const message = validateProfile(values)[field];
+    if (message) setFieldError(field, message);
+  };
+  const blurTimers = useRef<Partial<Record<keyof ProfileForm, number>>>({});
+  const changeProfile = (patch: Partial<ProfileForm>) => {
+    // 고친 칸에 예약된 문구는 고치기 전 값 기준이라 버린다.
+    for (const field of Object.keys(patch) as (keyof ProfileForm)[])
+      window.clearTimeout(blurTimers.current[field]);
+    updateForm(patch);
+    // 마지막 관심 분야까지 끄면 바로 알린다.
+    if (patch.interests) showFieldError("interests", { ...form, ...patch });
+  };
+  // 이미 쓰는 닉네임 문구를 지우지 않게 validate()로 통째로 바꾸지 않고 칸별로 더한다.
+  const showAllErrors = () =>
+    (Object.keys(form) as (keyof ProfileForm)[]).forEach((field) => showFieldError(field));
+  // 칸을 떠날 때 문구가 바로 끼어들면 아래 칩이 밀려 누르던 탭이 빗나간다. 탭이 끝난 뒤에 보인다.
+  const showFieldErrorAfterTap = (field: keyof ProfileForm) => {
+    blurTimers.current[field] = window.setTimeout(() => showFieldError(field), 200);
+  };
+
   const goToGuide = () => {
     if (!validate()) return;
     // 서버에 이미 등록된 닉네임은 중복 확인만 생략한다. 다른 필드는 위에서 모두 검사한다.
@@ -172,7 +199,7 @@ function OnboardingForm({ me }: { me: MyUserInfo }) {
 
   const action = {
     start: { label: "다음", onClick: () => moveTo("profile"), disabled: false },
-    profile: { label: "다음", onClick: goToGuide, disabled: false },
+    profile: { label: "다음", onClick: goToGuide, disabled: profileBlocked },
     guide: { label: "확인했어요", onClick: finish, disabled: !allConfirmed },
     done: { label: "완료", onClick: done, disabled: false },
   }[step];
@@ -196,7 +223,8 @@ function OnboardingForm({ me }: { me: MyUserInfo }) {
             <ProfileStep
               form={form}
               errors={errors}
-              onChange={updateForm}
+              onChange={changeProfile}
+              onFieldBlur={showFieldErrorAfterTap}
               nicknameLocked={!!me?.nickname}
             />
           )}
@@ -210,9 +238,12 @@ function OnboardingForm({ me }: { me: MyUserInfo }) {
             {onboarding.errorMessage}
           </p>
         )}
-        <Button fullWidth disabled={pending || !me || action.disabled} onClick={action.onClick}>
-          {action.label}
-        </Button>
+        {/* 비활성 버튼은 누름을 받지 않아 바깥이 받는다. 막힌 '다음'을 누르면 남은 칸의 오류 문구를 모두 보인다. */}
+        <div onClick={step === "profile" && profileBlocked ? showAllErrors : undefined}>
+          <Button fullWidth disabled={pending || !me || action.disabled} onClick={action.onClick}>
+            {action.label}
+          </Button>
+        </div>
       </div>
       <PushPromptDialog
         open={pushDialogOpen && pushPrompt.needed}

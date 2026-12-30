@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { Badge } from "@/shared/ui/badge";
-import { ClockFillIcon, ImageFillIcon, ProfileFillIcon } from "@/shared/ui/icons";
+import { ArrowRightIcon, ClockFillIcon, ImageFillIcon, ProfileFillIcon } from "@/shared/ui/icons";
 
 import type { ChallengeListItem } from "../../recruiting-types";
 import { countDays, formatMonthDay, formatStartDDay } from "../../utils";
@@ -12,14 +12,18 @@ import { CATEGORY_META } from "../category-picker";
 /**
  * 모집중 목록의 챌린지 한 줄(위키 5.2: 카테고리, 제목, 기간, 참여 포인트, 인원). 누르면 상세로 간다.
  * 인증 방법은 목록 응답에 없어 표시하지 않는다.
- * 같은 카드를 마이페이지 "챌린지 기록"(Figma `7321:27368`)이 `ended`로 쓴다. 끝난 챌린지라 모집 마감 배지와 시작 D-day는 숨긴다.
+ * 같은 카드를 마이페이지 "챌린지 기록"(Figma `7321:27368`)이 `ended`로 쓴다.
+ * 끝난 챌린지라 모집 마감 배지와 시작 D-day는 숨기고, 오른쪽에 내 결과 배지와 화살표를 붙인다.
  */
 export default function RecruitingCard({
   challenge,
   ended = false,
+  result,
 }: {
   challenge: ChallengeListItem;
   ended?: boolean;
+  /** `ended`일 때 내 결과. 시안에 배지가 없는 결과(조기 종료 등)는 넘기지 않는다. */
+  result?: "completed" | "expelled";
 }) {
   const { id, title, category, startDate, endDate, capacity, currentCount, pointAmount } =
     challenge;
@@ -93,6 +97,20 @@ export default function RecruitingCard({
           </div>
         </dl>
       </div>
+      {ended && (
+        // 시안은 화살표 상자가 카드 안쪽 여백으로 11px 나와 있다(Figma 7507:38045).
+        <div className="-mr-[11px] -ml-1.5 flex shrink-0 items-center">
+          {result && (
+            <Badge
+              variant={result === "completed" ? "success" : "danger"}
+              className="font-title min-w-11"
+            >
+              {result === "completed" ? "완주" : "퇴출"}
+            </Badge>
+          )}
+          <ArrowRightIcon aria-hidden className="text-fg-neutral size-6" />
+        </div>
+      )}
     </Link>
   );
 }

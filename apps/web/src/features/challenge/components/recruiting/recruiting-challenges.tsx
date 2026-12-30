@@ -33,6 +33,9 @@ import RecruitingCard from "./recruiting-card";
 
 const FILTER_CATEGORIES = ["STUDY", "EXERCISE", "CAREER", "LIFESTYLE", "READING"] as const;
 
+/** 칩 화살표. 고른 칩(주황)에서는 흰색이다. */
+const CHIP_ARROW = "text-icon-disabled in-aria-pressed:text-icon-inverse";
+
 /**
  * 모집중 탭(위키 5.2): 검색창 + 카테고리 칩 + 모집 중인 공개 챌린지 목록.
  * 검색은 서버 검색이라 입력할 때마다가 아니라 제출(엔터·검색 버튼)할 때 보낸다.
@@ -65,6 +68,9 @@ export default function RecruitingChallenges() {
     Number(filter.category !== undefined) +
     Number(filter.duration !== undefined) +
     Number(filter.maxPoint !== undefined);
+  // 하나만 고르면 그 칩만 주황으로, 둘 이상이면 칩은 그대로 두고 필터 버튼의 개수로 알린다(Figma 3181:13763 · 3178:11653).
+  const single = activeCount === 1;
+  const combined = activeCount > 1;
   const [draftCategory, setDraftCategory] = useState<RecruitingFilter["category"]>();
 
   useEffect(() => {
@@ -168,24 +174,27 @@ export default function RecruitingChallenges() {
         </form>
 
         <div
-          className="border-line-subtle flex h-[47px] items-center gap-2 border-b"
+          className="border-line-subtle flex h-[47px] items-center gap-2 border-b max-[375px]:gap-1"
           aria-label="필터"
           inert={searchFocused}
         >
-          {activeCount > 0 && (
+          {combined && (
             <button
               type="button"
               aria-label="필터 초기화"
               onClick={() => setFilter({ keyword: filter.keyword })}
-              className="border-line-subtle rounded-16 mr-1 flex h-8 w-[38px] shrink-0 items-center justify-center border"
+              className="border-line-subtle rounded-16 mr-1 flex h-8 w-[38px] shrink-0 items-center justify-center border max-[378px]:mr-0"
             >
-              <RotateIcon aria-hidden className="size-4" />
+              <RotateIcon aria-hidden className="text-icon-sub size-4" />
             </button>
           )}
-          <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto">
+          {/* 초기화 버튼까지 나오면 375px에서 '포인트' 칩이 잘려 간격을 줄인다. */}
+          <div
+            className={`flex min-w-0 flex-1 gap-2 overflow-x-auto max-[375px]:gap-1 ${combined ? "max-[378px]:gap-1.5" : ""}`}
+          >
             <Chip
               ref={categoryButtonRef}
-              selected={Boolean(filter.category)}
+              selected={single && filter.category !== undefined}
               variant="outlinedSolidBrand"
               className="font-title aria-pressed:font-title h-[34px] rounded-full"
               onClick={() => {
@@ -193,7 +202,7 @@ export default function RecruitingChallenges() {
                 setCategoryOpen(true);
               }}
             >
-              관심분야 <ArrowDownIcon aria-hidden className="text-icon-disabled" />
+              관심분야 <ArrowDownIcon aria-hidden className={CHIP_ARROW} />
             </Chip>
             {(
               [
@@ -204,17 +213,20 @@ export default function RecruitingChallenges() {
               <Chip
                 key={key}
                 selected={
-                  key === "duration" ? filter.duration !== undefined : filter.maxPoint !== undefined
+                  single &&
+                  (key === "duration"
+                    ? filter.duration !== undefined
+                    : filter.maxPoint !== undefined)
                 }
                 variant="outlinedSolidBrand"
-                className="font-title h-[34px] rounded-full"
+                className="font-title aria-pressed:font-title h-[34px] rounded-full"
                 onClick={(event) => {
                   sheetButtonRef.current = event.currentTarget;
                   setDraft(filter);
                   setSheet(key);
                 }}
               >
-                {label} <ArrowDownIcon aria-hidden className="text-icon-disabled" />
+                {label} <ArrowDownIcon aria-hidden className={CHIP_ARROW} />
               </Chip>
             ))}
           </div>
@@ -226,10 +238,10 @@ export default function RecruitingChallenges() {
               setDraft(filter);
               setSheet("all");
             }}
-            className={`relative flex size-8 shrink-0 items-center justify-center rounded-full border ${activeCount > 0 ? "border-line-brand bg-surface-brand-subtle text-fg-brand" : "bg-icon-sub text-icon-inverse border-transparent"}`}
+            className={`relative flex size-8 shrink-0 items-center justify-center rounded-full border ${combined ? "border-line-brand bg-surface-brand-subtle text-fg-brand max-[378px]:-mr-[3px]" : "bg-icon-sub text-icon-inverse border-transparent"}`}
           >
             <FilterIcon aria-hidden className="size-4" />
-            {activeCount > 0 && (
+            {combined && (
               <span
                 aria-hidden
                 className="bg-surface-brand text-fg-inverse text-label-sm font-title absolute -top-[5px] -right-[4px] flex size-[18px] items-center justify-center rounded-full"
