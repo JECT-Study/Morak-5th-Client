@@ -42,5 +42,12 @@ export const formatStartDDay = (startDate: string, now: Date) => {
   return days < 0 ? `D+${-days}` : formatDDay(days);
 };
 
+/** 승인 대기 카드의 마지막 단계. "시작 D-3", 당일이거나 지났으면 "시작 D-DAY", 시작 보류면 "시작 보류" */
+export const formatApprovalStart = (startDate: string, startHeld: boolean, today: string) => {
+  if (startHeld) return "시작 보류";
+  const days = Math.round((Date.parse(startDate) - Date.parse(today)) / 86_400_000);
+  return days > 0 ? `시작 D-${days}` : "시작 D-DAY";
+};
+
 /** 5000 → "5,000원" */
 export const formatWon = (amount: number) => `${amount.toLocaleString("ko-KR")}원`;

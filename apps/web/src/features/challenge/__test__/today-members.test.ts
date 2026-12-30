@@ -14,7 +14,6 @@ const card = (overrides: Partial<MyChallengeCardData> = {}): MyChallengeCardData
   totalDays: 14,
   startDate: "2026-12-10",
   endDate: "2026-12-23",
-  memberCount: 3,
   successRate: null,
   depositAmount: 0,
   todayCertifications: {
@@ -24,6 +23,7 @@ const card = (overrides: Partial<MyChallengeCardData> = {}): MyChallengeCardData
   },
   myTodayStatus: null,
   pendingJudgeCount: 0,
+  approval: null,
   ...overrides,
 });
 
@@ -71,18 +71,5 @@ describe("buildTodayMembers", () => {
       10,
     );
     expect(members.map((m) => m.label)).toEqual(["06:12", "인증완료", "인증 전"]);
-  });
-
-  it("승인 대기면 나는 승인대기, 다른 팀원은 잠금과 ???로 보인다", () => {
-    const members = buildTodayMembers(
-      card({ phase: "PENDING_APPROVAL", todayCertifications: null }),
-      participants.filter((p) => p.userId !== 10),
-      10,
-    );
-    expect(members.map((m) => [m.name, m.label, m.locked])).toEqual([
-      ["나", "승인대기", true],
-      ["혜진", "???", true],
-      ["양파깡", "???", true],
-    ]);
   });
 });

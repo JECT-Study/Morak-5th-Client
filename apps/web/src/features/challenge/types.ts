@@ -26,7 +26,6 @@ export type MyChallengeCardData = {
   startDate: string;
   /** YYYY-MM-DD */
   endDate: string;
-  memberCount: number;
   /** 팀 달성률(0~100). 인증 집계가 없으면 null */
   successRate: number | null;
   /** 1인 참여 포인트. 0이면 포인트 없음 */
@@ -43,6 +42,18 @@ export type MyChallengeCardData = {
   myTodayStatus: string | null;
   /** 내가 판정할 인증 수(방장·부방장, 포인트 없는 챌린지). 판정 권한이 없으면 0 */
   pendingJudgeCount: number;
+  /** 승인 대기 정보. PENDING_APPROVAL일 때만 있다 */
+  approval: ApprovalInfo | null;
+};
+
+/** 승인 대기 카드에만 필요한 값 */
+export type ApprovalInfo = {
+  /** 방장이 답해야 하는 날(YYYY-MM-DD, KST 그날 23:59까지). 모르면 null */
+  replyDeadline: string | null;
+  /** 최소 인원이 모이지 않아 시작이 보류됐는지 */
+  startHeld: boolean;
+  /** [비슷한 챌린지 보기]에서 거를 카테고리 */
+  category: ChallengeCategory;
 };
 
 /** 챌린지 카테고리 (백엔드 Category enum) */
@@ -98,6 +109,8 @@ export type MyParticipationItem = {
   } | null;
   myTodayStatus: string | null;
   pendingJudgeCount: number | null;
+  /** 방장이 답해야 하는 날(YYYY-MM-DD, KST). 내 신청이 승인 대기 중이 아니면 null */
+  replyDeadline: string | null;
 };
 
 /** GET /users/me/participations 응답 data (백엔드 MyChallengePage) */

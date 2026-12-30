@@ -1,7 +1,7 @@
 import Image from "next/image";
 
 type CardProgressProps = {
-  /** 1부터 시작하는 현재 일차. 시작 전·승인 대기면 null(0일차) */
+  /** 1부터 시작하는 현재 일차. 시작 전이면 null(0일차) */
   currentDay: number | null;
   totalDays: number;
 };
