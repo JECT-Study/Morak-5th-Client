@@ -19,7 +19,7 @@ const ROW =
 
 /**
  * 설정 화면 목록(Figma "설정" 3982:23269). 행 52px, 두 묶음 간격 24px, 선은 높이를 차지하지 않는다.
- * 시안의 알림 설정, 개인정보·동의 관리, 한 줄 소개·프로필 사진 처리 안내는 서버 API와 문구가 정해지면 넣는다.
+ * 시안의 알림 설정, 개인정보·동의 관리는 서버 API와 문구가 정해지면 넣는다.
  * 그 전까지 광고 수신 동의 스위치를 맨 위에 둔다.
  */
 export default function SettingsMenu() {
@@ -37,6 +37,13 @@ export default function SettingsMenu() {
           <label htmlFor={marketingId} className="flex-1">
             이벤트·혜택 알림 받기
           </label>
+          <Link
+            href="/terms/marketing-push"
+            aria-label="이벤트·혜택 알림 받기 보기"
+            className="text-body-md font-body-normal text-fg-tertiary shrink-0 py-3"
+          >
+            보기
+          </Link>
           {isMeLoading ? (
             <Skeleton className="rounded-max h-6 w-10" />
           ) : (
@@ -61,6 +68,16 @@ export default function SettingsMenu() {
         <Separator className="-mt-px" />
         <Link href="/terms/privacy-policy" className={ROW}>
           개인정보처리방침
+          <ArrowRightIcon aria-hidden className="text-icon-default size-4" />
+        </Link>
+        <Separator className="-mt-px" />
+        <Link href="/terms/profile-intro" className={ROW}>
+          한 줄 소개 및 관련 링크 정보 처리 안내
+          <ArrowRightIcon aria-hidden className="text-icon-default size-4" />
+        </Link>
+        <Separator className="-mt-px" />
+        <Link href="/terms/profile-photo" className={ROW}>
+          프로필 사진 처리 안내
           <ArrowRightIcon aria-hidden className="text-icon-default size-4" />
         </Link>
       </section>

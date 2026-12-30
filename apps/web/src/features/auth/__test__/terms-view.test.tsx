@@ -83,12 +83,15 @@ describe("약관 원문 화면", () => {
       }),
     );
 
-  it("시트와 원문 링크로 들어가는 네 문서만 만든다", () => {
+  it("시트·원문 링크·설정으로 들어가는 일곱 문서만 만든다", () => {
     expect(generateStaticParams().map(({ document }) => document)).toEqual([
       "service",
       "privacy",
       "privacy-policy",
       "photos",
+      "profile-intro",
+      "profile-photo",
+      "marketing-push",
     ]);
   });
 
