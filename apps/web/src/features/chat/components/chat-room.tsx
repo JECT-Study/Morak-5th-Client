@@ -241,7 +241,7 @@ function ChatRoom({
       {connecting ? (
         <LoadingState label="채팅방에 연결하는 중" />
       ) : empty ? (
-        <p className="text-body-lg font-body-normal text-fg-primary flex flex-1 items-center justify-center text-center">
+        <p className="text-body-lg font-body-strong text-fg-secondary flex flex-1 items-center justify-center text-center">
           첫 인사를 나누고,
           <br />
           함께할 도전을 응원해 보세요!

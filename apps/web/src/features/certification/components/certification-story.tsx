@@ -1,16 +1,16 @@
 "use client";
 
 import { Dialog } from "radix-ui";
-import { useState, type ComponentProps, type ReactNode } from "react";
+import { useRef, useState, type ComponentProps, type ReactNode } from "react";
 
 import AppHeader from "@/shared/layout/app-header";
 import { cn } from "@/shared/lib/utils";
 import { Avatar } from "@/shared/ui/avatar";
-import { IconButton } from "@/shared/ui/icon-button";
 import { Button } from "@/shared/ui/button";
-import { ArrowLeftIcon, ArrowRightIcon, ImageFillIcon } from "@/shared/ui/icons";
+import { ImageFillIcon } from "@/shared/ui/icons";
 import { SkeletonImage } from "@/shared/ui/skeleton-image";
 
+import { formatStoryTime } from "../story-time";
 import type { CertificationFeedItem } from "../types";
 
 type Props = {
@@ -56,6 +56,7 @@ export default function CertificationStory({
           <AppHeader
             nested
             centered
+            borderless
             title="인증 스토리"
             onBack={() => {
               onClose();
@@ -63,62 +64,53 @@ export default function CertificationStory({
           />
           {item ? (
             <>
-              <div aria-label={`${index + 1} / ${items.length}`} className="flex gap-1 px-4 py-2">
+              {/* 사진을 넘기면 스크린 리더가 누구의 몇 번째 인증인지 읽는다. */}
+              <p role="status" className="sr-only">
+                {item.nickname ?? "알 수 없음"} 님의 인증, {items.length}개 중 {index + 1}번째
+              </p>
+              <div aria-hidden className="flex h-8.5 shrink-0 items-center gap-1 px-4">
                 {items.map((entry, position) => (
                   <span
                     key={entry.certificationId}
-                    aria-hidden
                     className={cn(
-                      "bg-surface-tertiary h-0.5 min-w-0 flex-1",
+                      "bg-surface-tertiary rounded-max h-1 min-w-0 flex-1",
                       position === index && "bg-surface-inverse",
                     )}
                   />
                 ))}
               </div>
-              <div className="flex items-center gap-2 px-4 py-3">
-                <Avatar
-                  imageUrl={item.profileImageUrl}
-                  variant="chat"
-                  className="size-9 rounded-full"
-                />
+              <div className="flex shrink-0 items-center gap-2.5 p-4">
+                <Avatar imageUrl={item.profileImageUrl} variant="chat" className="size-9" />
                 <div className="min-w-0">
-                  <p className="text-label-md font-label-strong text-fg-primary truncate">
+                  <p className="text-title-1 font-title text-fg-primary truncate">
                     {item.nickname ?? "알 수 없음"}
                   </p>
-                  <p className="text-label-xs text-fg-tertiary">
-                    {new Intl.DateTimeFormat("ko-KR", {
-                      timeZone: "Asia/Seoul",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                      hourCycle: "h23",
-                    }).format(new Date(item.submittedAt))}
+                  <p className="text-body-md font-body-normal text-fg-secondary">
+                    {formatStoryTime(item.submittedAt)}
                   </p>
                 </div>
               </div>
-              <div className="relative flex min-h-0 flex-1 items-center px-4 pb-4">
+              {/* 시안의 사진 칸은 높이 460이고, 화면이 낮으면 남은 높이에 맞춰 줄인다. */}
+              <div className="relative mx-4 mb-4 max-h-115 min-h-0 flex-1">
                 <StoryImage
                   key={`${item.certificationId}:${item.imageUrl}`}
                   item={item}
                   onRetry={onRetryImage}
                 />
-                <IconButton
-                  aria-label="이전 인증"
+                <PhotoStep
+                  label="이전 인증"
                   disabled={locked || index === 0}
-                  onClick={() => onSelect(items[index - 1].certificationId)}
-                  className="bg-surface-primary/80 absolute left-4"
-                >
-                  <ArrowLeftIcon aria-hidden />
-                </IconButton>
-                <IconButton
-                  aria-label="다음 인증"
+                  onStep={() => onSelect(items[index - 1].certificationId)}
+                  className="rounded-l-12 left-0"
+                />
+                <PhotoStep
+                  label="다음 인증"
                   disabled={locked || index === items.length - 1}
-                  onClick={() => onSelect(items[index + 1].certificationId)}
-                  className="bg-surface-primary/80 absolute right-4"
-                >
-                  <ArrowRightIcon aria-hidden />
-                </IconButton>
+                  onStep={() => onSelect(items[index + 1].certificationId)}
+                  className="rounded-r-12 right-0"
+                />
               </div>
-              {footer}
+              {footer && <div className="mt-auto shrink-0">{footer}</div>}
             </>
           ) : loading ? (
             <p
@@ -145,6 +137,49 @@ export default function CertificationStory({
   );
 }
 
+/**
+ * 사진의 왼쪽·오른쪽 절반을 덮는 보이지 않는 이동 버튼. 키보드 포커스가 오면 테두리를 보인다.
+ * 답장을 입력하던 중에 누르면 키보드만 내리고 사진은 넘기지 않는다.
+ */
+function PhotoStep({
+  label,
+  disabled,
+  onStep,
+  className,
+}: {
+  label: string;
+  disabled: boolean;
+  onStep: () => void;
+  className: string;
+}) {
+  // click이 올 때는 브라우저가 이미 포커스를 옮겼을 수 있어 누르는 순간에 확인한다.
+  const typingField = useRef<HTMLElement | null>(null);
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      disabled={disabled}
+      onPointerDown={() => {
+        const active = document.activeElement;
+        typingField.current = active instanceof HTMLInputElement ? active : null;
+      }}
+      onPointerCancel={() => {
+        typingField.current = null;
+      }}
+      onClick={() => {
+        const field = typingField.current;
+        typingField.current = null;
+        if (field) field.blur();
+        else onStep();
+      }}
+      className={cn(
+        "focus-visible:ring-line-focus absolute inset-y-0 w-1/2 focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset",
+        className,
+      )}
+    />
+  );
+}
+
 function StoryImage({ item, onRetry }: { item: CertificationFeedItem; onRetry: () => void }) {
   const [attempt, setAttempt] = useState(0);
   return (
@@ -153,7 +188,6 @@ function StoryImage({ item, onRetry }: { item: CertificationFeedItem; onRetry: (
       src={item.imageUrl}
       alt={`${item.nickname ?? "팀원"}의 인증 사진`}
       className="rounded-12 bg-surface-secondary h-full w-full"
-      imgClassName="object-contain"
       fallback={
         <div className="text-fg-tertiary flex h-full w-full flex-col items-center justify-center gap-2">
           <ImageFillIcon aria-hidden className="text-icon-disabled size-[42px]" />
@@ -161,6 +195,8 @@ function StoryImage({ item, onRetry }: { item: CertificationFeedItem; onRetry: (
           <Button
             variant="outline"
             size="sm"
+            // 사진 위를 덮는 이동 버튼보다 위에 둔다.
+            className="relative z-10"
             onClick={() => {
               setAttempt((value) => value + 1);
               onRetry();

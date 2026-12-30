@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState, type FormEvent } from "rea
 
 import { useChatRoom } from "@/features/chat/use-chat-room";
 import { Button } from "@/shared/ui/button";
+import { ArrowUpFillIcon } from "@/shared/ui/icons";
 
 export function useStoryReply(
   room: ReturnType<typeof useChatRoom>,
@@ -69,10 +70,10 @@ export function StoryReplyForm({
   return (
     <form
       onSubmit={submit}
-      className="bg-background-primary flex flex-col gap-2 px-4 pb-[calc(env(safe-area-inset-bottom)+16px)]"
+      className="bg-background-primary flex flex-col gap-2 px-4 pb-[calc(var(--safe-area-bottom)+10px)]"
     >
       <p className="text-body-xs text-fg-tertiary">답글은 팀 전체 채팅방에 공개됩니다.</p>
-      <div className="flex gap-2">
+      <div className="bg-surface-secondary rounded-12 flex h-12 items-center pl-3">
         <input
           aria-label="인증 스토리 답글"
           value={text}
@@ -82,16 +83,17 @@ export function StoryReplyForm({
           }}
           disabled={!allowSending || sentId !== null || room.status !== "connected"}
           maxLength={1000}
-          placeholder="응원 메시지 보내기..."
-          className="bg-surface-secondary rounded-12 text-body-md text-fg-primary min-w-0 flex-1 px-3"
+          placeholder="응원 메시지 보내기.."
+          className="text-body-lg font-body-normal text-fg-primary placeholder:text-fg-disabled caret-fg-brand min-w-0 flex-1 bg-transparent outline-none"
         />
-        <Button
+        <button
           type="submit"
-          size="md"
+          aria-label="보내기"
           disabled={!allowSending || sentId !== null || room.status !== "connected" || !text.trim()}
+          className="text-surface-brand hover:text-surface-brand-hover active:text-surface-brand-pressed disabled:text-icon-disabled focus-visible:ring-line-focus rounded-12 flex size-12 shrink-0 items-center justify-center transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
         >
-          보내기
-        </Button>
+          <ArrowUpFillIcon aria-hidden />
+        </button>
       </div>
       {room.status !== "connected" && !sentId && (
         <p role="status" className="text-body-xs text-fg-tertiary">
