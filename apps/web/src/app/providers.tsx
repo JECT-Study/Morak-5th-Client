@@ -9,6 +9,7 @@ import { getQueryClient } from "@/shared/api/query-client";
 import LoginRedirect from "@/features/auth/components/login-redirect";
 import OnboardingRedirect from "@/features/auth/components/onboarding-redirect";
 import PendingInviteRedirect from "@/features/challenge/components/pending-invite-redirect";
+import KeyboardDismiss from "@/shared/layout/keyboard-dismiss";
 import PullToRefresh from "@/shared/layout/pull-to-refresh";
 import AppBridgeListener from "@/shared/native/app-bridge-listener";
 import OpenInAppOnLanding from "@/shared/native/open-in-app-on-landing";
@@ -32,6 +33,7 @@ export default function Providers({ children }: { children: ReactNode }) {
       <AppBridgeListener />
       <PushTokenSync />
       <OpenInAppOnLanding />
+      <KeyboardDismiss />
       {/* 경로(usePathname)를 읽어서 Suspense 안에 둔다(cacheComponents 프리렌더 규칙) */}
       <Suspense>
         <OnboardingRedirect />

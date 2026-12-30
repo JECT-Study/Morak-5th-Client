@@ -279,6 +279,8 @@ export default function App() {
           setSupportMultipleWindows={false}
           sharedCookiesEnabled
           bounces={false}
+          // iOS 키보드 위의 막대(화살표·체크 버튼)를 없앤다. 키보드는 웹에서 바깥을 눌러 내린다(KeyboardDismiss).
+          hideKeyboardAccessoryView
           // 개발 빌드에서만 맥 Safari 인스펙터로 WebView를 볼 수 있게 한다.
           webviewDebuggingEnabled={__DEV__}
         />
