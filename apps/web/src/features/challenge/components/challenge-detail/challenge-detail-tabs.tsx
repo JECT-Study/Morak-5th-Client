@@ -1,6 +1,10 @@
 "use client";
 
+import { useRef } from "react";
+
 import CertificationFeed from "@/features/certification/components/certification-feed";
+import { useStoryHistory } from "@/features/certification/use-story-history";
+import { MemberProfile } from "@/features/chat/components/member-profile";
 import { useChatIdentity } from "@/features/chat/use-chat-list";
 import { RequestsEntryCard } from "@/features/participation-request/components/requests-entry-card";
 import { useMemberRecords } from "@/features/records/use-records";
@@ -110,6 +114,13 @@ function ParticipantMembers({
   const records = useMemberRecords(viewer ?? 0, challengeId, isManager);
   const accountChanged =
     records.error instanceof ApiError && records.error.code === "ACCOUNT_CHANGED";
+  const canOpenProfile = viewer !== undefined && !accountChanged;
+  const profileHistory = useStoryHistory<number>();
+  const profileTrigger = useRef<HTMLButtonElement>(null);
+  const openMember = (targetId: number, button: HTMLButtonElement) => {
+    profileTrigger.current = button;
+    profileHistory.open(targetId);
+  };
   const completion: CompletionView | undefined = !isManager
     ? undefined
     : records.isPending
@@ -143,7 +154,17 @@ function ParticipantMembers({
         members={members.map((member) => ({ ...member, isMe: member.id === viewer }))}
         memberCount={members.length}
         completion={completion}
+        onOpenMember={canOpenProfile ? openMember : undefined}
       />
+      {canOpenProfile && profileHistory.story !== null && (
+        <MemberProfile
+          viewerId={viewer}
+          challengeId={challengeId}
+          targetId={profileHistory.story}
+          onClose={profileHistory.close}
+          restoreFocus={() => profileTrigger.current?.focus()}
+        />
+      )}
     </>
   );
 }

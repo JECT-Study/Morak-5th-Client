@@ -154,41 +154,36 @@ function MemberRow({
   onOpenMember,
 }: ChallengeMember & Pick<MembersTabProps, "onOpenMember">) {
   const badge = ROLE_BADGE[role];
+  const content = (
+    <>
+      <Avatar variant="chat" imageUrl={imageUrl} className="size-10" />
+      <span className="flex min-w-0 items-center gap-2">
+        <span className="text-label-lg font-label-normal text-fg-primary truncate">
+          {nickname}
+          {isMe && " (나)"}
+        </span>
+        {role !== "member" && (
+          <Badge variant={badge.variant} size="sm">
+            {badge.label}
+          </Badge>
+        )}
+      </span>
+    </>
+  );
   return (
-    <li className="flex min-h-12 items-center gap-8">
+    <li>
       {onOpenMember ? (
         <button
           type="button"
           onClick={(event) => onOpenMember(id, event.currentTarget)}
-          aria-label={`${nickname} 님의 기록 보기`}
-          className="focus-visible:ring-line-focus rounded-12 flex min-w-0 flex-1 items-center gap-3 text-left focus-visible:ring-2 focus-visible:outline-none"
+          aria-label={`${nickname}${isMe ? " (나)" : ""} 님의 프로필 보기`}
+          className="focus-visible:ring-line-focus rounded-12 flex min-h-12 w-full items-center gap-3 text-left focus-visible:ring-2 focus-visible:outline-none"
         >
-          <Avatar variant="chat" imageUrl={imageUrl} className="size-10" />
-          <span className="text-label-lg font-label-normal text-fg-primary truncate">
-            {nickname}
-            {isMe && " (나)"}
-          </span>
-          {role !== "member" && (
-            <Badge variant={badge.variant} size="sm">
-              {badge.label}
-            </Badge>
-          )}
+          {content}
+          <ArrowRightIcon aria-hidden className="text-icon-sub ml-auto size-4 shrink-0" />
         </button>
       ) : (
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <Avatar variant="chat" imageUrl={imageUrl} className="size-10" />
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="text-label-lg font-label-normal text-fg-primary truncate">
-              {nickname}
-              {isMe && " (나)"}
-            </span>
-            {role !== "member" && (
-              <Badge variant={badge.variant} size="sm">
-                {badge.label}
-              </Badge>
-            )}
-          </div>
-        </div>
+        <div className="flex min-h-12 items-center gap-3">{content}</div>
       )}
     </li>
   );
@@ -270,7 +265,7 @@ function CompletionRow({
         <button
           type="button"
           onClick={(event) => onOpenMember(id, event.currentTarget)}
-          aria-label={`${accessibleName}. 기록 보기`}
+          aria-label={`${accessibleName}. 프로필 보기`}
           className="focus-visible:ring-line-focus flex w-full items-center py-4 text-left focus-visible:ring-2 focus-visible:outline-none"
         >
           {content}
