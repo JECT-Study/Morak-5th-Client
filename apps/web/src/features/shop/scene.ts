@@ -37,5 +37,4 @@ export const boxStyle = ({ left, top, width, height }: Box) => ({
   height: `${(height / SCENE.height) * 100}%`,
 });
 
-export const itemImage = (code: string) => `/images/shop/items/${code}.webp`;
 export const stageImage = (stage: number | null) => `/images/shop/stages/${stage ?? 4}.webp`;

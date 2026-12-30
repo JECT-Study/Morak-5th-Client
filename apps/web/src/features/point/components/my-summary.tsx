@@ -105,7 +105,10 @@ function AuthenticatedSummary({ userId }: { userId: number }) {
         }
       />
       {records.data && (
-        <ProfileMoraki outfit={records.data.outfit} stage={records.data.morakiStage} />
+        <ProfileMoraki
+          outfitImageUrl={records.data.outfitImageUrl}
+          stage={records.data.morakiStage}
+        />
       )}
       {records.data ? (
         <RecordSection profile={records.data} />

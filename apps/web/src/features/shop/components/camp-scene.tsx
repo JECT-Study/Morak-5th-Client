@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- 겹쳐 놓는 작은 정적 그림이라 next/image 최적화가 필요 없다. */
 import { cn } from "@/shared/lib/utils";
 
-import { boxOf, boxStyle, CAMP_SLOTS, itemImage, MASCOT_BOX, SCENE, stageImage } from "../scene";
+import { boxOf, boxStyle, CAMP_SLOTS, MASCOT_BOX, SCENE, stageImage } from "../scene";
 import type { Equipped } from "../types";
 
 const LIGHTS = ["STRING_LIGHTS", "LANTERN"];
@@ -13,12 +13,15 @@ const LIGHTS = ["STRING_LIGHTS", "LANTERN"];
  */
 export default function CampScene({
   equipped,
+  imageOf,
   stage,
   day,
   celebrate = 0,
   className,
 }: {
   equipped: Equipped;
+  /** 상품 code → 그림 주소 */
+  imageOf: (code: string) => string | undefined;
   stage: number | null;
   day: boolean;
   /** 데려올 때마다 늘려 모락이를 한 번 뛰게 한다 */
@@ -49,7 +52,7 @@ export default function CampScene({
         return (
           <img
             key={slot}
-            src={itemImage(code)}
+            src={imageOf(code)}
             alt=""
             className={cn(
               "absolute object-contain object-bottom transition-[filter] duration-[1500ms]",
@@ -66,7 +69,7 @@ export default function CampScene({
       >
         {equipped.OUTFIT ? (
           <img
-            src={itemImage(equipped.OUTFIT)}
+            src={imageOf(equipped.OUTFIT)}
             alt=""
             className="size-full object-contain object-bottom"
           />

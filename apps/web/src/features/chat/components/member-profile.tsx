@@ -62,7 +62,10 @@ export function MemberProfile({
           ) : (
             <div className="flex flex-1 flex-col">
               <section className="flex flex-col gap-6 p-4" aria-label="프로필 정보">
-                <ProfileMoraki outfit={profile.data.outfit} stage={profile.data.morakiStage} />
+                <ProfileMoraki
+                  outfitImageUrl={profile.data.outfitImageUrl}
+                  stage={profile.data.morakiStage}
+                />
                 <div className="flex items-center gap-4">
                   <Avatar
                     imageUrl={profile.data.profileImageUrl}

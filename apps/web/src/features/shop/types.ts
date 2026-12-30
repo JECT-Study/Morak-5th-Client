@@ -8,6 +8,8 @@ export type ShopItem = {
   price: number;
   owned: boolean;
   onSale: boolean;
+  /** Supabase에 올린 그림 주소 */
+  imageUrl: string;
 };
 
 /** 자리 → 상품 code. 빈 자리는 없다. */

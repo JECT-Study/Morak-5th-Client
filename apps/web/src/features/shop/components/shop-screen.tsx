@@ -18,7 +18,6 @@ import { Skeleton } from "@/shared/ui/skeleton";
 
 import { withObject, withSubject } from "../josa";
 import { confirmPurchase, describeFailure } from "../purchase";
-import { itemImage } from "../scene";
 import { changeEquip, purchaseItem } from "../shop-api";
 import type { Equipped, Shop, ShopItem, ShopSlot } from "../types";
 import { useDaylight } from "../use-daylight";
@@ -49,7 +48,7 @@ function GuestShop({ day }: { day: boolean }) {
   return (
     <main className="flex flex-1 flex-col">
       <ShopTitle day={day} />
-      <CampScene equipped={{}} stage={4} day={day} />
+      <CampScene equipped={{}} imageOf={() => undefined} stage={4} day={day} />
       <div className="flex flex-col items-center gap-4 p-6">
         <p className="text-title-1 font-title text-fg-neutral">로그인하고 모락이를 꾸며보세요</p>
         <Button asChild size="lg" fullWidth>
@@ -268,6 +267,7 @@ function Camp({ userId, shop, day }: { userId: number; shop: Shop; day: boolean 
         <div className="relative">
           <CampScene
             equipped={{ ...shop.equipped, ...tryOn }}
+            imageOf={(code) => items.get(code)?.imageUrl}
             stage={preview ? 5 : shop.morakiStage}
             day={day}
             celebrate={celebrate}
@@ -342,7 +342,7 @@ function Camp({ userId, shop, day }: { userId: number; shop: Shop; day: boolean 
                   )}
                 >
                   <img
-                    src={itemImage(item.code)}
+                    src={item.imageUrl}
                     alt=""
                     className={cn(
                       "max-h-[82px] max-w-full object-contain",

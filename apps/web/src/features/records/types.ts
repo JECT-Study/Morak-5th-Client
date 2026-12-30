@@ -4,8 +4,8 @@ export type MyRecords = {
   hasCertificationRecord: boolean;
   completedCount: number;
   midwayFailCount: number;
-  /** 장작 상점에서 산 옷 중 입고 있는 상품 code. 없으면 null */
-  outfit?: string | null;
+  /** 장작 상점에서 산 옷 중 입고 있는 옷의 그림 주소. 없으면 null */
+  outfitImageUrl?: string | null;
 };
 
 export type MedalItem = {
