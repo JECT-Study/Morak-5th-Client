@@ -196,5 +196,6 @@ main `e37b096` 기준. 화면 스펙은 [frontend-wiki.md](frontend-wiki.md), �
 ### #87 챌린지 상세 시안
 
 - 소개·인증·팀원 탭과 상단 카드, 헤더, 참여 버튼을 시안에 맞췄다. 기존 공유·관리자 메뉴와 포인트 참여 절차를 유지한다.
+- 인증 탭 날짜 선택(#424)에서 날짜 줄을 누르면 만들기와 같은 달력 시트가 열린다. 화살표와 동일하게 시작일부터 오늘(KST)과 종료일 중 이른 날까지 고를 수 있고, ‘선택완료’를 눌러야 피드가 바뀐다. 375px Chromium·WebKit에서 모의 응답으로 확인했다. Figma MCP에 연결할 수 없어 `7445:29295`와 직접 비교하지 못했다. [캡처와 회귀 테스트](verification/certification-date-sheet/)
 - BE #119는 미병합이므로 `participants`가 없는 기존 응답에서는 팀원 준비 중 안내를 유지한다. 인증 피드는 BE의 ACTIVE·COMPLETED·EARLY_ENDED 권한과 동일하게 제한한다.
 - "인증 및 환급 규칙"은 오너 결정에 따라 시안 문구 대신 실제 정산 기준(팀 달성률 95%·90%, 실패 누적 퇴장) 네 줄로 표시한다. 서버 정산(`PointSettlement`, BE main `90e0eae`)과 같은 기준이다. 모의 응답으로 375px·320px에서 확인했다. 캡처: [375px](verification/challenge-refund-rules/intro-375.png) · [320px](verification/challenge-refund-rules/intro-320.png). "참여 시 유의사항"은 시안 문구를 그대로 두었다.

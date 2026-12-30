@@ -24,6 +24,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import type { CertificationFeedItem, CertificationStatus } from "../types";
 import { useCertificationFeed, useToggleLike } from "../use-certification";
 import { useStoryHistory } from "../use-story-history";
+import CertificationDatePicker from "./certification-date-picker";
 import CertificationStory from "./certification-story";
 import { StoryReplyForm, useStoryReply } from "./story-reply-composer";
 
@@ -74,10 +75,10 @@ type CertificationFeedProps = {
 
 /**
  * 챌린지 상세 인증 탭(Figma "일반 참가자 · 인증 탭", 위키 5.8).
- * 날짜 이동(시작일~오늘) → (오늘이면) 내 오늘 인증 상태 → 그날 팀 인증 카드(제출 순).
+ * 날짜 이동(시작일~오늘 또는 종료일) → (오늘이면) 내 오늘 인증 상태 → 그날 팀 인증 카드(제출 순).
  * 다른 팀원 인증은 승인된 것만, 내 인증은 판정 대기·거절도 상태 라벨과 함께 온다(서버가 거른다).
  * 승인된 인증에는 좋아요를 누를 수 있다(인증 성공 여부와 무관, 위키 4.3).
- * TODO: 한마디(답글)는 API가 없어 넣지 않았다. 날짜를 달력으로 고르는 것도 시안이 정해지면 붙인다.
+ * TODO: 한마디(답글)는 API가 없어 넣지 않았다.
  */
 export default function CertificationFeed({
   challengeId,
@@ -129,14 +130,20 @@ export default function CertificationFeed({
         >
           <ArrowLeftIcon aria-hidden className="!size-4" />
         </IconButton>
-        <p className="border-line rounded-8 text-label-md font-label-normal text-fg-primary flex h-9 flex-1 items-center justify-center gap-3 border">
+        <CertificationDatePicker
+          date={date}
+          minDate={startDate}
+          maxDate={lastDate}
+          today={today}
+          onChange={setDate}
+        >
           {isToday && (
             <span className="bg-surface-brand text-fg-inverse text-label-xs rounded-max px-2 py-0.5">
               오늘
             </span>
           )}
           {formatDate(date)}
-        </p>
+        </CertificationDatePicker>
         <IconButton
           size="sm"
           aria-label="다음 날짜"
