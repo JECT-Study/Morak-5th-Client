@@ -177,9 +177,9 @@ export function Record({
   record: NonNullable<ReturnType<typeof useMemberRecord>["data"]>;
 }) {
   return (
-    <section className="p-4">
+    <section className="px-4 pt-6 pb-4">
       <h2 className="text-title-1 font-title text-fg-primary">개인 인증 현황</h2>
-      <div className="flex flex-col items-center gap-5 py-8">
+      <div className="flex flex-col items-center gap-5 pt-8 pb-10">
         <div className="relative h-[104px] w-[153px]">
           <Image
             src="/images/chat-profile-flame.svg"
@@ -239,24 +239,21 @@ export function Medals({ viewerId, targetId }: { viewerId: number; targetId: num
     );
   const count = earnedMedalCount(earned.data.medals);
   return (
-    <section className="p-4">
+    <section className="px-4 pt-6 pb-4">
       <h2 className="text-title-1 font-title text-fg-primary">
         메달 획득{" "}
         <span className={`text-title-0 ${count === 0 ? "text-fg-disabled" : "text-fg-primary"}`}>
           {count}
         </span>
       </h2>
-      <ul className="mt-4 grid grid-cols-3 gap-x-1 gap-y-2">
+      <ul className="mt-4 grid grid-cols-3 gap-x-1 gap-y-4">
         {catalog.data.categories.flatMap((category) =>
           category.medals.map((medal) => {
             const isEarned = medalStatus(medal, category.category, earned.data.medals) === "earned";
             const icon =
               medal.iconUrl ?? earned.data.medals.find((item) => item.code === medal.code)?.iconUrl;
             return (
-              <li
-                key={medal.code}
-                className="flex min-h-39 flex-col items-center gap-2 text-center"
-              >
+              <li key={medal.code} className="flex flex-col items-center gap-2 text-center">
                 <div className="bg-surface-tertiary rounded-32 flex size-24 items-center justify-center">
                   {isEarned ? (
                     <SkeletonImage

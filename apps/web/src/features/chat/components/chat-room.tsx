@@ -268,9 +268,13 @@ function ChatRoom({
               <Fragment key={message.id}>
                 {newDay && <DateDivider createdAt={message.createdAt} />}
                 {message.type === "SYSTEM" ? (
-                  <SystemMessage message={message} />
+                  <SystemMessage message={message} afterDate={newDay} />
                 ) : isMine ? (
-                  <OutgoingMessage message={message} onOpenReply={openReply} />
+                  <OutgoingMessage
+                    message={message}
+                    continued={isContinued(message, prev)}
+                    onOpenReply={openReply}
+                  />
                 ) : (
                   <IncomingMessage
                     message={message}

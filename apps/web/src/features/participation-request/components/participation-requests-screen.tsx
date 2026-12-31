@@ -34,6 +34,11 @@ const listErrorMessage = (error: Error) =>
     ? "방장만 볼 수 있어요."
     : "신청 목록을 불러오지 못했어요.";
 
+const tabClass = "font-title data-[state=active]:font-title";
+
+/** 탭 이름 뒤 건수. 시안처럼 0건이면 붙이지 않는다. */
+const countLabel = (items: ParticipationRequest[]) => (items.length > 0 ? ` ${items.length}` : "");
+
 type Decision = { request: ParticipationRequest; action: "approve" | "reject" };
 
 /**
@@ -88,11 +93,11 @@ export default function ParticipationRequestsScreen() {
         onRetry={challengeQuery.isError ? () => void challengeQuery.refetch() : undefined}
       />
       <TabsList className="px-4">
-        <TabsTrigger value="pending">
-          대기중{pendingList.data ? ` ${pendingItems.length}` : ""}
+        <TabsTrigger value="pending" className={tabClass}>
+          대기중{countLabel(pendingItems)}
         </TabsTrigger>
-        <TabsTrigger value="processed">
-          처리 완료{processedLoaded ? ` ${processedItems.length}` : ""}
+        <TabsTrigger value="processed" className={tabClass}>
+          처리 완료{processedLoaded ? countLabel(processedItems) : ""}
         </TabsTrigger>
       </TabsList>
 
@@ -176,7 +181,7 @@ function RequestList({ query, items, empty, render }: RequestListProps) {
       <div
         aria-busy="true"
         aria-label="신청 목록을 불러오는 중"
-        className="flex flex-col gap-4 px-4 pt-4"
+        className="flex flex-col gap-4 px-4 pt-6"
       >
         {[0, 1].map((key) => (
           <Skeleton key={key} className="rounded-12 h-40" />
@@ -206,15 +211,15 @@ function RequestList({ query, items, empty, render }: RequestListProps) {
   }
   if (items.length === 0) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-1 px-4 py-16 text-center break-keep">
-        <p className="text-title-0 font-title text-fg-primary">{empty.title}</p>
+      <div className="flex flex-col items-center gap-[5px] px-4 pt-34 pb-16 text-center break-keep">
+        <p className="text-title-1 font-title text-fg-primary">{empty.title}</p>
         {empty.description && (
-          <p className="text-body-sm font-body-normal text-fg-tertiary whitespace-pre-line">
+          <p className="text-body-lg font-body-normal text-fg-secondary whitespace-pre-line">
             {empty.description}
           </p>
         )}
       </div>
     );
   }
-  return <ul className="flex flex-col gap-4 px-4 pt-4 pb-8">{items.map(render)}</ul>;
+  return <ul className="flex flex-col gap-4 px-4 pt-6 pb-8">{items.map(render)}</ul>;
 }

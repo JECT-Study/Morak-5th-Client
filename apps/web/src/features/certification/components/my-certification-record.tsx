@@ -97,10 +97,10 @@ function MyRecordBody({ userId, challengeId }: { userId: number; challengeId: st
         ? "포인트 공개 그룹"
         : "공개 그룹";
   return (
-    <main className="flex flex-col px-4 pt-2 pb-8">
+    <main className="flex flex-col px-4 pt-[9px] pb-8">
       <section
         aria-label="챌린지 인증 현황"
-        className="border-line rounded-12 min-h-[158px] border p-4"
+        className="border-line rounded-12 min-h-[158px] border px-4 pt-4 pb-[13px]"
       >
         <h2 className="text-title-0 font-title text-fg-neutral">{challenge.data.title}</h2>
         <p className="text-body-sm font-body-normal text-fg-secondary mt-1">
@@ -108,7 +108,11 @@ function MyRecordBody({ userId, challengeId }: { userId: number; challengeId: st
         </p>
         <div className="border-line mt-3 flex items-center justify-between border-t pt-3">
           <div className="w-[116px] shrink-0">
-            <InfoTip label="내 인증률" title="내 인증률이란?">
+            <InfoTip
+              label="내 인증률"
+              title="내 인증률이란?"
+              tail={{ left: 2, gap: 6, side: "start" }}
+            >
               해야 했던 인증 중 승인된 비율이에요! 미제출은 포함하고 면제일은 빼요. 팀 달성률과는
               달라요!
             </InfoTip>
@@ -118,7 +122,11 @@ function MyRecordBody({ userId, challengeId }: { userId: number; challengeId: st
           </div>
           <div aria-hidden className="bg-line h-12 w-px shrink-0" />
           <div className="w-[116px] shrink-0">
-            <InfoTip label="누적 실패" title="퇴장 기준이란?">
+            <InfoTip
+              label="누적 실패"
+              title="퇴장 기준이란?"
+              tail={{ left: -7, gap: 9, side: "end" }}
+            >
               누적 실패가 전체 인증 횟수의 15% 이상이면 퇴장 대상이에요. 소수점은 올림해요
               <ul className="mt-1 list-disc pl-5">
                 <li>14일 챌린지 : 14 X 15% = 2.1 → 3회</li>
@@ -147,7 +155,12 @@ function MyRecordBody({ userId, challengeId }: { userId: number; challengeId: st
       <section aria-label="지난 인증" className="mt-6">
         <div className="flex items-center justify-between">
           <h2 className="text-title-0 font-title text-fg-neutral">지난 인증</h2>
-          <InfoTip label="상태 설명" title="상태 설명" small>
+          <InfoTip
+            label="상태 설명"
+            title="상태 설명"
+            tail={{ left: -1, gap: 11, side: "end" }}
+            small
+          >
             <ul className="list-disc pl-5">
               <li>검수 중 : 제출 후 판정 전, 피드에 아직 안 보여요.</li>
               <li>실패 : 거절됨, 사유를 볼 수 있어요.</li>
@@ -160,9 +173,10 @@ function MyRecordBody({ userId, challengeId }: { userId: number; challengeId: st
             아직 지난 인증이 없어요.
           </p>
         ) : (
-          <ul className="divide-line mt-3 divide-y">
+          <ul className="divide-line-subtle mt-3 divide-y">
             {past.map((day) => (
-              <li key={day.certDate}>
+              // 줄 선이 높이 44 안에 들어가게 한 줄씩 겹친다.
+              <li key={day.certDate} className="not-first:-mt-px">
                 <Link
                   className="flex min-h-11 items-center gap-3 py-3"
                   href={
@@ -212,7 +226,7 @@ function TodayCard({
   return (
     <section
       aria-label="오늘 인증"
-      className={`${notSubmitted ? "bg-surface-danger-subtle" : "bg-surface-secondary"} rounded-12 mt-7 flex min-h-[81px] items-center justify-between gap-3 px-4 py-2`}
+      className={`${notSubmitted ? "bg-surface-danger-subtle" : "bg-surface-secondary"} rounded-12 mt-[27px] flex min-h-[81px] items-center justify-between gap-3 px-4 py-2`}
     >
       <div className="flex flex-col gap-0.5">
         <p className="text-body-sm text-fg-primary">{shortDate(day.certDate)} 오늘</p>
@@ -236,11 +250,14 @@ function InfoTip({
   label,
   title,
   children,
+  tail,
   small = false,
 }: {
   label: string;
   title: string;
   children: ReactNode;
+  /** 시안의 꼬리 자리: 느낌표 왼쪽 끝에서의 거리, 느낌표 아래 간격, 꼬리가 붙는 말풍선 모서리 */
+  tail: { left: number; gap: number; side: "start" | "end" };
   small?: boolean;
 }) {
   return (
@@ -248,27 +265,36 @@ function InfoTip({
       <Popover.Trigger asChild>
         <button
           type="button"
-          className={`${small ? "text-body-xs" : "text-label-md font-label-normal"} text-fg-secondary flex min-h-6 items-center gap-1`}
+          className={`${small ? "text-body-xs" : "text-label-md font-label-normal -my-0.5"} text-fg-secondary flex min-h-6 items-center gap-1`}
           aria-label={small ? label : `${label} 설명`}
         >
           <span>{label}</span>
-          {small ? (
-            <InfoIcon aria-hidden className="size-3" strokeWidth={0.8} />
-          ) : (
-            <InfoIcon aria-hidden className="text-icon-sub size-4" />
-          )}
+          <span className="relative">
+            {small ? (
+              <InfoIcon aria-hidden className="size-3" strokeWidth={0.8} />
+            ) : (
+              <InfoIcon aria-hidden className="text-icon-sub size-4" />
+            )}
+            {/* 말풍선 꼬리가 놓일 자리(폭 7). 글자가 아니라 느낌표 아래에 붙인다. */}
+            <Popover.Anchor className="absolute inset-y-0 w-[7px]" style={{ left: tail.left }} />
+          </span>
         </button>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
           aria-label={title}
           side="bottom"
-          align={small || label === "누적 실패" ? "end" : "start"}
-          sideOffset={6}
+          align={tail.side}
+          sideOffset={tail.gap}
           collisionPadding={16}
-          className={`bg-surface-inverse text-fg-inverse rounded-8 text-body-sm font-body-normal shadow-raised z-50 w-[254px] max-w-[calc(100vw-32px)] px-3 py-2 ${small || label === "누적 실패" ? "rounded-tr-none" : "rounded-tl-none"}`}
+          className={`bg-surface-inverse text-fg-inverse rounded-8 text-body-sm font-body-normal shadow-raised z-50 w-[254px] max-w-[calc(100vw-32px)] px-3 py-2 outline-none ${tail.side === "end" ? "rounded-tr-none" : "rounded-tl-none"}`}
         >
-          <Popover.Arrow className="fill-surface-inverse" width={7} height={6} />
+          {/* radix가 아래쪽 말풍선의 꼬리를 180도 돌리므로 뒤집어 그린다. */}
+          <Popover.Arrow asChild width={7} height={6}>
+            <svg viewBox="0 0 7 6" className="fill-surface-inverse">
+              <path d={tail.side === "end" ? "M0 0H7L0 6Z" : "M0 0H7V6Z"} />
+            </svg>
+          </Popover.Arrow>
           <p className="font-title mb-1">{title}</p>
           <div>{children}</div>
         </Popover.Content>

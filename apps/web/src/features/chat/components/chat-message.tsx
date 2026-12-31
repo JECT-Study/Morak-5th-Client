@@ -8,7 +8,7 @@ import type { ChatMessage, ChatReply, PendingMessage } from "../type";
 /** 날짜 구분선(Figma "2026년 00월 00일") */
 export function DateDivider({ createdAt }: { createdAt: string }) {
   return (
-    <li className="text-body-md font-body-normal text-fg-secondary py-2 text-center">
+    <li className="text-body-md font-body-normal text-fg-secondary pt-2 pb-2.5 text-center">
       <time dateTime={createdAt}>{formatChatDate(createdAt)}</time>
     </li>
   );
@@ -136,16 +136,18 @@ export function IncomingMessage({
   );
 }
 
-/** 내가 보낸(서버에 저장된) 메시지 */
+/** 내가 보낸(서버에 저장된) 메시지. 이어서 보내면(continued) 받은 메시지처럼 8px만 띄운다. */
 export function OutgoingMessage({
   message,
+  continued = false,
   onOpenReply,
 }: {
   message: ChatMessage;
+  continued?: boolean;
   onOpenReply?: (reply: ChatReply, button: HTMLButtonElement) => void;
 }) {
   return (
-    <li className="flex items-end justify-end gap-2">
+    <li className={`flex items-end justify-end gap-2 ${continued ? "-mt-4" : ""}`}>
       <MessageTime createdAt={message.createdAt} />
       <div
         className={`bg-surface-brand text-fg-inverse max-w-62 ${bubble} ${outgoingCorner(message.reply)}`}
@@ -211,11 +213,18 @@ export function PendingOutgoingMessage({
  * 서버 안내(SYSTEM) 메시지. 판정 업무 경고는 Figma "판정 업무 경고 안내" 카드로 보여준다.
  * TODO: 시스템 메시지 종류(경고·퇴장 예정·조기 종료 등)를 구분하는 값이 생기면 내용 대신 그 값으로 나눈다.
  */
-export function SystemMessage({ message }: { message: ChatMessage }) {
+export function SystemMessage({
+  message,
+  afterDate = false,
+}: {
+  message: ChatMessage;
+  /** 날짜 줄 바로 아래면 시안대로 날짜 글자에서 16px만 띄운다. */
+  afterDate?: boolean;
+}) {
   const isWarning = message.content?.includes("경고") ?? false;
   return (
     <li
-      className={`bg-surface-caution-subtle text-fg-caution rounded-12 flex items-center gap-2 p-4 ${isWarning ? "min-h-18.5" : ""}`}
+      className={`bg-surface-caution-subtle text-fg-caution rounded-12 flex items-center gap-2 p-4 ${isWarning ? "min-h-18.5" : ""} ${afterDate ? "-mt-4.5" : ""}`}
     >
       {isWarning && <WarningFillIcon aria-hidden className="shrink-0" />}
       <div className="text-body-md flex min-w-0 flex-1 flex-col gap-0.5 break-keep">

@@ -151,23 +151,23 @@ export default function ChatList() {
           <Tabs
             value={status}
             onValueChange={(value) => setStatus(value as ChatRoomStatus)}
-            className="flex flex-col gap-4"
+            className="flex flex-col gap-6"
           >
             <TabsList aria-label="채팅 상태" className="gap-2 border-0 pt-2">
               <TabsTrigger
                 value="ONGOING"
-                className="bg-surface-secondary text-title-0 font-title rounded-max data-[state=active]:bg-surface-brand data-[state=active]:text-fg-inverse data-[state=active]:font-title m-0 h-[34px] flex-none border-0 px-3"
+                className="bg-surface-secondary text-fg-secondary text-title-0 font-title rounded-max data-[state=active]:bg-surface-brand data-[state=active]:text-fg-inverse data-[state=active]:font-title m-0 h-[34px] flex-none border-0 px-3"
               >
                 진행중 {ongoingCount}
               </TabsTrigger>
               <TabsTrigger
                 value="ENDED"
-                className="bg-surface-secondary text-title-0 font-title rounded-max data-[state=active]:bg-surface-brand data-[state=active]:text-fg-inverse data-[state=active]:font-title m-0 h-[34px] flex-none border-0 px-3"
+                className="bg-surface-secondary text-fg-secondary text-title-0 font-title rounded-max data-[state=active]:bg-surface-brand data-[state=active]:text-fg-inverse data-[state=active]:font-title m-0 h-[34px] flex-none border-0 px-3"
               >
                 종료 {endedCount}
               </TabsTrigger>
             </TabsList>
-            <TabsContent value={status} className="flex flex-col gap-4">
+            <TabsContent value={status} className="flex flex-col gap-3">
               {status === "ONGOING" && (
                 <div className="bg-surface-secondary rounded-12 text-body-sm text-fg-secondary flex items-center gap-2 p-4">
                   <InfoFillIcon aria-hidden className="text-icon-sub shrink-0" />
