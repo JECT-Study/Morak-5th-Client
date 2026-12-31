@@ -92,7 +92,10 @@ export default function CoverImagePicker({ value, onChange }: CoverImagePickerPr
         />
       </div>
       <div className="flex flex-col gap-1 px-0.5">
-        <p id={`${inputId}-label`} className="text-label-lg font-title text-fg-neutral">
+        <p
+          id={`${inputId}-label`}
+          className="text-label-lg font-title text-fg-neutral flex items-center gap-0.5"
+        >
           대표 사진
           <LabelOption>(선택)</LabelOption>
         </p>

@@ -217,7 +217,8 @@ function OnboardingForm({ me }: { me: MyUserInfo }) {
         title={STEP_TITLE[step]}
       />
       <DirectionalTransition key={step} direction={direction}>
-        <main className="flex flex-1 flex-col px-4 pt-4 pb-6">
+        {/* 위아래 여백 차이(30)는 시작·완료 화면의 묶음을 시안처럼 화면 전체의 가운데에 두기 위한 것이다. */}
+        <main className="flex flex-1 flex-col px-4 pt-[34px] pb-1">
           {step === "start" && <StartStep />}
           {step === "profile" && (
             <ProfileStep
@@ -232,7 +233,7 @@ function OnboardingForm({ me }: { me: MyUserInfo }) {
           {step === "done" && <DoneStep />}
         </main>
       </DirectionalTransition>
-      <div className="bg-background-primary sticky bottom-0 flex flex-col gap-2 p-4 pb-[calc(var(--safe-area-bottom)+16px)]">
+      <div className="bg-background-primary sticky bottom-0 flex flex-col gap-2 px-4 pt-5 pb-[calc(var(--safe-area-bottom)+20px)]">
         {onboarding.errorMessage && (
           <p role="alert" className="text-label-sm font-label-normal text-danger">
             {onboarding.errorMessage}

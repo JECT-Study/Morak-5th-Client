@@ -53,7 +53,7 @@ export function MemberProfile({
         >
           <Dialog.Title className="sr-only">프로필</Dialog.Title>
           <Dialog.Description className="sr-only">팀원 프로필과 기록</Dialog.Description>
-          <AppHeader title="프로필" nested borderless onBack={onClose} />
+          <AppHeader title="프로필" nested onBack={onClose} />
           {profile.isPending ? (
             <LoadingState label="프로필 불러오는 중" />
           ) : profile.isError ? (

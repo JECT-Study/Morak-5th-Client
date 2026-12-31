@@ -189,10 +189,14 @@ function NotificationListEnd({
   );
 }
 
+/** 안내 묶음을 시안처럼 화면 전체의 가운데에 둔다. 위의 상태바·헤더(48)·탭(48)만큼 아래를 비운다. */
+const EMPTY_CLASS =
+  "flex flex-1 flex-col items-center justify-center gap-6 px-4 pb-[calc(var(--safe-area-top)+96px)] text-center";
+
 /** 알림 없음(시안 3762:40591) */
 function NotificationEmpty() {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-6 px-4 py-16 text-center">
+    <div className={EMPTY_CLASS}>
       <Image src="/images/notification-empty.svg" alt="" width={80} height={80} />
       <div className="flex flex-col gap-[5px]">
         <p className="text-title-1 font-title text-fg-neutral">새로운 소식이 없습니다!</p>
@@ -207,7 +211,7 @@ function NotificationEmpty() {
 /** 앱 알림 권한 거부(시안 5455:27741). 알림켜기는 기기 설정을 연다. */
 function NotificationOff({ onTurnOn }: { onTurnOn: () => void }) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-6 px-4 py-16 text-center">
+    <div className={EMPTY_CLASS}>
       <Image src="/images/notification-empty.svg" alt="" width={80} height={80} />
       <div className="flex flex-col items-center gap-4">
         <div className="flex flex-col gap-[5px]">

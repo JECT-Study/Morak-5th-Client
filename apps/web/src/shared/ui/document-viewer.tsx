@@ -12,7 +12,7 @@ export default function DocumentViewer({
 }) {
   return (
     <main className="bg-surface-primary flex min-h-dvh flex-col">
-      <AppHeader title={title} nested borderless />
+      <AppHeader title={title} nested />
       <article className="text-body-lg text-fg-neutral min-w-0 flex-1 px-4 pt-5 pb-[calc(var(--safe-area-bottom)+24px)] break-words">
         {children}
       </article>

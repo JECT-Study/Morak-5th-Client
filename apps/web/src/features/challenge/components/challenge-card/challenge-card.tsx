@@ -43,8 +43,11 @@ const formatCardPeriod = (startDate: string, endDate: string) =>
 /** 팀원 이름·구성은 자주 바뀌지 않아 홈에서는 5분 동안 다시 받지 않는다 */
 const MEMBER_NAMES_STALE_TIME = 5 * 60 * 1000;
 
+/** 시안 배지는 글자 수와 상관없이 폭이 53이다. */
+const BADGE_CLASS = "bg-surface-primary/70 text-fg-neutral font-title min-w-[53px] px-1";
+
 const TONE_CLASS = {
-  orange: "bg-linear-[161deg] from-primary-50 from-10% to-primary-300 to-96%",
+  orange: "bg-linear-[161deg] from-challenge-card from-10% to-primary-300 to-96%",
   yellow: "bg-linear-[162deg] from-primary-50 from-6% to-yellow-100 to-97%",
 };
 
@@ -92,15 +95,15 @@ export default function ChallengeCard({
       <div className="flex flex-col gap-3">
         <div className="flex gap-1">
           {approval && (
-            <Badge variant="neutral" className="bg-surface-primary/70 text-fg-info font-title">
+            <Badge variant="neutral" className={cn(BADGE_CLASS, "text-fg-info")}>
               승인 대기
             </Badge>
           )}
-          <Badge variant="neutral" className="bg-surface-primary/70 text-fg-neutral font-title">
+          <Badge variant="neutral" className={BADGE_CLASS}>
             {challenge.category}
           </Badge>
           {challenge.isPrivate && (
-            <Badge variant="neutral" className="bg-surface-primary/70 text-fg-neutral font-title">
+            <Badge variant="neutral" className={BADGE_CLASS}>
               비공개
             </Badge>
           )}

@@ -3,5 +3,5 @@
  * 필요한 경우 선택 입력 안내에도 쓴다.
  */
 export function LabelOption({ children }: { children: string }) {
-  return <span className="text-body-sm font-body-normal text-fg-tertiary ml-1">{children}</span>;
+  return <span className="text-body-sm font-body-normal text-fg-disabled">{children}</span>;
 }

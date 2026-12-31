@@ -56,12 +56,12 @@ export default function ChallengeDetailTabs({
 }: ChallengeDetailTabsProps) {
   return (
     <Tabs defaultValue="intro">
-      <TabsList className="bg-surface-primary border-line sticky top-[calc(var(--safe-area-top)+48px)] z-10 px-4">
+      <TabsList className="bg-surface-primary sticky top-[calc(var(--safe-area-top)+48px)] z-10 px-4">
         {TABS.map(({ value, label }) => (
           <TabsTrigger
             key={value}
             value={value}
-            className="text-title-0 font-title text-fg-neutral data-[state=active]:border-line-brand data-[state=active]:text-fg-brand data-[state=active]:font-title border-b-[2.5px]"
+            className="text-fg-neutral data-[state=active]:border-line-brand data-[state=active]:text-fg-brand"
           >
             {label}
           </TabsTrigger>

@@ -150,9 +150,10 @@ function useControl(value: ComponentProps<"input">["value"], maxLength: number |
 const boxClassName = (status: Status) =>
   cn(
     "border-line bg-surface-primary flex w-full rounded-12 border transition-colors",
-    "focus-within:border-line-focus",
+    // 입력 중에는 시안대로 테두리를 그대로 두고 주황 커서로만 알린다. 커서가 없는 날짜 칸은 테두리로 포커스를 보인다.
+    "has-[[aria-haspopup]:focus-visible]:border-line-focus",
     "has-[:disabled]:border-line-disabled has-[:disabled]:bg-surface-disabled",
-    status === "error" && "border-danger focus-within:border-danger",
+    status === "error" && "border-danger has-[[aria-haspopup]:focus-visible]:border-danger",
   );
 
 const controlClassName =

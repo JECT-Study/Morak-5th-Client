@@ -65,22 +65,23 @@ export default function GuideStep({ confirmed, onConfirmChange }: GuideStepProps
             <Accordion.Item
               key={value}
               value={value}
-              className="border-line bg-surface-primary rounded-12 border px-4"
+              className="group border-line bg-surface-primary rounded-16 border px-4"
             >
-              <div className="flex min-h-14 items-center gap-2">
+              <div className="flex min-h-[57px] items-center gap-2 group-data-[state=open]:min-h-[66px]">
                 <Checkbox
                   aria-label={`${title} 확인했어요`}
                   checked={done}
+                  className="border-line-subtle bg-surface-secondary"
                   onCheckedChange={(checked) => onConfirmChange(value, checked === true)}
                 />
                 <div className="min-w-0 flex-1">
-                  <Accordion.Trigger className="text-label-md font-label-normal min-h-0 gap-2 py-0">
+                  <Accordion.Trigger className="text-body-md font-body-normal text-fg-neutral min-h-0 gap-2 py-0">
                     {title}
                   </Accordion.Trigger>
                 </div>
               </div>
-              <Accordion.Content className="pt-2 pb-4">
-                <div className="text-body-md font-body-normal text-fg-secondary break-keep">
+              <Accordion.Content>
+                <div className="text-body-md font-body-normal text-fg-secondary">
                   {(value === "point" ? body.slice(0, 1) : body).map((line) => (
                     <p key={line}>{line}</p>
                   ))}

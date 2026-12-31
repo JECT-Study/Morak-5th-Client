@@ -73,7 +73,7 @@ export default function CertificationDatePicker({
       >
         {draft && (
           <Calendar
-            className="[&_nav_button[aria-disabled=true]]:text-fg-disabled self-center"
+            className="self-center pt-2 pb-4"
             mode="single"
             required
             selected={fromDateString(draft)}
