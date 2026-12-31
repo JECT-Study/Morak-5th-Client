@@ -32,7 +32,7 @@ export function WoodHistory({
     );
   const transactions = query.data.pages.flatMap((page) => page.transactions);
   return (
-    <main className="flex flex-col gap-4 p-4">
+    <main className={`flex flex-col gap-4 ${showBalance ? "p-4" : "px-4 pt-2 pb-4"}`}>
       {showBalance && (
         <section className="bg-surface-primary rounded-12 p-4">
           <h2 className="text-label-md text-fg-tertiary">보유 장작</h2>
@@ -59,8 +59,14 @@ export function WoodHistory({
                     : "flex h-16 items-center justify-between gap-3"
                 }
               >
-                <div className={showBalance ? "flex flex-col" : "flex min-w-0 flex-col"}>
-                  <span className="text-label-lg text-fg-primary">
+                <div className={showBalance ? "flex flex-col" : "flex min-w-0 flex-col gap-1"}>
+                  <span
+                    className={
+                      showBalance
+                        ? "text-label-lg text-fg-primary"
+                        : "text-label-md font-label-normal text-fg-primary"
+                    }
+                  >
                     {item.type === "SETTLE" ? "챌린지 정산" : "장작 변동"}
                   </span>
                   {showBalance && item.challengeTitle && (
@@ -71,7 +77,7 @@ export function WoodHistory({
                       {formatTransactionTime(item.createdAt)}
                     </time>
                   ) : (
-                    <span className="text-body-xs text-fg-tertiary flex gap-1">
+                    <span className="text-body-xs text-fg-secondary flex gap-1">
                       {item.challengeTitle && (
                         <>
                           <span className="truncate">{item.challengeTitle}</span>

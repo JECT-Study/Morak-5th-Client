@@ -16,7 +16,7 @@ import {
 import { INTERESTS } from "@/features/onboarding/profile";
 import { MedalTile } from "@/features/records/components/medal-tile";
 
-import { CountGuide, RateGuide } from "./record-guides";
+import { CountGuide, RateGuide, stageImage } from "./record-guides";
 
 import type { UserProfile } from "../types";
 import type { MedalItem, MyRecords } from "@/features/records/types";
@@ -97,10 +97,11 @@ export function ProfileHeader({ profile, action }: { profile: UserProfile; actio
 /**
  * 모락이 + 개인 인증률·누적 완주·중도 실패(위키 6.5, Figma `3982:21583`). 값과 단계는 서버 값 그대로 쓴다.
  * 인증 기록이 없으면 빈 막대와 "-"를 보인다(Figma `4220:22588`).
- * 가운데 그림은 단계별 시안이 없어 모든 단계에서 같은 모락이다.
+ * 가운데 모락이는 안내 시트의 "내 모락이"와 같은 단계 그림이고, 기록이 없으면 기본 불꽃 모락이다(12/31 오너 결정).
  */
 export function RecordSection({ profile }: { profile: MyRecords }) {
   const hasRecord = profile.hasCertificationRecord && profile.certificationRate !== null;
+  const stage = hasRecord ? profile.morakiStage : null;
 
   return (
     <section aria-labelledby="record-title" className="flex flex-col gap-2">
@@ -108,15 +109,19 @@ export function RecordSection({ profile }: { profile: MyRecords }) {
         개인 기록
       </h2>
       <div className="flex flex-col items-center gap-5 py-6">
-        {/* 모락이(153×104)와 번짐이 한 그림(233×144)이라, 모락이 자리만 차지하고 번짐은 밖으로 흘린다. */}
         <div className="relative h-[104px] w-[153px]">
-          <Image
-            src="/images/chat-profile-flame.svg"
-            alt=""
-            width={233}
-            height={144}
-            className="absolute top-0 left-[-40px] max-w-none"
-          />
+          {stage ? (
+            <Image src={stageImage(stage)} alt="" fill className="object-contain" />
+          ) : (
+            // 모락이(153×104)와 번짐이 한 그림(233×144)이라, 모락이 자리만 차지하고 번짐은 밖으로 흘린다.
+            <Image
+              src="/images/chat-profile-flame.svg"
+              alt=""
+              width={233}
+              height={144}
+              className="absolute top-0 left-[-40px] max-w-none"
+            />
+          )}
         </div>
         <div
           aria-hidden
@@ -131,7 +136,7 @@ export function RecordSection({ profile }: { profile: MyRecords }) {
         </div>
         <ul className="flex justify-center gap-6 py-2 max-[350px]:gap-4">
           <RecordItem value={`${hasRecord ? profile.certificationRate : "-"}%`}>
-            <RateGuide stage={hasRecord ? profile.morakiStage : null} />
+            <RateGuide stage={stage} />
           </RecordItem>
           <RecordItem value={`${hasRecord ? profile.completedCount : "-"}회`}>
             <CountGuide label="누적 완주">

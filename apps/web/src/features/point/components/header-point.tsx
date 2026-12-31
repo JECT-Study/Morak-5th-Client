@@ -21,10 +21,7 @@ function Balances({ userId }: { userId: number }) {
   const wood = useWoodBalance(userId);
   return (
     // 묶음은 시안대로 32px이고, 누르는 영역만 헤더 높이(48px)로 넓힌다.
-    <Link
-      href="/my/points"
-      className="group mr-1 flex h-12 items-center focus-visible:outline-none max-[350px]:mr-0"
-    >
+    <Link href="/my/points" className="group flex h-12 items-center focus-visible:outline-none">
       <span className="bg-surface-brand-subtle rounded-max text-label-sm font-title text-fg-neutral group-focus-visible:ring-line-focus flex h-8 items-center gap-2 px-2.5 group-focus-visible:ring-2 max-[350px]:gap-1 max-[350px]:px-1">
         <span className="flex items-center gap-1">
           <Image src="/images/grapic-point.svg" alt="" width={16} height={16} />
