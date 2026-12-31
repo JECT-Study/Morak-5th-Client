@@ -14,7 +14,8 @@ export default function MyPage() {
         suffixAction={
           <>
             <HeaderPoint />
-            <IconButton asChild aria-label="설정">
+            {/* 시안의 헤더 오른쪽 여백 4. 좁은 화면에서는 제목이 잘리지 않게 없앤다. */}
+            <IconButton asChild aria-label="설정" className="mr-1 max-[350px]:mr-0">
               <Link href="/settings">
                 <SettingIcon aria-hidden />
               </Link>
