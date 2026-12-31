@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { formatPeriodWithDuration } from "../../utils";
+import { cn } from "@/shared/lib/utils";
 import {
   CalendarIcon,
   CameraIcon,
@@ -9,6 +9,8 @@ import {
   PointIcon,
   UsersIcon,
 } from "@/shared/ui/icons";
+
+import { formatPeriodWithDuration } from "../../utils";
 
 export type ChallengeIntroData = {
   /** 챌린지 소개. 없으면 소개 섹션을 생략한다. */
@@ -62,8 +64,8 @@ export default function IntroTab({
           </p>
         </Section>
       )}
-      <Section title="기본 정보">
-        <dl className="flex flex-col gap-3">
+      <Section title="기본 정보" className="px-[19px]">
+        <dl className="flex flex-col gap-3.5">
           <InfoRow icon={<CalendarIcon className="-m-px !size-[18px]" />} title="기간">
             {formatPeriodWithDuration(startDate, endDate)}
           </InfoRow>
@@ -103,7 +105,7 @@ function Section({
   className?: string;
 }) {
   return (
-    <section className={`bg-surface-primary flex flex-col gap-3 px-4 py-5 ${className}`}>
+    <section className={cn("bg-surface-primary flex flex-col gap-3 px-4 py-5", className)}>
       <h3 className="text-title-1 font-title text-fg-neutral">{title}</h3>
       {children}
     </section>
@@ -124,7 +126,7 @@ function InfoRow({
       <span aria-hidden className="text-icon-sub mt-0.5 [&_svg]:size-4">
         {icon}
       </span>
-      <dt className="text-fg-secondary w-[74px] shrink-0">{title}</dt>
+      <dt className="text-fg-secondary w-[54px] shrink-0">{title}</dt>
       <dd className="text-fg-neutral min-w-0">{children}</dd>
     </div>
   );

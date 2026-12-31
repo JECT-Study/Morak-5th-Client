@@ -5,7 +5,6 @@ import { useState } from "react";
 
 import { AdRewardFlow } from "@/features/ad/components/ad-reward-flow";
 import { useMyInfo } from "@/features/auth/use-my-info";
-import { formatPoint } from "@/features/point/format";
 import { usePointLedger } from "@/features/point/use-point-ledger";
 import { ApiError } from "@/shared/api/client";
 import BottomSheet from "@/shared/ui/bottom-sheet";
@@ -19,6 +18,9 @@ import { useApplyChallenge } from "../../use-apply-challenge";
 
 /** 지원서(각오 한마디) 최대 글자 수. 백엔드 ApplyRequest @Size(max = 200) */
 const MESSAGE_MAX = 200;
+
+/** 참여 확인 시트는 숫자와 단위 사이에 공백이 있다. */
+const formatApplyPoint = (amount: number) => `${amount.toLocaleString("ko-KR")} P`;
 
 const applyErrorMessage = (error: Error) => {
   if (error instanceof ApiError) {
@@ -70,7 +72,7 @@ export default function ApplyBar({ challenge }: { challenge: ChallengeView }) {
 
   return (
     <>
-      <div className="bg-background-primary sticky bottom-0 mt-auto px-4 pt-2 pb-[calc(var(--safe-area-bottom)+8px)]">
+      <div className="bg-background-primary sticky bottom-0 mt-auto px-4 pt-5 pb-[calc(var(--safe-area-bottom)+20px)]">
         <Button size="lg" fullWidth disabled={button.disabled} onClick={button.onClick}>
           {button.label}
         </Button>
@@ -169,22 +171,22 @@ function ApplySheet({ open, onOpenChange, challenge }: ApplySheetProps) {
             >
               {short
                 ? "포인트 걸고 지원하기"
-                : `${formatPoint(challenge.pointAmount)} 걸고 지원하기`}
+                : `${formatApplyPoint(challenge.pointAmount)} 걸고 지원하기`}
             </Button>
           </div>
         }
       >
-        <div className="flex flex-col py-3">
+        <div className={short ? undefined : "py-3"}>
           <div className="flex h-12 items-center justify-between">
             <span className="text-body-lg text-fg-neutral">걸어야 할 포인트</span>
             <strong className="text-title-0 font-title text-fg-secondary">
-              {formatPoint(challenge.pointAmount)}
+              {formatApplyPoint(challenge.pointAmount)}
             </strong>
           </div>
           <div className="flex h-12 items-center justify-between">
             <span className="text-body-lg text-fg-neutral">내 포인트</span>
             <strong className="text-title-0 font-title text-fg-secondary">
-              {balance === undefined ? "확인 중" : formatPoint(balance)}
+              {balance === undefined ? "확인 중" : formatApplyPoint(balance)}
             </strong>
           </div>
           <div className="flex h-12 items-center justify-between">
@@ -192,7 +194,9 @@ function ApplySheet({ open, onOpenChange, challenge }: ApplySheetProps) {
               {short ? "부족" : "지원 후 잔액"}
             </strong>
             <strong className="text-title-3 font-title text-fg-brand">
-              {balance === undefined ? "-" : formatPoint(Math.abs(balance - challenge.pointAmount))}
+              {balance === undefined
+                ? "-"
+                : formatApplyPoint(Math.abs(balance - challenge.pointAmount))}
             </strong>
           </div>
         </div>

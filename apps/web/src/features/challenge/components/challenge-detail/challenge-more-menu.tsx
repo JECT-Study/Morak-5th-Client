@@ -22,20 +22,19 @@ import { useParticipationRequests } from "@/features/participation-request/use-p
 import { getInviteCode } from "../../invite-code";
 import { buildShareContent } from "../../share-link";
 import { useChallenge } from "../../use-challenge";
-import { useMyRole } from "../../use-my-role";
+import { useMyParticipation } from "../../use-my-participation";
 
 /**
  * 챌린지 상세 헤더의 더보기(⋯) 메뉴. Figma "참고 · 방장 더보기 메뉴".
  * - 공통: 채팅방 이동(참여 확정된 사람만), 공유하기
- * - 관리자 메뉴: 방장에게만 보인다.
- * - 참여 신청 관리 옆에는 대기 건수 배지를 붙인다(0건이면 배지만 숨김).
- * TODO: 인증 관리 대기 건수 배지는 인증 API가 생기면 붙인다.
+ * - 참여 신청과 인증 관리 옆에는 각 대기 건수가 있을 때만 배지를 붙인다.
  */
 export default function ChallengeMoreMenu() {
   const { id } = useParams<{ id: string }>();
   const { data: challenge } = useChallenge(id);
   const myStatus = challenge?.myParticipationStatus ?? null;
-  const { data: myRole } = useMyRole(id, myStatus !== null);
+  const { data: participation } = useMyParticipation(id, myStatus !== null);
+  const myRole = participation?.myRole;
   const isHost = myRole === "HOST";
   // 인증 판정은 방장·부방장 둘 다 한다(위키 5.10). 참여 신청 관리·설정은 방장만.
   const canJudge = isHost || myRole === "DEPUTY";
@@ -82,7 +81,7 @@ export default function ChallengeMoreMenu() {
             align="end"
             sideOffset={4}
             // 누른 버튼 쪽(Radix가 계산한 transform-origin)에서 펼쳐진다.
-            className="bg-surface-primary border-line-subtle rounded-16 shadow-raised motion-safe:data-[state=open]:animate-dropdown-in motion-safe:data-[state=closed]:animate-dropdown-out z-20 flex w-[216px] origin-(--radix-dropdown-menu-content-transform-origin) flex-col border px-4 py-2"
+            className="bg-surface-primary rounded-12 shadow-raised motion-safe:data-[state=open]:animate-dropdown-in motion-safe:data-[state=closed]:animate-dropdown-out z-20 flex w-[204px] origin-(--radix-dropdown-menu-content-transform-origin) flex-col px-2 py-3"
           >
             {myStatus === "ACTIVE" && (
               <MenuLink icon={ChatIcon} href={`/challenges/${id}/chat`}>
@@ -93,10 +92,7 @@ export default function ChallengeMoreMenu() {
               공유하기
             </MenuItem>
             {canJudge && (
-              <DropdownMenu.Group>
-                <DropdownMenu.Label className="text-label-xs font-label-normal text-fg-tertiary">
-                  관리자 메뉴
-                </DropdownMenu.Label>
+              <DropdownMenu.Group aria-label="관리자 메뉴">
                 {isHost && (
                   <>
                     {/* TODO: 챌린지 설정 화면이 정해지면 연결한다 */}
@@ -112,7 +108,11 @@ export default function ChallengeMoreMenu() {
                     </MenuLink>
                   </>
                 )}
-                <MenuLink icon={CheckCircleIcon} href={`/challenges/${id}/manage/certifications`}>
+                <MenuLink
+                  icon={CheckCircleIcon}
+                  href={`/challenges/${id}/manage/certifications`}
+                  count={participation?.pendingJudgeCount ?? undefined}
+                >
                   인증 관리
                 </MenuLink>
               </DropdownMenu.Group>
@@ -124,9 +124,9 @@ export default function ChallengeMoreMenu() {
   );
 }
 
-/** 메뉴 한 줄: 왼쪽 아이콘 24 + 글자. 좌우 8, 위아래 12, 간격 12 */
+/** 메뉴 한 줄은 아이콘 24px과 위아래 여백을 합쳐 48px이다. */
 const ROW_CLASS = cn(
-  "text-body-md font-body-normal text-fg-primary flex items-center gap-3 rounded-8 px-2 py-3 outline-none",
+  "text-body-md font-body-strong text-fg-primary flex items-center gap-2 rounded-8 py-3 pr-3.5 pl-2 outline-none",
   "data-[highlighted]:bg-surface-secondary data-[disabled]:text-fg-disabled",
   "[&_svg]:text-icon-default data-[disabled]:[&_svg]:text-icon-disabled [&_svg]:size-6 [&_svg]:shrink-0",
 );
@@ -161,7 +161,7 @@ function MenuLink({
         {count > 0 && (
           <span
             aria-label={`대기 ${count}건`}
-            className="text-label-xs flex size-5 shrink-0 items-center justify-center rounded-full bg-[rgba(255,122,82,0.8)] text-white"
+            className="text-label-sm font-title bg-surface-brand text-fg-inverse flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full px-1"
           >
             {count}
           </span>
