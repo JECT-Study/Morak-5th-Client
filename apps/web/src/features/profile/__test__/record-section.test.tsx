@@ -18,6 +18,8 @@ const record = {
 };
 const render = (patch = {}) =>
   renderToStaticMarkup(<RecordSection profile={{ ...record, ...patch }} />);
+/** 막대 위 가운데 그림(묶음의 첫 그림) */
+const hero = (html: string) => html.match(/<img[^>]* src="([^"]+)"/)?.[1];
 const values = (html: string) => [...html.matchAll(/>([\d-]+[%회])</g)].map((match) => match[1]);
 
 it("인증률만큼 막대를 채우고 수치 세 개와 설명 버튼을 보인다", () => {
@@ -39,6 +41,7 @@ it("인증 기록이 없으면 빈 막대와 -를 보이고 내 모락이를 표
   expect(values(html)).toEqual(["-%", "-회", "-회"]);
   expect(html).not.toContain("width:");
   expect(html).not.toContain("내 모락이");
+  expect(hero(html)).toBe("/images/chat-profile-flame.svg");
 });
 
 it("0%도 기록이 있으면 0%로 보인다", () => {
@@ -48,7 +51,10 @@ it("0%도 기록이 있으면 0%로 보인다", () => {
 it("내 모락이는 표시 인증률이 아니라 서버가 준 단계에 붙는다", () => {
   // 29.6%는 서버가 30%로 반올림해 주지만 단계는 1이다.
   const html = render({ certificationRate: 30, morakiStage: 1 });
-  const stages = html.split("<li").filter((item) => item.includes("morak-stage-"));
+  const stages = html
+    .split("<li")
+    .slice(1)
+    .filter((item) => item.includes("morak-stage-"));
   expect(stages).toHaveLength(5);
   expect(stages.map((item) => item.includes("내 모락이"))).toEqual([
     true,
@@ -57,4 +63,12 @@ it("내 모락이는 표시 인증률이 아니라 서버가 준 단계에 붙�
     false,
     false,
   ]);
+});
+
+it.each([1, 2, 3, 4, 5])("%i단계면 가운데 그림이 시트의 내 모락이와 같다", (stage) => {
+  // 표시 인증률(30%)과 어긋난 단계여도 서버가 준 단계를 따른다.
+  const html = render({ certificationRate: 30, morakiStage: stage });
+  const mine = html.split("<li").find((item) => item.includes("내 모락이"));
+  expect(hero(html)).toBe(`/images/morak-stage-${stage}.svg`);
+  expect(hero(mine ?? "")).toBe(hero(html));
 });

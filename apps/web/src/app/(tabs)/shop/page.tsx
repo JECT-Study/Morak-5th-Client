@@ -5,7 +5,10 @@ import AppHeader from "@/shared/layout/app-header";
 export default function ShopPage() {
   return (
     <>
-      <AppHeader title="상점" />
+      {/* 상점만 제목이 왼쪽 12에서 시작한다(다른 탭은 16). */}
+      <div className="contents bg-inherit [&>header>div]:pl-3">
+        <AppHeader title="상점" />
+      </div>
       <main className="flex flex-1 flex-col items-center justify-center gap-[5px] px-4 text-center">
         <picture>
           <source
