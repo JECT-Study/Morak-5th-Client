@@ -1,5 +1,6 @@
 # 작업 현황 (2026-12-02 기준)
 
+- 모집·상세·참여 확인 (#444, 오너 선택 3순위)에서 검색창·필터 구분선·320px 칩 잘림, 미선택 0P, 상세 간격·인증 시각·관리 배지와 포인트 표기를 조정했다. 인증률 칩은 현재 정렬만 표시한다. Figma MCP 미연결로 저장된 시안과 모의 응답을 Chromium·WebKit 375px·320px에서 비교했다. [캡처와 회귀 테스트](verification/recruit-detail/)
 - 채팅 목록·로그인 로고 (#442, 오너 선택 2순위): 채팅방 한 줄(`2532:21759`)을 썸네일 56px, 제목 16px과 인원 수, 마지막 메시지, "14일 챌린지 · 비공개" 순서로 바꾸고 안 읽은 수 배지(높이 18px)를 시각 아래로 옮겼다. 줄 안쪽 여백 12px을 없앴고, 1000개부터 "+999"로 표시한다. 진행중/종료 탭은 높이 34px·16px 굵게·y100이며 종료된 방(`3440:30776`)을 흐리게 하지 않는다. 검색 결과(`3440:32611`) 첫 줄은 y108에서 시작한다. 로그인(`2838:17944`) 로고는 126×32(y198), 제목은 y254다. 홈 로고(94×22)와 가로세로 비율이 달라 `morak-wordmark-login.svg`를 따로 둔다.
   - 시안과 다르지만 이번 범위가 아니라 남긴 것: 탭과 아래 내용 사이 간격(시안 24px, 앱 16px), 안내 상자와 첫 줄 사이(시안 12px, 앱 16px), 고르지 않은 탭 글자색(시안 `#57595f`, 앱 `#76767a`).
   - 모의 응답으로 Chromium·WebKit 375px·320px에서 확인했고 실기기 WebView는 미확인이다. 캡처(맨 왼쪽이 시안, 이어서 375px Chromium·WebKit, 320px Chromium·WebKit): [진행중](verification/chat-list-login/list.png) · [종료](verification/chat-list-login/ended.png) · [검색](verification/chat-list-login/search.png) · [로그인](verification/chat-list-login/login.png)
