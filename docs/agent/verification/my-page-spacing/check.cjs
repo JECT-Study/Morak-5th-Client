@@ -256,6 +256,20 @@ const scenarios = [
   { name: "medals", path: "/my/medals", ready: "메달 획득", stage: 1 },
   { name: "medals-empty", path: "/my/medals", ready: "첫 메달을" },
   { name: "edit", path: "/my/edit", ready: "관심 분야", height: 840 },
+  {
+    name: "edit-saved",
+    path: "/my/edit",
+    ready: "관심 분야",
+    height: 840,
+    act: async (page) => {
+      await page.getByRole("textbox", { name: /닉네임/ }).fill("새우깡");
+      await tap(page, "변경 사항 저장");
+      const toast = page.getByText("변경 사항이 저장되었어요!");
+      await toast.waitFor();
+      const { y } = await toast.boundingBox();
+      if (Math.abs(y - 682) > 1) throw new Error(`토스트 y=${y}, 시안 682`);
+    },
+  },
   { name: "settings", path: "/settings", ready: "회원 탈퇴" },
   { name: "terms", path: "/terms/service", ready: "이용약관" },
   { name: "withdrawal", path: "/settings/withdrawal", ready: "회원 탈퇴 안내" },
