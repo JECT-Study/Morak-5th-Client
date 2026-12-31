@@ -144,11 +144,11 @@ export default function CertificationSubmit() {
 
   return (
     <main className="flex flex-1 flex-col">
-      <div className="flex flex-1 flex-col gap-5 px-4 pt-4 pb-6">
+      <div className={`flex flex-1 flex-col gap-4 px-4 pt-4 ${canSubmit ? "pb-[15px]" : "pb-6"}`}>
         <header className="border-line rounded-12 flex items-center justify-between gap-3 border p-4">
           <div className="min-w-0 flex-1">
             <h2 className="text-title-0 font-title text-fg-primary break-keep">{title}</h2>
-            <p className="text-body-sm font-body-normal text-fg-secondary break-keep">
+            <p className="text-body-sm font-body-normal text-fg-secondary mt-1 break-keep">
               미션 : {commonMission}
             </p>
           </div>
@@ -192,7 +192,7 @@ export default function CertificationSubmit() {
               </p>
             )}
 
-            <p className="text-label-xs font-label-normal text-fg-tertiary text-center">
+            <p className="text-body-xs font-body-normal text-fg-tertiary -mt-3 text-center">
               하루 1번 제출 · 제출 후 수정 및 재제출 불가
             </p>
           </>
@@ -200,7 +200,7 @@ export default function CertificationSubmit() {
       </div>
 
       {canSubmit && (
-        <div className="bg-background-primary sticky bottom-0 flex flex-wrap gap-2 px-4 pt-2 pb-[calc(var(--safe-area-bottom)+16px)]">
+        <div className="bg-background-primary sticky bottom-0 flex flex-wrap gap-2 px-4 pt-2 pb-[calc(var(--safe-area-bottom)+20px)]">
           {photo && !justSubmitted ? (
             <>
               <Button
