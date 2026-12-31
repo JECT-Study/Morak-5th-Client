@@ -8,7 +8,7 @@ import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 import { useChallenge } from "../../use-challenge";
-import { useStartHeldInfo } from "../../use-start-held";
+import { useMyParticipation } from "../../use-my-participation";
 import ApplyBar from "./apply-bar";
 import ChallengeDetailTabs from "./challenge-detail-tabs";
 import ChallengeInfo from "./challenge-info";
@@ -42,7 +42,7 @@ export default function ChallengeDetail() {
   // 시작 보류 안내는 참여자에게만 보인다. 인원·기한·역할이 상세 응답에 없어 내 챌린지 목록에서 가져온다.
   const startHeldVisible =
     challenge?.status === "START_HELD" && challenge.myParticipationStatus !== null;
-  const { data: myItem } = useStartHeldInfo(id, startHeldVisible);
+  const { data: myItem } = useMyParticipation(id, startHeldVisible);
 
   if (isPending) return <ChallengeDetailSkeleton />;
 

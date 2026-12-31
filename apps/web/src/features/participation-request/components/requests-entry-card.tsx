@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { useMyRole } from "@/features/challenge/use-my-role";
+import { useMyParticipation } from "@/features/challenge/use-my-participation";
 import { ArrowRightIcon } from "@/shared/ui/icons";
 
 import { useParticipationRequests } from "../use-participation-requests";
@@ -20,8 +20,8 @@ export function RequestsEntryCard({
   challengeId: string;
   isParticipant: boolean;
 }) {
-  const { data: myRole } = useMyRole(challengeId, isParticipant);
-  const isHost = myRole === "HOST";
+  const { data: participation } = useMyParticipation(challengeId, isParticipant);
+  const isHost = participation?.myRole === "HOST";
   const { data } = useParticipationRequests(challengeId, "PENDING", isHost);
   const count = data?.items.length ?? 0;
   if (!isHost || count === 0) return null;

@@ -29,7 +29,7 @@ export default function ChallengeInfo({
 }: ChallengeInfoProps) {
   return (
     <article className="bg-surface-primary flex items-center gap-4 px-4 py-2">
-      <div className="min-w-0 flex-1">
+      <div className="flex min-w-0 flex-1 flex-col items-start">
         {isPrivate && (
           <Badge
             variant="neutral"
@@ -40,11 +40,11 @@ export default function ChallengeInfo({
           </Badge>
         )}
         <h2 className="text-title-2-5 font-title text-fg-neutral break-words">{title}</h2>
-        <div className="text-body-md text-fg-secondary mt-3 flex items-center gap-1">
+        <div className="text-body-md text-fg-secondary mt-3 flex items-center gap-1 leading-5">
           <CalendarIcon aria-hidden className="text-icon-sub size-4 shrink-0" />
           {formatPeriodWithDuration(startDate, endDate)}
         </div>
-        <div className="text-body-md text-fg-secondary mt-2 flex flex-wrap gap-2">
+        <div className="text-body-md text-fg-secondary mt-1 flex flex-wrap gap-2 leading-5">
           <span className="flex items-center gap-1">
             <UsersIcon aria-hidden className="text-icon-sub size-4" />
             {memberCount}/{capacity}명

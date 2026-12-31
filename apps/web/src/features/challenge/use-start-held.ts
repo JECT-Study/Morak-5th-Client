@@ -1,22 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { request } from "@/shared/api/client";
 
-import { fetchMyParticipations } from "./challenge-api";
 import type { DiscardedChallenge, RescheduledChallenge } from "./types";
-
-/**
- * 시작 보류 안내에 쓸 내 참여 정보(역할, 현재·최소 인원, 선택 기한).
- * 챌린지 상세 응답에 없어서 내 챌린지 목록(HOME)에서 찾는다. useMyRole과 같은 키라 요청은 한 번만 간다.
- * 참여하지 않았으면 null.
- */
-export const useStartHeldInfo = (challengeId: string, enabled: boolean) =>
-  useQuery({
-    queryKey: ["users", "me", "participations"],
-    queryFn: () => fetchMyParticipations(),
-    enabled,
-    select: (page) => page.items.find((item) => String(item.challengeId) === challengeId) ?? null,
-  });
 
 /**
  * 성공·실패 모두 상세와 내 챌린지 목록을 다시 불러온다.
