@@ -16,7 +16,7 @@ export default function WatchAdFooter() {
   const haptic = useHaptic();
   if (!available) return null;
   return (
-    <div className="bg-background-primary sticky bottom-0 flex flex-col gap-2 px-4 pt-2 pb-[calc(var(--safe-area-bottom)+8px)]">
+    <div className="bg-background-primary sticky bottom-0 flex flex-col gap-2 px-4 pt-5 pb-[calc(var(--safe-area-bottom)+20px)]">
       <AdRewardFlow onRewarded={() => haptic("success")}>
         {(open, { pending, label, ariaLabel }) => (
           <Button fullWidth disabled={pending} aria-label={ariaLabel} onClick={open}>

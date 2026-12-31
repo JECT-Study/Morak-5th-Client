@@ -56,7 +56,7 @@ export default function ProfileEdit() {
   if (meError || (error && !profile)) {
     return (
       <>
-        <AppHeader nested centered title="정보 수정" backHref="/my" />
+        <AppHeader nested centered borderless title="정보 수정" backHref="/my" />
         <main className="flex flex-1 flex-col items-center justify-center gap-4 p-4">
           <p className="text-body-md font-body-normal text-fg-tertiary">
             정보를 불러오지 못했어요.
@@ -77,7 +77,7 @@ export default function ProfileEdit() {
   if (!verifiedMe || !profile || profile.userId !== verifiedMe.userId) {
     return (
       <>
-        <AppHeader nested centered title="정보 수정" backHref="/my" />
+        <AppHeader nested centered borderless title="정보 수정" backHref="/my" />
         <main aria-busy="true" aria-label="정보를 불러오는 중" className="flex flex-col gap-4 p-4">
           <Skeleton className="rounded-12 h-20" />
           <Skeleton className="rounded-12 h-20" />
@@ -132,10 +132,11 @@ function ProfileEditForm({ profile, nickname }: { profile: UserProfile; nickname
       <AppHeader
         nested
         centered
+        borderless
         title="정보 수정"
         onBack={() => (dirty ? setLeaving(true) : goMyPage())}
       />
-      <main className="flex flex-1 flex-col gap-7 px-4 pt-6">
+      <main className="flex flex-1 flex-col gap-[27px] px-4 pt-6">
         <div className="flex justify-center">
           <ProfilePhotoEditor
             userId={profile.userId}
@@ -143,9 +144,12 @@ function ProfileEditForm({ profile, nickname }: { profile: UserProfile; nickname
             onChanged={toast.show}
           />
         </div>
-        <ProfileFields form={form} errors={errors} onChange={updateForm} nicknameLocked={false} />
+        {/* 입력칸 사이 간격은 시안대로 20(온보딩과 같이 쓰는 묶음의 기본값은 28). */}
+        <div className="*:gap-5">
+          <ProfileFields form={form} errors={errors} onChange={updateForm} nicknameLocked={false} />
+        </div>
       </main>
-      <div className="bg-background-primary sticky bottom-0 flex flex-col gap-2 px-4 pt-3 pb-[calc(var(--safe-area-bottom)+16px)]">
+      <div className="bg-background-primary sticky bottom-0 flex flex-col gap-2 px-4 pt-3 pb-[calc(var(--safe-area-bottom)+20px)]">
         {errorMessage && (
           <p role="alert" className="text-label-sm font-label-normal text-danger text-center">
             {errorMessage}
@@ -156,8 +160,8 @@ function ProfileEditForm({ profile, nickname }: { profile: UserProfile; nickname
         </Button>
       </div>
 
-      {/* 저장 버튼(높이 48, 아래 여백 16) 위로 12 띄운다. */}
-      <Toast message={toast.message} bottom={76} />
+      {/* 저장 버튼(높이 48, 아래 여백 20) 위로 12 띄운다. */}
+      <Toast message={toast.message} bottom={80} />
 
       <LeaveConfirmDialog
         open={leaving}

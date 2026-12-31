@@ -176,6 +176,7 @@ function ApplySheet({ open, onOpenChange, challenge }: ApplySheetProps) {
           </div>
         }
       >
+        {/* 부족할 때는 시트의 하단 안전 여백을 유지하고 포인트 묶음 위아래를 12씩 줄인다. */}
         <div className={short ? undefined : "py-3"}>
           <div className="flex h-12 items-center justify-between">
             <span className="text-body-lg text-fg-neutral">걸어야 할 포인트</span>
