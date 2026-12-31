@@ -174,7 +174,8 @@ function ApplySheet({ open, onOpenChange, challenge }: ApplySheetProps) {
           </div>
         }
       >
-        <div className="flex flex-col py-3">
+        {/* 부족할 때는 시안(7445:29840)의 합계와 버튼 사이가 12 좁다. */}
+        <div className={`flex flex-col pt-3 ${short ? "" : "pb-3"}`}>
           <div className="flex h-12 items-center justify-between">
             <span className="text-body-lg text-fg-neutral">걸어야 할 포인트</span>
             <strong className="text-title-0 font-title text-fg-secondary">

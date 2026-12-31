@@ -24,7 +24,7 @@ export default function PointHistory() {
   const [tab, setTab] = useState("point");
   return (
     <>
-      <AppHeader nested title={tab === "wood" ? "장작 내역" : "포인트 내역"} />
+      <AppHeader nested borderless title={tab === "wood" ? "장작 내역" : "포인트 내역"} />
       <AccountGate>
         {(userId) => <History userId={userId} key={userId} tab={tab} setTab={setTab} />}
       </AccountGate>
@@ -47,7 +47,7 @@ function History({
     <Tabs.Root value={tab} onValueChange={setTab} className="flex flex-1 flex-col">
       <section
         aria-label="보유 재화"
-        className="bg-surface-selected rounded-16 mx-4 mt-4 mb-2 flex h-[84px] items-center px-4"
+        className="bg-surface-selected rounded-16 m-4 flex h-[84px] items-center gap-4 px-4"
       >
         <div className="flex flex-1 flex-col gap-1">
           <h2 className="text-label-sm font-label-normal text-fg-primary">보유 포인트</h2>
@@ -75,7 +75,7 @@ function History({
           )}
         </div>
       </section>
-      <Tabs.List aria-label="내역 탭" className="border-line-subtle flex border-b px-4">
+      <Tabs.List aria-label="내역 탭" className="flex px-4">
         {[
           ["point", "포인트"],
           ["wood", "장작"],
@@ -83,7 +83,7 @@ function History({
           <Tabs.Trigger
             key={value}
             value={value}
-            className="text-title-0 font-title text-fg-tertiary data-[state=active]:border-line-brand data-[state=active]:text-fg-brand focus-visible:ring-line-focus h-12 flex-1 outline-none focus-visible:ring-2 focus-visible:ring-inset data-[state=active]:border-b-[2.5px]"
+            className="text-title-0 font-title text-fg-neutral data-[state=active]:border-line-brand data-[state=active]:text-fg-brand focus-visible:ring-line-focus h-12 flex-1 outline-none focus-visible:ring-2 focus-visible:ring-inset data-[state=active]:border-b-[2.5px]"
           >
             {label}
           </Tabs.Trigger>
@@ -139,7 +139,7 @@ function PointLedger() {
 
   return (
     <>
-      <main className="flex flex-1 flex-col gap-4 px-4 pt-4 pb-6">
+      <main className="flex flex-1 flex-col gap-4 px-4 pt-2 pb-6">
         <section aria-label="포인트 내역" className="flex flex-col gap-2">
           {transactions.length === 0 ? (
             <p className="text-body-md font-body-normal text-fg-tertiary py-16 text-center">

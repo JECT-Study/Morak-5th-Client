@@ -16,6 +16,9 @@ const STAGES = [
   { stage: 5, range: ["95%이상"] },
 ];
 
+/** 단계별 모락이 그림(64×48). 마이페이지 홈과 안내 시트가 같은 그림을 쓴다. */
+export const stageImage = (stage: number) => `/images/morak-stage-${stage}.svg`;
+
 /** 떠난 화면은 Activity로 남는다. 다시 들어왔을 때 안내가 열려 있지 않게 떠날 때 닫는다. */
 function useGuideOpen() {
   const [open, setOpen] = useState(false);
@@ -77,7 +80,7 @@ export function RateGuide({ stage }: { stage: number | null }) {
                   className="text-caption-xs text-fg-neutral flex min-w-0 flex-1 flex-col items-center gap-2 text-center"
                 >
                   <Image
-                    src={`/images/morak-stage-${item.stage}.svg`}
+                    src={stageImage(item.stage)}
                     alt=""
                     width={64}
                     height={48}
