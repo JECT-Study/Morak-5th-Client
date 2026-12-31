@@ -287,7 +287,7 @@ function InfoTip({
           align={tail.side}
           sideOffset={tail.gap}
           collisionPadding={16}
-          className={`bg-surface-inverse text-fg-inverse rounded-8 text-body-sm font-body-normal shadow-raised z-50 w-[254px] max-w-[calc(100vw-32px)] px-3 py-2 ${tail.side === "end" ? "rounded-tr-none" : "rounded-tl-none"}`}
+          className={`bg-surface-inverse text-fg-inverse rounded-8 text-body-sm font-body-normal shadow-raised z-50 w-[254px] max-w-[calc(100vw-32px)] px-3 py-2 outline-none ${tail.side === "end" ? "rounded-tr-none" : "rounded-tl-none"}`}
         >
           {/* radix가 아래쪽 말풍선의 꼬리를 180도 돌리므로 뒤집어 그린다. */}
           <Popover.Arrow asChild width={7} height={6}>

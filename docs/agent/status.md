@@ -1,5 +1,7 @@
 # 작업 현황 (2026-12-02 기준)
 
+- 채팅·인증 화면의 간격과 글자 (#446, 오너 승인 3순위): 채팅 목록·채팅방·스토리·인증 제출·인증 관리·참여 신청 관리·내 인증 기록·팀원 프로필의 간격·글자·색을 시안에 맞췄다. #442에서 남긴 세 가지도 여기서 고쳤다. 인증 관리의 회색 안내는 시안의 노란 "판정마감" 카드로 바꾸고, 마감(`judgeDueAt`)이 오늘이 아니거나 섞여 있으면 실제 마감에 맞춘 문구를 보인다(`judge-deadline.ts`). 챌린지 선택 시트의 신청 대기 수는 목록 응답에 없어 표시하지 않는다.
+  - 모의 응답으로 Chromium·WebKit 375px·320px에서 확인했고 실기기 WebView는 미확인이다. 캡처(맨 왼쪽이 시안): [채팅](verification/design-spacing/chat.png) · [인증 제출](verification/design-spacing/submit.png) · [관리](verification/design-spacing/manage.png) · [내 기록](verification/design-spacing/record.png) · [프로필](verification/design-spacing/profile.png). 확인 스크립트는 같은 폴더의 `check.cjs`.
 - 채팅 목록·로그인 로고 (#442, 오너 선택 2순위): 채팅방 한 줄(`2532:21759`)을 썸네일 56px, 제목 16px과 인원 수, 마지막 메시지, "14일 챌린지 · 비공개" 순서로 바꾸고 안 읽은 수 배지(높이 18px)를 시각 아래로 옮겼다. 줄 안쪽 여백 12px을 없앴고, 1000개부터 "+999"로 표시한다. 진행중/종료 탭은 높이 34px·16px 굵게·y100이며 종료된 방(`3440:30776`)을 흐리게 하지 않는다. 검색 결과(`3440:32611`) 첫 줄은 y108에서 시작한다. 로그인(`2838:17944`) 로고는 126×32(y198), 제목은 y254다. 홈 로고(94×22)와 가로세로 비율이 달라 `morak-wordmark-login.svg`를 따로 둔다.
   - 시안과 다르지만 이번 범위가 아니라 남긴 것: 탭과 아래 내용 사이 간격(시안 24px, 앱 16px), 안내 상자와 첫 줄 사이(시안 12px, 앱 16px), 고르지 않은 탭 글자색(시안 `#57595f`, 앱 `#76767a`).
   - 모의 응답으로 Chromium·WebKit 375px·320px에서 확인했고 실기기 WebView는 미확인이다. 캡처(맨 왼쪽이 시안, 이어서 375px Chromium·WebKit, 320px Chromium·WebKit): [진행중](verification/chat-list-login/list.png) · [종료](verification/chat-list-login/ended.png) · [검색](verification/chat-list-login/search.png) · [로그인](verification/chat-list-login/login.png)
