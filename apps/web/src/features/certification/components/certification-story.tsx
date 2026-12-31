@@ -188,7 +188,7 @@ function StoryImage({ item, onRetry }: { item: CertificationFeedItem; onRetry: (
       key={attempt}
       src={item.imageUrl}
       alt={`${item.nickname ?? "팀원"}의 인증 사진`}
-      className="rounded-12 bg-surface-secondary h-full w-full"
+      className="rounded-12 bg-surface-tertiary h-full w-full"
       fallback={
         <div className="text-fg-tertiary flex h-full w-full flex-col items-center justify-center gap-2">
           <ImageFillIcon aria-hidden className="text-icon-disabled size-[42px]" />

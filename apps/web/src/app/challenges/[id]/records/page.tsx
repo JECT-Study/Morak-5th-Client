@@ -4,7 +4,7 @@ import MyCertificationRecordScreen from "@/features/certification/components/my-
 export default function ChallengeRecordsPage() {
   return (
     <>
-      <AppHeader nested title="내 인증 기록" />
+      <AppHeader nested borderless title="내 인증 기록" />
       <MyCertificationRecordScreen />
     </>
   );

@@ -31,6 +31,8 @@ type Props = {
   current: Summary | undefined;
   /** 상태 뒤에 붙는 현재 화면 정보. 예) "신청 대기 3명" */
   detail?: string;
+  /** 선택 시트에서 다른 챌린지의 상태 뒤에 붙는 정보. 목록 응답에 값이 있을 때만 준다. */
+  detailFor?: (item: MyParticipationItem) => string | undefined;
   /** 고를 수 있는 챌린지: 내 역할 */
   roles: readonly ParticipationRole[];
   /** 고를 수 있는 챌린지: 챌린지 상태 */
@@ -47,12 +49,14 @@ const subtitle = (status: ChallengeStatus, detail?: string) =>
 /**
  * 방장 관리 화면 위 챌린지 카드와 챌린지 선택 시트(Figma `7342:30182`, `7355:31043`).
  * 관리할 수 있는 챌린지가 둘 이상이면 카드를 눌러 다른 챌린지로 바꾼다(주소를 바꿔 같은 화면을 다시 연다).
- * 고를 목록은 내 챌린지 목록(HOME)에서 역할·상태로 거른다. 다른 챌린지의 대기 수는 따로 부르지 않아 상태만 보인다.
+ * 고를 목록은 내 챌린지 목록(HOME)에서 역할·상태로 거른다. 다른 챌린지의 대기 수는 따로 부르지 않고
+ * 목록 응답에 있을 때만(detailFor) 보인다.
  */
 export function ManageChallengePicker({
   challengeId,
   current,
   detail,
+  detailFor,
   roles,
   statuses,
   hrefFor,
@@ -89,7 +93,7 @@ export function ManageChallengePicker({
 
   if (!current && onRetry) {
     return (
-      <div className="bg-background-secondary px-4 py-3">
+      <div className="bg-background-secondary px-4 py-5">
         <div
           role="alert"
           className="bg-surface-primary rounded-16 shadow-flat flex min-h-[94px] w-full items-center gap-2.5 px-4 py-2"
@@ -109,7 +113,7 @@ export function ManageChallengePicker({
     "bg-surface-primary rounded-16 shadow-flat flex min-h-[94px] w-full items-center gap-2.5 px-4 py-2";
 
   return (
-    <div className="bg-background-secondary px-4 py-3">
+    <div className="bg-background-secondary px-4 py-5">
       {canSwitch ? (
         <button
           type="button"
@@ -174,7 +178,10 @@ export function ManageChallengePicker({
                     {item.title}
                   </span>
                   <span className="text-label-sm font-label-normal text-fg-secondary">
-                    {subtitle(item.challengeStatus)}
+                    {subtitle(
+                      item.challengeStatus,
+                      String(item.challengeId) === challengeId ? detail : detailFor?.(item),
+                    )}
                   </span>
                   <span className="text-body-xs font-body-normal text-fg-secondary">
                     {dotted(item.startDate)}~{dotted(item.endDate)}
@@ -183,11 +190,11 @@ export function ManageChallengePicker({
                 <span
                   aria-hidden
                   className={cn(
-                    "flex size-5 shrink-0 items-center justify-center rounded-full border-2",
-                    checked ? "border-surface-brand" : "border-line-strong",
+                    "flex size-5 shrink-0 items-center justify-center rounded-full",
+                    checked ? "bg-surface-brand" : "border-line border",
                   )}
                 >
-                  {checked && <span className="bg-surface-brand size-2.5 rounded-full" />}
+                  {checked && <span className="bg-surface-primary size-2 rounded-full" />}
                 </span>
               </button>
             );
