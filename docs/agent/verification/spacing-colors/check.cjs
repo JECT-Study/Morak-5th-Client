@@ -36,6 +36,10 @@ const participation = (id, over = {}) => ({
   replyDeadline: null,
   ...over,
 });
+const HELD = {
+  challengeStatus: "START_HELD",
+  startHeld: { currentCount: 1, minCount: 3, recruitDeadline: `${plus(1)}T12:00:00+09:00` },
+};
 const challenge = (id) => ({
   id,
   title: "아침 7시 기상",
@@ -46,7 +50,7 @@ const challenge = (id) => ({
   commonMission: "일어나서 시계 사진 찍기",
   verificationRules: "시계가 보이게 찍어요",
   expectations: null,
-  status: id === 8 ? "RECRUITING" : "IN_PROGRESS",
+  status: id === 8 ? "RECRUITING" : id === 6 ? "START_HELD" : "IN_PROGRESS",
   startDate: id === 8 ? plus(5) : plus(-4),
   endDate: plus(20),
   capacity: 5,
@@ -137,7 +141,13 @@ async function open(browser, s) {
     if (pathname === "/api/users/me/home-banner") return ok({ type: "BROWSE", deadline: null });
     if (pathname === "/api/users/me/participations")
       return ok({
-        items: s.cards && !searchParams.get("status") ? [participation(1), participation(2)] : [],
+        items: searchParams.get("status")
+          ? []
+          : s.cards
+            ? [participation(1), participation(2)]
+            : s.held
+              ? [participation(6, HELD)]
+              : [],
         nextCursor: null,
         hasNext: false,
       });
@@ -450,6 +460,18 @@ const scenarios = [
       await page.waitForTimeout(300);
     },
     want: {},
+  },
+  {
+    // 커서가 없는 날짜 칸은 포커스를 테두리로 보인다.
+    name: "etc-date-focus",
+    path: "/challenges/6",
+    held: true,
+    act: async (page) => {
+      await tap(page, /기간 다시 설정하기/, false);
+      await page.locator("input[aria-haspopup=dialog]").first().focus();
+      await page.waitForTimeout(300);
+    },
+    want: { "css=[data-slot=text-field] > div": { borderTopColor: "rgb(27, 28, 33)" } },
   },
   {
     name: "etc-cert-date",

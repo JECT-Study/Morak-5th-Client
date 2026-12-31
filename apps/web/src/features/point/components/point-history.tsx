@@ -24,7 +24,7 @@ export default function PointHistory() {
   const [tab, setTab] = useState("point");
   return (
     <>
-      <AppHeader nested borderless title={tab === "wood" ? "장작 내역" : "포인트 내역"} />
+      <AppHeader nested title={tab === "wood" ? "장작 내역" : "포인트 내역"} />
       <AccountGate>
         {(userId) => <History userId={userId} key={userId} tab={tab} setTab={setTab} />}
       </AccountGate>
