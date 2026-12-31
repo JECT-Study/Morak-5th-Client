@@ -23,11 +23,12 @@ export function preloadReadyImage() {
  */
 export default function DoneStep() {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-      <Image {...READY_IMAGE} alt="" loading="eager" />
+    <div className="flex flex-1 flex-col items-center justify-center gap-4 pb-3 text-center">
+      {/* 그림 파일에 여백이 있어 220으로 그리고 시안의 200 칸에 맞춘다. */}
+      <Image {...READY_IMAGE} alt="" loading="eager" className="-my-2.5" />
       <div className="flex flex-col gap-1">
-        <h2 className="text-title-3 font-title text-fg-primary">모락을 시작할 준비가 되었어요!</h2>
-        <p className="text-body-md font-body-normal text-fg-secondary">
+        <h2 className="text-title-3 font-title text-fg-neutral">모락을 시작할 준비가 되었어요!</h2>
+        <p className="text-body-lg font-body-normal text-fg-secondary">
           이제 함께 도전할 챌린지를 찾아보세요.
         </p>
       </div>

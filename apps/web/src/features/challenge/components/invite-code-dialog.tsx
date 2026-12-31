@@ -197,7 +197,8 @@ function InviteCodeContent() {
             </div>
           </div>
         </div>
-        <div className="flex w-full flex-col gap-2 p-4">
+        {/* 높이 88에 버튼(위아래 20). 안내 문구가 나와도 시안처럼 시트가 커지지 않는다. */}
+        <div className="flex min-h-22 w-full flex-col justify-center gap-2 px-4 py-1.5">
           {footer.message && (
             <p
               id={footer.tone === "error" ? errorId : undefined}

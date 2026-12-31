@@ -8,7 +8,7 @@ type CardProgressProps = {
 
 /**
  * 카드 진행 바(Figma Progress `5518:38887`): 오른쪽 끝의 모락이, "N일차 / M일", 8px 막대.
- * 모락이(46px)는 아래 29px이 글자 줄과 겹친다.
+ * 모락이(46px)는 아래 29px이 글자 줄과 겹치고, 발은 막대 뒤에 가려진다.
  */
 export default function CardProgress({ currentDay, totalDays }: CardProgressProps) {
   const day = currentDay ?? 0;
@@ -26,7 +26,7 @@ export default function CardProgress({ currentDay, totalDays }: CardProgressProp
           className="absolute top-0 -left-[2px] max-w-none"
         />
       </div>
-      <div className="flex w-full flex-col gap-1">
+      <div className="relative flex w-full flex-col gap-1">
         <p className="text-body-md font-title text-fg-neutral">
           {day}일차 / {totalDays}일
         </p>
@@ -39,7 +39,7 @@ export default function CardProgress({ currentDay, totalDays }: CardProgressProp
           className="bg-surface-secondary h-2 overflow-hidden rounded-full"
         >
           <div
-            className="from-primary-500 to-primary-400 h-full rounded-full bg-linear-to-r"
+            className="from-primary-500 to-challenge-progress h-full rounded-full bg-linear-to-r"
             style={{ width: `${progress * 100}%` }}
           />
         </div>

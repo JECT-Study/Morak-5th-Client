@@ -219,7 +219,8 @@ function DailyChallengeFormSteps() {
                     option="(선택)"
                     error={errors.message?.message}
                     maxLength={30}
-                    rows={2}
+                    rows={1}
+                    className="min-h-6"
                     counter
                     showCounter={false}
                     placeholder="예 : 아침형 인간이 되고 싶은 기획자"
@@ -231,7 +232,7 @@ function DailyChallengeFormSteps() {
           </main>
         </DirectionalTransition>
 
-        <div className="bg-background-primary sticky bottom-0 flex flex-col gap-2 px-4 pt-2 pb-[calc(var(--safe-area-bottom)+8px)]">
+        <div className="bg-background-primary sticky bottom-0 flex flex-col gap-2 px-4 pt-5 pb-[calc(var(--safe-area-bottom)+20px)]">
           {step === 3 && errorMessage && (
             <p role="alert" className="text-body-sm text-danger">
               {errorMessage}

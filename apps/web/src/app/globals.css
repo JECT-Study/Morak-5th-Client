@@ -32,6 +32,10 @@
   /* 모락 토큰(Figma surface/photo). 사진이 없을 때 표지 영역 배경. bg-photo */
   --color-photo: #f5f4f1;
 
+  /* 홈 챌린지 카드(Figma 5518:39332). 주황 카드 바탕의 시작 색과 진행 바의 끝 색 */
+  --color-challenge-card: #fff3ea;
+  --color-challenge-progress: #ff9a6e;
+
   /*
    * 색 팔레트(Figma "파운데이션 > Color"). 컴포넌트에서는 아래 용도별 토큰을 먼저 쓴다.
    * red·yellow·green·blue는 Tailwind 기본 색의 같은 단계를 모락 값으로 덮는다.

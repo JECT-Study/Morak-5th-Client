@@ -56,7 +56,6 @@ export default function CertificationStory({
           <AppHeader
             nested
             centered
-            borderless
             title="인증 스토리"
             onBack={() => {
               onClose();

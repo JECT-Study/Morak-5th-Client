@@ -14,7 +14,7 @@ type AppHeaderProps = {
   titleSuffix?: ReactNode;
   /**
    * 제목 아래 보조 줄(예: 채팅방 공개 여부). 가운데 제목 헤더에서만 쓰며,
-   * 있으면 Figma Type=Chating처럼 위아래 8·좌우 4 여백을 둬 헤더가 65px(선 포함)이 된다.
+   * 있으면 Figma Type=Chating처럼 위아래 8·좌우 4 여백과 아래 구분선을 둬 헤더가 65px이 된다.
    */
   subtitle?: ReactNode;
   /** 하위 화면이면 왼쪽에 뒤로가기 버튼을 보인다. */
@@ -28,11 +28,9 @@ type AppHeaderProps = {
   onBack?: () => void;
   /** 뒤로가기를 누르면 항상 이 주소로 보낼 때(서버 컴포넌트에서 onBack 대신). 예) 챌린지 상세 → 목록 */
   backHref?: string;
-  /** 헤더 아래 구분선을 감춘다. */
-  borderless?: boolean;
   /** 오른쪽 아이콘 버튼. 한 칸은 48×48(Figma icon 슬롯)이다. */
   suffixAction?: ReactNode;
-  /** 제목을 시각적으로 감추고 구분선을 제거하는 상세 화면 헤더 */
+  /** 제목을 시각적으로 감추는 상세 화면 헤더 */
   minimal?: boolean;
 };
 
@@ -53,7 +51,6 @@ export default function AppHeader({
   centered = false,
   onBack,
   backHref,
-  borderless = false,
   suffixAction,
   minimal = false,
 }: AppHeaderProps) {
@@ -71,7 +68,7 @@ export default function AppHeader({
   if (nested || centered) {
     return (
       <header
-        className={`sticky top-0 z-10 bg-inherit pt-[var(--safe-area-top)] ${nested && !minimal && !borderless ? "border-line-subtle border-b" : ""}`}
+        className={`sticky top-0 z-10 bg-inherit pt-[var(--safe-area-top)] ${subtitle ? "border-line-subtle border-b" : ""}`}
       >
         <div
           className={`grid h-12 items-center ${minimal ? "grid-cols-[3rem_minmax(0,1fr)_auto] px-1" : "grid-cols-[3rem_minmax(0,1fr)_3rem]"} ${subtitle ? "box-content px-1 py-2" : ""}`}
@@ -88,7 +85,7 @@ export default function AppHeader({
               className={
                 minimal
                   ? "sr-only"
-                  : "text-title-1 font-title text-fg-neutral flex w-full min-w-0 items-center justify-center gap-1"
+                  : "text-title-1 font-title text-fg-primary flex w-full min-w-0 items-center justify-center gap-1"
               }
             >
               <span className="truncate">{title}</span>

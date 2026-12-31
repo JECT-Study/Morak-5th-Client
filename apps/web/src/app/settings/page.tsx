@@ -4,7 +4,7 @@ import AppHeader from "@/shared/layout/app-header";
 export default function SettingsPage() {
   return (
     <>
-      <AppHeader nested borderless title="설정" />
+      <AppHeader nested title="설정" />
       <SettingsMenu />
     </>
   );

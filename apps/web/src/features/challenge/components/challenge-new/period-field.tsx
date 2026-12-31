@@ -199,7 +199,7 @@ function PeriodCalendar({
   const selected = value ? fromDateString(value) : undefined;
   return (
     <Calendar
-      className="self-center"
+      className="self-center pt-2 pb-4"
       mode="single"
       required
       selected={selected}

@@ -127,7 +127,7 @@ function DetailView({ date, detail }: { date: string; detail?: CertificationDeta
   const judge = detail?.judge?.role === "ADMIN" ? "운영진" : detail?.judge?.nickname;
   return (
     <>
-      <AppHeader nested centered borderless title={`${shortDate(date)} 인증 상세`} />
+      <AppHeader nested centered title={`${shortDate(date)} 인증 상세`} />
       <main className="flex flex-col gap-3 px-4 pt-5 pb-8">
         {detail?.imageUrl && (
           <img

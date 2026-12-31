@@ -31,7 +31,7 @@ export default function ProfileFields({
     });
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex flex-col gap-5">
       <TextField status={errors.nickname ? "error" : "default"} required disabled={nicknameLocked}>
         <TextField.Label>닉네임</TextField.Label>
         <TextField.Input
@@ -61,7 +61,7 @@ export default function ProfileFields({
           counter
           rows={1}
           className="min-h-6"
-          placeholder="나를 한 줄로 소개해 주세요"
+          placeholder="나를 한 줄로 소개해 주세요."
         />
         {errors.bio && (
           <TextField.Footer>
@@ -79,7 +79,7 @@ export default function ProfileFields({
           onChange={(event) => onChange({ link: event.target.value })}
           onBlur={() => onFieldBlur?.("link")}
           maxLength={255}
-          placeholder="개인 웹사이트 또는 블로그 주소"
+          placeholder="개인 웹 사이트 또는 블로그 주소"
         />
         {errors.link && (
           <TextField.Footer>
@@ -99,9 +99,9 @@ export default function ProfileFields({
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) onFieldBlur?.("interests");
         }}
-        className="flex flex-col gap-3"
+        className="flex flex-col gap-2"
       >
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-0.5">
           {/* 입력칸 라벨(TextField.Label)과 같은 모양: 16 Bold + 빨간 * */}
           <p
             id="interests-label"
@@ -112,7 +112,7 @@ export default function ProfileFields({
               *
             </span>
           </p>
-          <p id="interests-description" className="text-body-sm font-body-normal text-fg-secondary">
+          <p id="interests-description" className="text-body-lg font-body-normal text-fg-secondary">
             관심 있는 도전 주제를 골라 주세요
           </p>
         </div>
@@ -120,6 +120,8 @@ export default function ProfileFields({
           {INTERESTS.map(({ value, label }) => (
             <Chip
               key={value}
+              size="lg"
+              variant="outlinedSolidBrand"
               selected={form.interests.includes(value)}
               onClick={() => toggleInterest(value)}
             >
