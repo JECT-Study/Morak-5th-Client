@@ -7,6 +7,7 @@ import { useRef, useState } from "react";
 import { useChatRoom } from "@/features/chat/use-chat-room";
 import { ApiError } from "@/shared/api/client";
 import { todayKst } from "@/shared/lib/date";
+import { useClockValue } from "@/shared/lib/use-clock-value";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { IconButton } from "@/shared/ui/icon-button";
@@ -21,6 +22,7 @@ import {
 } from "@/shared/ui/icons";
 import { Skeleton } from "@/shared/ui/skeleton";
 
+import { formatRecentSubmission, formatStoryTime } from "../story-time";
 import type { CertificationFeedItem, CertificationStatus } from "../types";
 import { useCertificationFeed, useToggleLike } from "../use-certification";
 import { useStoryHistory } from "../use-story-history";
@@ -43,15 +45,6 @@ const shiftDate = (date: string, days: number) => {
   const next = new Date(Date.UTC(year, month - 1, day + days));
   return next.toISOString().slice(0, 10);
 };
-
-/** 제출 시각(ISO) → KST "06:02" */
-const formatTime = (iso: string) =>
-  new Intl.DateTimeFormat("ko-KR", {
-    timeZone: "Asia/Seoul",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).format(new Date(iso));
 
 /** 내 인증 상태 라벨(위키 4.3). 판정 대기는 운영진 판정이면 "검수 중", 아니면 "보류" */
 const statusLabel = (status: CertificationStatus, reviewedByStaff: boolean) => {
@@ -138,7 +131,7 @@ export default function CertificationFeed({
           onChange={setDate}
         >
           {isToday && (
-            <span className="bg-surface-brand text-fg-inverse text-label-xs rounded-max px-2 py-0.5">
+            <span className="bg-surface-brand text-fg-inverse text-label-sm rounded-max px-2 py-0.5">
               오늘
             </span>
           )}
@@ -277,6 +270,9 @@ function FeedCard({
   onOpenStory: (button: HTMLButtonElement) => void;
 }) {
   const name = item.nickname ?? "알 수 없음";
+  const recent = useClockValue((now) =>
+    isToday ? formatRecentSubmission(item.submittedAt, now) : "",
+  );
   const approved = item.status === "APPROVED" || item.status === "AUTO_APPROVED";
   return (
     <article className="bg-surface-primary flex flex-col gap-3 py-2">
@@ -296,8 +292,7 @@ function FeedCard({
             {item.mine && <span className="text-fg-tertiary"> (나)</span>}
           </span>
           <span className="text-body-md text-fg-tertiary">
-            {isToday ? "오늘 " : ""}
-            {formatTime(item.submittedAt)}
+            {recent || formatStoryTime(item.submittedAt)}
           </span>
         </span>
         {/* 다른 팀원은 승인된 것만 와서, 내 인증이 아직 승인 전일 때만 상태를 붙인다 */}

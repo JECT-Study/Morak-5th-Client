@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { DropdownMenu } from "radix-ui";
+import { AlertDialog, DropdownMenu } from "radix-ui";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import LoginRequiredLink from "@/features/auth/components/login-required-link";
@@ -11,7 +11,6 @@ import { ApiError } from "@/shared/api/client";
 import { Button } from "@/shared/ui/button";
 import BottomSheet from "@/shared/ui/bottom-sheet";
 import { Chip } from "@/shared/ui/chip";
-import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import {
   ArrowDownIcon,
   CloseFillIcon,
@@ -20,6 +19,7 @@ import {
   RotateIcon,
   SearchIcon,
 } from "@/shared/ui/icons";
+import { Modal, ModalBody, ModalDescription, ModalFooter, ModalTitle } from "@/shared/ui/modal";
 import { SheetOptionList } from "@/shared/ui/sheet-option-list";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Slider } from "@/shared/ui/slider";
@@ -71,6 +71,8 @@ export default function RecruitingChallenges() {
   // 하나만 고르면 그 칩만 주황으로, 둘 이상이면 칩은 그대로 두고 필터 버튼의 개수로 알린다(Figma 3181:13763 · 3178:11653).
   const single = activeCount === 1;
   const combined = activeCount > 1;
+  // 초기화 버튼이 추가되는 좁은 화면에서도 마지막 칩의 화살표까지 보인다.
+  const chipClass = combined ? "px-[11px] max-[360px]:gap-0.5 max-[360px]:px-1.5" : "px-[11px]";
   const [draftCategory, setDraftCategory] = useState<RecruitingFilter["category"]>();
 
   useEffect(() => {
@@ -100,6 +102,11 @@ export default function RecruitingChallenges() {
   };
   const pointSlider = (
     <div
+      className={
+        draft.maxPoint === undefined
+          ? "[&_[aria-hidden]>span]:text-fg-tertiary [&_[aria-hidden]>span]:font-label-normal"
+          : undefined
+      }
       onPointerDown={selectInitialPoint}
       onKeyDown={(event) => {
         if (
@@ -128,12 +135,12 @@ export default function RecruitingChallenges() {
 
   return (
     <main className="flex flex-1 flex-col">
-      <div className="bg-background-primary flex flex-col px-4">
+      <div className="bg-background-primary flex flex-col">
         <form
           ref={formRef}
           role="search"
           onSubmit={submitKeyword}
-          className="relative z-30 flex py-2"
+          className="relative z-30 mx-4 flex py-2"
         >
           <button
             type="submit"
@@ -159,7 +166,7 @@ export default function RecruitingChallenges() {
             placeholder="챌린지 검색 (예: 기상,토익)"
             aria-label="챌린지 검색"
             enterKeyHint="search"
-            className="bg-surface-secondary rounded-12 text-body-md font-body-normal text-fg-primary placeholder:text-fg-disabled focus-visible:ring-line-focus h-11 w-full pr-11 pl-10 outline-none focus-visible:ring-2"
+            className="bg-surface-secondary rounded-12 text-body-lg font-body-normal text-fg-primary placeholder:text-fg-disabled caret-fg-brand h-11 w-full pr-11 pl-10 outline-none"
           />
           {keywordInput && (
             <button
@@ -174,7 +181,7 @@ export default function RecruitingChallenges() {
         </form>
 
         <div
-          className="border-line-subtle flex h-[47px] items-center gap-2 border-b max-[375px]:gap-1"
+          className="border-line-subtle flex items-center gap-2 border-b px-4 pt-1 pb-2 max-[375px]:gap-1"
           aria-label="필터"
           inert={searchFocused}
         >
@@ -183,20 +190,18 @@ export default function RecruitingChallenges() {
               type="button"
               aria-label="필터 초기화"
               onClick={() => setFilter({ keyword: filter.keyword })}
-              className="border-line-subtle rounded-16 mr-1 flex h-8 w-[38px] shrink-0 items-center justify-center border max-[378px]:mr-0"
+              className="border-line-subtle rounded-16 mr-1 flex h-8 w-[38px] shrink-0 items-center justify-center border max-[375px]:mr-0"
             >
               <RotateIcon aria-hidden className="text-icon-sub size-4" />
             </button>
           )}
-          {/* 초기화 버튼까지 나오면 375px에서 '포인트' 칩이 잘려 간격을 줄인다. */}
-          <div
-            className={`flex min-w-0 flex-1 gap-2 overflow-x-auto max-[375px]:gap-1 ${combined ? "max-[378px]:gap-1.5" : ""}`}
-          >
+          <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto max-[375px]:gap-1">
             <Chip
               ref={categoryButtonRef}
               selected={single && filter.category !== undefined}
               variant="outlinedSolidBrand"
-              className="font-title aria-pressed:font-title h-[34px] rounded-full"
+              size="lg"
+              className={chipClass}
               onClick={() => {
                 setDraftCategory(filter.category);
                 setCategoryOpen(true);
@@ -219,7 +224,8 @@ export default function RecruitingChallenges() {
                     : filter.maxPoint !== undefined)
                 }
                 variant="outlinedSolidBrand"
-                className="font-title aria-pressed:font-title h-[34px] rounded-full"
+                size="lg"
+                className={chipClass}
                 onClick={(event) => {
                   sheetButtonRef.current = event.currentTarget;
                   setDraft(filter);
@@ -260,12 +266,12 @@ export default function RecruitingChallenges() {
           aria-label="검색 입력 닫기"
           onPointerDown={(event) => event.preventDefault()}
           onClick={() => searchRef.current?.blur()}
-          className="bg-surface-inverse/30 fixed inset-x-0 bottom-0 z-20"
+          className="bg-static-black/50 fixed inset-x-0 bottom-0 z-20"
           style={{ top: overlayTop }}
         />
       )}
       <div
-        className="bg-background-secondary flex flex-1 flex-col gap-3 pt-3 pb-6"
+        className="bg-background-secondary flex flex-1 flex-col gap-[9px] pt-[15px] pb-6"
         inert={searchFocused}
       >
         <RecruitingList
@@ -312,7 +318,7 @@ export default function RecruitingChallenges() {
         }
       >
         {sheet === "all" && (
-          <div className="flex flex-col gap-6 py-6">
+          <div className="flex flex-col gap-6 pt-6 pb-[38px] [&_h3]:leading-5">
             <section>
               <h3 className="text-label-md font-title text-fg-neutral mb-2">관심 분야</h3>
               <div className="flex flex-wrap gap-2">
@@ -354,7 +360,7 @@ export default function RecruitingChallenges() {
               </div>
             </section>
             <section>
-              <h3 className="text-label-md font-title text-fg-neutral mb-2">포인트</h3>
+              <h3 className="text-label-md font-title text-fg-neutral mb-5">포인트</h3>
               {pointSlider}
             </section>
           </div>
@@ -494,25 +500,36 @@ function RecruitingList({
           </Button>
         </ListMessage>
         {filter.keyword && !data.partial && (
-          <ConfirmDialog
+          <Modal
             open
+            className="max-w-[317px]"
             onOpenChange={(open) => !open && onSearchAgain()}
             onCloseAutoFocus={(event) => {
               event.preventDefault();
               onRestoreSearchFocus();
             }}
-            title={`‘${filter.keyword}’ 결과가 없어요`}
-            description="다른 단어로 찾아보세요!"
-            cancelLabel="다시 검색하기"
-            confirmLabel="직접 만들기"
-            onConfirm={() =>
-              router.push(
-                myInfoError instanceof ApiError && myInfoError.status === 401
-                  ? "/login"
-                  : "/challenges/new/daily",
-              )
-            }
-          />
+          >
+            <ModalBody className="text-center">
+              <ModalTitle>‘{filter.keyword}’ 결과가 없어요</ModalTitle>
+              <ModalDescription>다른 단어로 찾아보세요!</ModalDescription>
+            </ModalBody>
+            <ModalFooter>
+              <AlertDialog.Cancel asChild>
+                <Button variant="neutral">다시 검색하기</Button>
+              </AlertDialog.Cancel>
+              <Button
+                onClick={() =>
+                  router.push(
+                    myInfoError instanceof ApiError && myInfoError.status === 401
+                      ? "/login"
+                      : "/challenges/new/daily",
+                  )
+                }
+              >
+                직접 만들기
+              </Button>
+            </ModalFooter>
+          </Modal>
         )}
       </>
     );

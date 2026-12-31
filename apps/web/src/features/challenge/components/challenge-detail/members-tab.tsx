@@ -75,10 +75,14 @@ export default function MembersTab({
   if (completion && completion.status !== "error") {
     return (
       <div className="bg-surface-primary flex flex-col">
-        <div className="px-4 pt-[22px]">
+        <div className="flex items-center justify-between px-4 pt-[22px]">
           <p className="text-title-1 font-title text-fg-secondary flex min-h-[34px] items-center">
             팀원 {memberCount}명
           </p>
+          {/* 시안에 다른 정렬 기준은 없어 현재 적용 중인 순서만 표시한다. */}
+          <span className="border-line-subtle text-label-md font-title text-fg-neutral inline-flex h-[34px] items-center rounded-full border px-3">
+            인증률 높은 순
+          </span>
         </div>
         {completion.status === "loading" ? (
           <ul
@@ -163,7 +167,7 @@ function MemberRow({
           {isMe && " (나)"}
         </span>
         {role !== "member" && (
-          <Badge variant={badge.variant} size="sm">
+          <Badge variant={badge.variant} size="sm" className="font-title">
             {badge.label}
           </Badge>
         )}
@@ -177,13 +181,13 @@ function MemberRow({
           type="button"
           onClick={(event) => onOpenMember(id, event.currentTarget)}
           aria-label={`${nickname}${isMe ? " (나)" : ""} 님의 프로필 보기`}
-          className="focus-visible:ring-line-focus rounded-12 flex min-h-12 w-full items-center gap-3 text-left focus-visible:ring-2 focus-visible:outline-none"
+          className="focus-visible:ring-line-focus rounded-12 flex min-h-12 w-full items-center gap-2 text-left focus-visible:ring-2 focus-visible:outline-none"
         >
           {content}
           <ArrowRightIcon aria-hidden className="text-icon-sub ml-auto size-4 shrink-0" />
         </button>
       ) : (
-        <div className="flex min-h-12 items-center gap-3">{content}</div>
+        <div className="flex min-h-12 items-center gap-2">{content}</div>
       )}
     </li>
   );
@@ -223,7 +227,7 @@ function CompletionRow({
             {isMe && " (나)"}
           </span>
           {role !== "member" && (
-            <Badge variant={badge.variant} size="sm">
+            <Badge variant={badge.variant} size="sm" className="font-title">
               {badge.label}
             </Badge>
           )}
