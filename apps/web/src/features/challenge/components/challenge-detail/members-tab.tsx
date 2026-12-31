@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 import { Avatar } from "@/shared/ui/avatar";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
-import { ArrowDownIcon, ArrowRightIcon } from "@/shared/ui/icons";
+import { ArrowRightIcon } from "@/shared/ui/icons";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 export type MemberRole = "owner" | "subOwner" | "member";
@@ -80,9 +80,8 @@ export default function MembersTab({
             팀원 {memberCount}명
           </p>
           {/* 시안에 다른 정렬 기준은 없어 현재 적용 중인 순서만 표시한다. */}
-          <span className="border-line-subtle text-label-md font-title text-fg-neutral inline-flex h-[34px] w-[123px] items-center justify-center gap-1 rounded-full border">
+          <span className="border-line-subtle text-label-md font-title text-fg-neutral inline-flex h-[34px] items-center rounded-full border px-3">
             인증률 높은 순
-            <ArrowDownIcon aria-hidden className="text-icon-disabled size-4" />
           </span>
         </div>
         {completion.status === "loading" ? (
