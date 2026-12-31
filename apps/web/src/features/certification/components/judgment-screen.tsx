@@ -10,12 +10,13 @@ import { countDays } from "@/features/challenge/utils";
 import { ApiError } from "@/shared/api/client";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
-import { CloseIcon, ProfileFillIcon } from "@/shared/ui/icons";
+import { CloseIcon, ProfileFillIcon, WarningFillIcon } from "@/shared/ui/icons";
 import { Modal, ModalBody, ModalDescription, ModalFooter, ModalTitle } from "@/shared/ui/modal";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { TextField } from "@/shared/ui/text-field";
 import { Toast, useToast } from "@/shared/ui/toast";
 
+import { judgeDeadlineText } from "../judge-deadline";
 import type { PendingJudgment } from "../types";
 import { useJudgeCertification, usePendingJudgments } from "../use-judgment";
 
@@ -111,6 +112,9 @@ export default function JudgmentScreen() {
       challengeId={id}
       current={challenge.data}
       detail={pending.data ? `승인 대기 ${pending.data.length}건` : undefined}
+      detailFor={(item) =>
+        item.pendingJudgeCount === null ? undefined : `승인 대기 ${item.pendingJudgeCount}건`
+      }
       roles={["HOST", "DEPUTY"]}
       statuses={["IN_PROGRESS", "FINALIZING"]}
       hrefFor={(next) => `/challenges/${next}/manage/certifications`}
@@ -121,7 +125,7 @@ export default function JudgmentScreen() {
   if (pending.isPending || challenge.isPending) {
     return (
       <main aria-busy="true" aria-label="불러오는 중" className="flex flex-col gap-4">
-        <div className="bg-background-secondary px-4 py-3">
+        <div className="bg-background-secondary px-4 py-5">
           <Skeleton className="rounded-16 h-[94px]" />
         </div>
         <div className="px-4">
@@ -148,6 +152,7 @@ export default function JudgmentScreen() {
   }
 
   const items = pending.data;
+  const deadline = judgeDeadlineText(items);
   const startDate = challenge.data?.startDate;
   // 목록 안 카드의 판정 실패만 카드에 보인다(거절 모달에서 난 실패는 모달에 보인다).
   const cardErrorId = judge.isError && !rejecting ? judge.variables?.certificationId : undefined;
@@ -168,11 +173,17 @@ export default function JudgmentScreen() {
           </p>
         </div>
       ) : (
-        <>
-          <p className="text-body-xs font-body-normal text-fg-tertiary px-4 pt-4 break-keep">
-            판정하지 않으면 다음 날 12시에 자동으로 승인돼요.
-          </p>
-          <ul aria-label="승인 대기 인증" className="flex flex-col gap-4 px-4 pt-3 pb-6">
+        <div className="flex flex-col gap-3 px-4 pt-3 pb-6">
+          {deadline && (
+            <div className="bg-surface-caution-subtle text-fg-caution rounded-12 text-body-md flex min-h-16 items-center gap-2 px-4 py-2">
+              <WarningFillIcon aria-hidden className="shrink-0" />
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5 break-keep">
+                <p className="font-title">판정마감</p>
+                <p className="font-body-normal">{deadline}</p>
+              </div>
+            </div>
+          )}
+          <ul aria-label="승인 대기 인증" className="flex flex-col gap-4">
             {items.map((item) => (
               <li key={item.certificationId}>
                 <JudgmentCard
@@ -194,7 +205,7 @@ export default function JudgmentScreen() {
               </li>
             ))}
           </ul>
-        </>
+        </div>
       )}
 
       <Modal
@@ -245,7 +256,7 @@ export default function JudgmentScreen() {
         </ModalFooter>
       </Modal>
 
-      <Toast message={toast.message} />
+      <Toast message={toast.message} bottom={16} />
     </main>
   );
 }
@@ -287,7 +298,7 @@ function JudgmentCard({
         {day !== null && day > 0 && (
           <Badge
             variant="neutral"
-            className="bg-surface-secondary text-fg-primary rounded-max px-3"
+            className="bg-surface-secondary text-fg-primary rounded-max font-title px-3"
           >
             {day}일차 인증
           </Badge>
@@ -322,9 +333,9 @@ function JudgmentCard({
               <Dialog.Close
                 aria-label="닫기"
                 className="text-icon-inverse absolute left-1 flex size-12 items-center justify-center"
-                style={{ top: "var(--safe-area-top)" }}
+                style={{ top: "calc(var(--safe-area-top) + 18px)" }}
               >
-                <CloseIcon aria-hidden className="size-7" />
+                <CloseIcon aria-hidden className="size-6" />
               </Dialog.Close>
             </Dialog.Content>
           </Dialog.Portal>

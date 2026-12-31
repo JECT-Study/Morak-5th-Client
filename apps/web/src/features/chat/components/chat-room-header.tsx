@@ -18,7 +18,8 @@ export default function ChatRoomHeader({
     <AppHeader
       nested
       centered
-      title={challenge.title}
+      // 시안은 긴 제목을 197px에서 줄여 뒤로가기와 떨어뜨린다.
+      title={<span className="block max-w-[197px] truncate">{challenge.title}</span>}
       titleSuffix={<span className="text-fg-secondary shrink-0">{challenge.currentCount}</span>}
       subtitle={
         showVisibility && (

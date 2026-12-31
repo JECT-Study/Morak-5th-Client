@@ -3,7 +3,7 @@
 <g id="Ellipse 5" filter="url(#filter0_f_0_231)">
 <ellipse cx="116.5" cy="84.5" rx="76.5" ry="19.5" fill="url(#paint0_linear_0_231)" fill-opacity="0.9"/>
 </g>
-<g id="&#236;&#157;&#184;&#236;&#166;&#157; &#236;&#157;&#188;&#235;&#159;&#172;&#236;&#138;&#164;&#237;&#138;&#184;_2" filter="url(#filter1_d_0_231)">
+<g id="&#236;&#157;&#184;&#236;&#166;&#157; &#236;&#157;&#188;&#235;&#159;&#172;&#236;&#138;&#164;&#237;&#138;&#184;_2">
 <path id="Vector 29" d="M103.799 19.4652C112.867 14.1584 115.805 7.77983 116.145 3.60201C116.245 2.36925 117.889 0.97463 119 1.51816C141.302 12.4291 131.998 27.7183 131.371 28.5895C130.715 29.502 131.699 31.631 133.669 31.631C134.807 31.631 135.956 29.7269 136.919 28.0963C137.39 27.2986 138.436 27.3265 138.852 28.1541C139.731 29.902 140.875 32.2258 142.531 33.76C160.611 50.5128 155.659 86.3769 113.646 85.1603C84.7114 84.3224 77.1529 66.2375 76.7272 54.8C76.7095 54.3231 77.9227 54.1555 78.1645 54.5668C78.535 55.1971 78.9579 55.7894 79.3962 56.3298C80.1856 57.303 81.5289 56.4886 81.3732 55.2452C79.9295 43.7172 87.2742 35.7283 92.005 32.6342C92.3943 32.3796 92.6289 31.9511 92.7201 31.4949C93.2638 28.7765 96.5728 23.694 103.799 19.4652Z" fill="url(#paint1_linear_0_231)"/>
 <g id="Vector 9" filter="url(#filter2_f_0_231)">
 <path d="M107.778 42.2864C114.782 40.7809 117.51 35.9349 117.584 33.1519C119.557 36.2727 122.997 40.124 127.759 42.2864C152.804 53.6601 144.517 82.2379 116.27 81.2067C80.3388 79.895 87.3222 46.6831 107.778 42.2864Z" fill="url(#paint2_linear_0_231)"/>
@@ -27,16 +27,6 @@
 <feFlood flood-opacity="0" result="BackgroundImageFix"/>
 <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
 <feGaussianBlur stdDeviation="20" result="effect1_foregroundBlur_0_231"/>
-</filter>
-<filter id="filter1_d_0_231" x="72.727" y="1.39727" width="86.789" height="91.7932" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-<feFlood flood-opacity="0" result="BackgroundImageFix"/>
-<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
-<feOffset dy="4"/>
-<feGaussianBlur stdDeviation="2"/>
-<feComposite in2="hardAlpha" operator="out"/>
-<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.1 0"/>
-<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_231"/>
-<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_231" result="shape"/>
 </filter>
 <filter id="filter2_f_0_231" x="85.612" y="27.8888" width="62.3279" height="58.6083" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
 <feFlood flood-opacity="0" result="BackgroundImageFix"/>
